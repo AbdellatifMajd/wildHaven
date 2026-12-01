@@ -13,6 +13,8 @@ enum Role {
   USER
 }
 
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 model User {
   id        String   @id @default(cuid())
   name      String
@@ -21,4 +23,30 @@ model User {
   role      Role     @default(EDITOR)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+enum ExperienceType {
+  EXCURSION
+  TOUR
+}
+
+model Experience {
+  id              String         @id @default(cuid())
+  title           String
+  slug            String         @unique
+  type            ExperienceType
+  description     String         @db.Text
+  duration        String
+  priceFrom       Int
+  images          Json
+  published       Boolean        @default(false)
+  metaTitle       String?
+  metaDescription String?        @db.VarChar(160)
+  ogImage         String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([type, published])
 }
