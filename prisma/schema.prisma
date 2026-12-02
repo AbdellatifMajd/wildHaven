@@ -51,7 +51,8 @@ model Experience {
   ogImage         String?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
-    bookings        Booking[]
+  bookings        Booking[]
+  testimonials    Testimonial[]
 
   @@index([type, published])
 }
@@ -113,4 +114,30 @@ model Booking {
   updatedAt    DateTime      @updatedAt
 
   @@index([status, date])
+}
+
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+enum TestimonialStatus {
+  PENDING
+  APPROVED
+}
+
+model Testimonial {
+  id           String            @id @default(cuid())
+  authorName   String
+  country      String?
+  rating       Int
+  content      String            @db.Text
+  status       TestimonialStatus @default(PENDING)
+  experienceId String?
+  experience   Experience?       @relation(fields: [experienceId], references: [id], onDelete: SetNull)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status])
 }
