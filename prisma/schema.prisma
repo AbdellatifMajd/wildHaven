@@ -23,6 +23,7 @@ model User {
   role      Role     @default(EDITOR)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+    blogs     Blog[]
 }
 
 
@@ -53,6 +54,35 @@ model Experience {
     bookings        Booking[]
 
   @@index([type, published])
+}
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Blog {
+  id              String     @id @default(cuid())
+  title           String
+  slug            String     @unique
+  content         String     @db.LongText
+  coverImage      String?
+  status          BlogStatus @default(DRAFT)
+  publishedAt     DateTime?
+  metaTitle       String?
+  metaDescription String?    @db.VarChar(160)
+  ogImage         String?
+  authorId        String
+  author          User       @relation(fields: [authorId], references: [id])
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([status, publishedAt])
 }
 
 
