@@ -26,13 +26,14 @@ export class BlogService {
     return blog;
   }
 
-  create(input: CreateBlogInput) {
-    return this.blogs.create({
-      ...input,
-      slug: input.slug ?? slugify(input.title),
-      publishedAt: this.resolvePublishedAt(input),
-    });
-  }
+create(input: CreateBlogInput, authorId: string) {
+  return this.blogs.create({
+    ...input,
+    authorId,
+    slug: input.slug ?? slugify(input.title),
+    publishedAt: this.resolvePublishedAt(input),
+  });
+}
 
   async update(id: string, input: UpdateBlogInput) {
     const blog = await this.findOrFail(id);

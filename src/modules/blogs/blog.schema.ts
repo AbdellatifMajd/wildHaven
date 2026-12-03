@@ -20,9 +20,7 @@ export const createBlogSchema = z.object({
   authorId: z.string().min(1),
 });
 
-export const updateBlogSchema = createBlogSchema
-  .omit({ authorId: true })
-  .partial();
+export const updateBlogSchema = createBlogSchema.partial();
 
 export const blogFiltersSchema = z.object({
   status: z.enum(blogStatuses).optional(),

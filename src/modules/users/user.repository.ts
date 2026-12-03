@@ -15,6 +15,8 @@ export interface UserRepository {
   create(data: CreateUserInput): Promise<PublicUser>;
   update(id: string, data: Partial<CreateUserInput>): Promise<PublicUser>;
   delete(id: string): Promise<void>;
+  findByEmailWithPassword(email: string): Promise<(PublicUser & { password: string }) | null>;
+
 }
 
 const publicFields = { id: true, name: true, email: true, role: true, createdAt: true } as const;
@@ -37,6 +39,13 @@ export class PrismaUserRepository implements UserRepository {
   update(id: string, data: Partial<CreateUserInput>) {
     return this.db.user.update({ where: { id }, data, select: publicFields });
   }
+
+  findByEmailWithPassword(email: string) {
+  return this.db.user.findUnique({
+    where: { email },
+    select: { ...publicFields, password: true },
+  });
+}
 
   async delete(id: string) {
     await this.db.user.delete({ where: { id } });

@@ -158,3 +158,6 @@ model ContactMessage {
 
   @@index([createdAt])
 }
+
+
+

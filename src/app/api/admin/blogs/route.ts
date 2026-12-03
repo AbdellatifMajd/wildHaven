@@ -1,4 +1,5 @@
 import { handler, json, searchParams } from "@/lib/http";
+import { currentUser } from "@/lib/auth/current-user";
 import {
   blogService,
   createBlogSchema,
@@ -6,13 +7,14 @@ import {
 } from "@/modules/blogs";
 import { uploadImage, imageSchema } from "@/lib/storage";
 
-
 export const GET = handler(async (req) => {
   const filters = blogFiltersSchema.parse(searchParams(req));
   return json(await blogService.list(filters));
 });
 
 export const POST = handler(async (req) => {
+  const { id: authorId } = currentUser(req);
+
   const form = await req.formData();
 
   const { coverImage, ogImage, ...fields } =
@@ -31,11 +33,14 @@ export const POST = handler(async (req) => {
     ? await uploadImage(og, "blogs")
     : coverPath;
 
-  const blog = await blogService.create({
-    ...input,
-    coverImage: coverPath,
-    ogImage: ogPath,
-  });
+  const blog = await blogService.create(
+    {
+      ...input,
+      coverImage: coverPath,
+      ogImage: ogPath,
+    },
+    authorId
+  );
 
   return json(blog, 201);
 });

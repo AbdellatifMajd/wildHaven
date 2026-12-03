@@ -2,7 +2,7 @@ import type { PrismaClient, Blog } from "@prisma/client";
 import type { CreateBlogInput, UpdateBlogInput, BlogFilters } from "./blog.schema";
 
 export type BlogWithAuthor = Blog & { author: { name: string } };
-export type BlogData = CreateBlogInput & { slug: string };
+export type BlogData = CreateBlogInput & { slug: string; authorId: string };
 
 export interface BlogRepository {
   findAll(filters: BlogFilters): Promise<BlogWithAuthor[]>;
@@ -46,3 +46,4 @@ export class PrismaBlogRepository implements BlogRepository {
     await this.db.blog.delete({ where: { id } });
   }
 }
+
