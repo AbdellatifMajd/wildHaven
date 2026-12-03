@@ -1,0 +1,76 @@
+{
+  "title": "Avis",
+  "description": "Avis clients, affichés sur le site après approbation.",
+  "addButton": "Nouvel avis",
+  "status": {
+    "PENDING": "En attente",
+    "APPROVED": "Approuvé"
+  },
+  "columns": {
+    "author": "Auteur",
+    "country": "Pays",
+    "rating": "Note",
+    "comment": "Commentaire",
+    "experience": "Expérience",
+    "status": "Statut",
+    "date": "Date"
+  },
+  "general": "Avis général",
+  "filters": {
+    "searchPlaceholder": "Auteur, pays ou commentaire…",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "experience": "Expérience",
+    "allExperiences": "Toutes les expériences",
+    "generalOnly": "Avis généraux"
+  },
+  "actions": {
+    "view": "Lire l'avis",
+    "approve": "Approuver",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "actionsFor": "Actions pour l'avis de {{name}}"
+  },
+  "details": {
+    "title": "Avis de {{name}}",
+    "description": "Reçu le {{date}}",
+    "experience": "Expérience",
+    "status": "Statut",
+    "rating": "Note",
+    "country": "Pays",
+    "noCountry": "Non renseigné"
+  },
+  "form": {
+    "createTitle": "Nouvel avis",
+    "createDescription": "Ajoutez un avis reçu par un autre canal (Tripadvisor, Viator, email…).",
+    "editTitle": "Modifier l'avis",
+    "editDescription": "Un avis approuvé est mis à jour immédiatement sur le site.",
+    "fields": {
+      "authorName": "Nom de l'auteur",
+      "country": "Pays",
+      "countryPlaceholder": "Ex. France",
+      "rating": "Note",
+      "content": "Commentaire",
+      "experience": "Expérience",
+      "noExperience": "Aucune (avis général)",
+      "status": "Statut"
+    },
+    "experienceLocked": "L'API ne permet pas de détacher un avis de son expérience : vous pouvez seulement choisir une autre expérience.",
+    "submitCreate": "Ajouter l'avis",
+    "submitEdit": "Enregistrer"
+  },
+  "delete": {
+    "title": "Supprimer l'avis de {{name}} ?",
+    "description": "L'avis sera supprimé définitivement."
+  },
+  "toasts": {
+    "created": "Avis ajouté",
+    "updated": "Avis mis à jour",
+    "approved": "Avis approuvé",
+    "deleted": "Avis supprimé"
+  },
+  "empty": {
+    "title": "Aucun avis",
+    "description": "Les avis envoyés depuis le site ou ajoutés ici apparaîtront dans cette liste."
+  }
+}

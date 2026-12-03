@@ -1,0 +1,95 @@
+{
+  "title": "Expériences",
+  "description": "Excursions et circuits proposés sur le site.",
+  "addButton": "Nouvelle expérience",
+  "newTitle": "Nouvelle expérience",
+  "newDescription": "Renseignez les informations de l'excursion ou du circuit.",
+  "editTitle": "Modifier l'expérience",
+  "editDescription": "Mise à jour de « {{title}} ».",
+  "readOnlyNotice": "Lecture seule : seuls les administrateurs peuvent créer ou modifier des expériences.",
+  "types": {
+    "EXCURSION": "Excursion",
+    "TOUR": "Circuit"
+  },
+  "status": {
+    "published": "Publiée",
+    "draft": "Brouillon"
+  },
+  "filters": {
+    "searchPlaceholder": "Rechercher par titre…",
+    "type": "Type",
+    "allTypes": "Tous les types",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts"
+  },
+  "sort": {
+    "recent": "Plus récentes",
+    "oldest": "Plus anciennes",
+    "title": "Titre (A → Z)",
+    "priceAsc": "Prix croissant",
+    "priceDesc": "Prix décroissant"
+  },
+  "card": {
+    "from": "À partir de",
+    "noImage": "Aucune image",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "actionsFor": "Actions pour {{title}}"
+  },
+  "actions": {
+    "edit": "Modifier",
+    "publish": "Publier",
+    "unpublish": "Dépublier",
+    "delete": "Supprimer"
+  },
+  "empty": {
+    "title": "Aucune expérience",
+    "description": "Créez votre première excursion ou votre premier circuit.",
+    "readOnlyDescription": "Aucune expérience n'a encore été créée."
+  },
+  "delete": {
+    "title": "Supprimer « {{title}} » ?",
+    "description": "L'expérience sera supprimée définitivement et les avis liés deviendront des avis généraux. Les fichiers images restent sur le serveur.",
+    "inUse": "Impossible de supprimer cette expérience : elle a des réservations. Dépubliez-la plutôt."
+  },
+  "toasts": {
+    "created": "Expérience créée",
+    "updated": "Expérience mise à jour",
+    "deleted": "Expérience supprimée",
+    "published": "Expérience publiée",
+    "unpublished": "Expérience dépubliée",
+    "slugConflict": "Ce slug est déjà utilisé par une autre expérience."
+  },
+  "form": {
+    "sections": {
+      "general": "Informations générales",
+      "generalDescription": "Ce que les visiteurs liront en premier.",
+      "pricing": "Prix et durée",
+      "pricingDescription": "Le prix affiché est un prix « à partir de ».",
+      "gallery": "Galerie d'images",
+      "galleryDescription": "Photos de l'expérience, dans l'ordre d'affichage.",
+      "publication": "Publication",
+      "publicationDescription": "Une expérience non publiée reste invisible sur le site."
+    },
+    "fields": {
+      "title": "Titre",
+      "titlePlaceholder": "Ex. Excursion Ouirgane – Imlil",
+      "type": "Type",
+      "typePlaceholder": "Choisir un type",
+      "description": "Description",
+      "descriptionPlaceholder": "Décrivez le programme, les points forts, le niveau…",
+      "priceFrom": "Prix à partir de (MAD)",
+      "priceFromHint": "Montant entier en dirhams.",
+      "duration": "Durée",
+      "durationPlaceholder": "Ex. Journée, 3 jours / 2 nuits",
+      "published": "Publier sur le site",
+      "publishedHint": "La page devient visible dès l'enregistrement."
+    },
+    "galleryEditNotice": "L'API de modification accepte uniquement les images déjà enregistrées : vous pouvez les réordonner ou les retirer, mais pas en ajouter.",
+    "removedFilesNotice": "Les images retirées ne sont plus affichées, mais leurs fichiers restent sur le serveur.",
+    "ogFallback": "la première image de la galerie",
+    "ogEditNotice": "L'API de modification ne permet pas de remplacer l'image Open Graph.",
+    "submitCreate": "Créer l'expérience",
+    "submitEdit": "Enregistrer les modifications"
+  }
+}

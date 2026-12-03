@@ -1,0 +1,65 @@
+{
+  "title": "Utilisateurs",
+  "description": "Comptes ayant accès au tableau de bord.",
+  "addButton": "Nouvel utilisateur",
+  "you": "Vous",
+  "columns": {
+    "name": "Nom",
+    "email": "Email",
+    "role": "Rôle",
+    "createdAt": "Créé le"
+  },
+  "filters": {
+    "searchPlaceholder": "Rechercher par nom ou email…",
+    "role": "Rôle",
+    "allRoles": "Tous les rôles"
+  },
+  "roleDescriptions": {
+    "ADMIN": "Accès complet, y compris les utilisateurs et les expériences.",
+    "EDITOR": "Blogs, réservations, avis et messages. Expériences en lecture seule.",
+    "USER": "Aucun accès au tableau de bord."
+  },
+  "actions": {
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "actionsFor": "Actions pour {{name}}"
+  },
+  "form": {
+    "createTitle": "Nouvel utilisateur",
+    "createDescription": "Le mot de passe est envoyé au serveur, qui le stocke haché.",
+    "editTitle": "Modifier l'utilisateur",
+    "editDescription": "Laissez le mot de passe vide pour le conserver.",
+    "fields": {
+      "name": "Nom",
+      "email": "Email",
+      "password": "Mot de passe",
+      "passwordHint": "8 caractères minimum.",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordHint": "Laissez vide pour conserver le mot de passe actuel.",
+      "role": "Rôle",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe"
+    },
+    "selfRoleLocked": "Vous ne pouvez pas modifier votre propre rôle.",
+    "lastAdminLocked": "Le dernier administrateur doit garder ce rôle.",
+    "submitCreate": "Créer l'utilisateur",
+    "submitEdit": "Enregistrer"
+  },
+  "delete": {
+    "title": "Supprimer {{name}} ?",
+    "description": "Le compte sera supprimé définitivement.",
+    "inUse": "Impossible de supprimer cet utilisateur : il est l'auteur d'articles de blog.",
+    "selfLocked": "Vous ne pouvez pas supprimer votre propre compte.",
+    "lastAdminLocked": "Impossible de supprimer le dernier administrateur."
+  },
+  "toasts": {
+    "created": "Utilisateur créé",
+    "updated": "Utilisateur mis à jour",
+    "deleted": "Utilisateur supprimé",
+    "emailConflict": "Cette adresse email est déjà utilisée."
+  },
+  "empty": {
+    "title": "Aucun utilisateur",
+    "description": "Créez un compte pour un membre de l'équipe."
+  }
+}

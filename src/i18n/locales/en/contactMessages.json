@@ -1,0 +1,38 @@
+{
+  "title": "Contact Messages",
+  "description": "Messages sent through the website contact form.",
+  "columns": {
+    "sender": "Sender",
+    "phone": "Phone",
+    "message": "Message",
+    "receivedAt": "Received"
+  },
+  "filters": {
+    "searchPlaceholder": "Name, email, phone or message…",
+    "period": "Period"
+  },
+  "actions": {
+    "read": "Read message",
+    "delete": "Delete",
+    "actionsFor": "Actions for the message from {{name}}"
+  },
+  "details": {
+    "title": "Message from {{name}}",
+    "description": "Received on {{date}}",
+    "email": "Email",
+    "phone": "Phone",
+    "noPhone": "Not provided",
+    "message": "Message"
+  },
+  "delete": {
+    "title": "Delete the message from {{name}}?",
+    "description": "The message will be permanently deleted."
+  },
+  "toasts": {
+    "deleted": "Message deleted"
+  },
+  "empty": {
+    "title": "No messages",
+    "description": "Messages sent from the website will appear here."
+  }
+}

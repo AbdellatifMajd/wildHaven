@@ -1,0 +1,72 @@
+{
+  "title": "Bookings",
+  "description": "Booking requests received from the website.",
+  "status": {
+    "PENDING": "Pending",
+    "CONFIRMED": "Confirmed",
+    "CANCELLED": "Cancelled"
+  },
+  "columns": {
+    "reference": "Reference",
+    "client": "Customer",
+    "experience": "Experience",
+    "date": "Date",
+    "participants": "Guests",
+    "status": "Status",
+    "createdAt": "Received"
+  },
+  "participants": {
+    "adults_one": "{{count}} adult",
+    "adults_other": "{{count}} adults",
+    "children_one": "{{count}} child",
+    "children_other": "{{count}} children"
+  },
+  "filters": {
+    "searchPlaceholder": "Reference, customer, email, experience…",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "experience": "Experience",
+    "allExperiences": "All experiences"
+  },
+  "actions": {
+    "view": "View details",
+    "confirm": "Confirm",
+    "cancel": "Cancel booking",
+    "actionsFor": "Actions for {{reference}}"
+  },
+  "details": {
+    "title": "Booking {{reference}}",
+    "description": "Received on {{date}}",
+    "customer": "Customer",
+    "fullName": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "trip": "Trip",
+    "experience": "Experience",
+    "date": "Date",
+    "participants": "Guests",
+    "message": "Message",
+    "noMessage": "No message.",
+    "updatedAt": "Updated on {{date}}",
+    "status": "Status"
+  },
+  "confirmDialog": {
+    "title": "Confirm booking {{reference}}?",
+    "description": "The booking will be marked as “Confirmed”. No email is sent to the customer automatically.",
+    "action": "Confirm booking"
+  },
+  "cancelDialog": {
+    "title": "Cancel booking {{reference}}?",
+    "description": "The booking will be marked as “Cancelled”. No email is sent to the customer automatically.",
+    "action": "Cancel booking",
+    "keep": "Keep booking"
+  },
+  "toasts": {
+    "confirmed": "Booking confirmed",
+    "cancelled": "Booking cancelled"
+  },
+  "empty": {
+    "title": "No bookings",
+    "description": "Requests sent from the website will appear here."
+  }
+}

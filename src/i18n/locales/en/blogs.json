@@ -1,0 +1,80 @@
+{
+  "title": "Blogs",
+  "description": "Journal articles published on the website.",
+  "addButton": "New article",
+  "newTitle": "New article",
+  "newDescription": "Write an article for the Wild Haven journal.",
+  "editTitle": "Edit article",
+  "editDescription": "Updating “{{title}}”.",
+  "status": {
+    "DRAFT": "Draft",
+    "PUBLISHED": "Published"
+  },
+  "filters": {
+    "searchPlaceholder": "Search by title or author…",
+    "status": "Status",
+    "allStatuses": "All statuses"
+  },
+  "sort": {
+    "published": "Most recently published",
+    "updated": "Recently updated",
+    "oldest": "Oldest",
+    "title": "Title (A → Z)"
+  },
+  "card": {
+    "by": "By {{name}}",
+    "publishedOn": "Published on {{date}}",
+    "notPublished": "Not published",
+    "noCover": "No cover",
+    "actionsFor": "Actions for {{title}}"
+  },
+  "actions": {
+    "edit": "Edit",
+    "publish": "Publish",
+    "unpublish": "Move back to draft",
+    "delete": "Delete"
+  },
+  "empty": {
+    "title": "No articles",
+    "description": "Write your first blog article."
+  },
+  "delete": {
+    "title": "Delete “{{title}}”?",
+    "description": "The article will be permanently deleted. Image files stay on the server."
+  },
+  "toasts": {
+    "created": "Article created",
+    "updated": "Article updated",
+    "deleted": "Article deleted",
+    "published": "Article published",
+    "unpublished": "Article moved back to draft",
+    "slugConflict": "This slug is already used by another article."
+  },
+  "form": {
+    "sections": {
+      "content": "Content",
+      "contentDescription": "Title and body of the article.",
+      "cover": "Cover image",
+      "coverDescription": "Shown at the top of the article and in lists.",
+      "publication": "Publication",
+      "publicationDescription": "A draft stays hidden on the website."
+    },
+    "fields": {
+      "title": "Title",
+      "titlePlaceholder": "e.g. When to visit the High Atlas?",
+      "content": "Content",
+      "status": "Status",
+      "publishedAt": "Publication date",
+      "publishedAtHint": "Optional. Without a date, the server uses the moment of first publication.",
+      "coverImage": "Cover image",
+      "publishedAtEditHint": "Leave empty to keep the current date."
+    },
+    "contentTooShort": "The content must contain at least {{min}} characters.",
+    "coverEditNotice": "The update API cannot replace the cover image.",
+    "noCover": "No cover image.",
+    "ogFallback": "the cover image",
+    "ogEditNotice": "The update API cannot replace the Open Graph image.",
+    "submitCreate": "Create article",
+    "submitEdit": "Save changes"
+  }
+}

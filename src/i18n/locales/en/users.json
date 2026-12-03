@@ -1,0 +1,65 @@
+{
+  "title": "Users",
+  "description": "Accounts that can access the dashboard.",
+  "addButton": "New user",
+  "you": "You",
+  "columns": {
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "createdAt": "Created"
+  },
+  "filters": {
+    "searchPlaceholder": "Search by name or email…",
+    "role": "Role",
+    "allRoles": "All roles"
+  },
+  "roleDescriptions": {
+    "ADMIN": "Full access, including users and experiences.",
+    "EDITOR": "Blogs, bookings, testimonials and messages. Experiences are read-only.",
+    "USER": "No dashboard access."
+  },
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "actionsFor": "Actions for {{name}}"
+  },
+  "form": {
+    "createTitle": "New user",
+    "createDescription": "The password is sent to the server, which stores it hashed.",
+    "editTitle": "Edit user",
+    "editDescription": "Leave the password empty to keep it.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters.",
+      "newPassword": "New password",
+      "newPasswordHint": "Leave empty to keep the current password.",
+      "role": "Role",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "selfRoleLocked": "You cannot change your own role.",
+    "lastAdminLocked": "The last administrator must keep this role.",
+    "submitCreate": "Create user",
+    "submitEdit": "Save"
+  },
+  "delete": {
+    "title": "Delete {{name}}?",
+    "description": "The account will be permanently deleted.",
+    "inUse": "This user authored blog articles and cannot be deleted.",
+    "selfLocked": "You cannot delete your own account.",
+    "lastAdminLocked": "The last administrator cannot be deleted."
+  },
+  "toasts": {
+    "created": "User created",
+    "updated": "User updated",
+    "deleted": "User deleted",
+    "emailConflict": "This email address is already in use."
+  },
+  "empty": {
+    "title": "No users",
+    "description": "Create an account for a team member."
+  }
+}

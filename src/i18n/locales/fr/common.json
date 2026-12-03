@@ -1,0 +1,217 @@
+{
+  "app": {
+    "name": "Wild Haven",
+    "adminLabel": "Administration",
+    "skipToContent": "Aller au contenu principal",
+    "home": "Accueil"
+  },
+  "nav": {
+    "mainNavigation": "Navigation principale",
+    "openMenu": "Ouvrir le menu",
+    "collapseSidebar": "Réduire la barre latérale",
+    "expandSidebar": "Déployer la barre latérale",
+    "breadcrumb": "Fil d'Ariane",
+    "new": "Créer",
+    "edit": "Modifier",
+    "groups": {
+      "content": "Gestion du contenu",
+      "business": "Gestion commerciale",
+      "administration": "Administration"
+    },
+    "items": {
+      "experiences": "Expériences",
+      "blogs": "Blogs",
+      "bookings": "Réservations",
+      "testimonials": "Avis",
+      "contactMessages": "Messages de contact",
+      "users": "Utilisateurs"
+    }
+  },
+  "actions": {
+    "create": "Créer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "view": "Voir",
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "confirm": "Confirmer",
+    "resetFilters": "Réinitialiser les filtres",
+    "moreActions": "Plus d'actions",
+    "logout": "Se déconnecter"
+  },
+  "language": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "English"
+  },
+  "roles": {
+    "ADMIN": "Administrateur",
+    "EDITOR": "Éditeur",
+    "USER": "Utilisateur"
+  },
+  "userMenu": {
+    "label": "Menu du profil",
+    "signedInAs": "Connecté en tant que",
+    "role": "Rôle"
+  },
+  "list": {
+    "search": "Rechercher",
+    "clearSearch": "Effacer la recherche",
+    "sortBy": "Trier par",
+    "results_one": "{{count}} résultat",
+    "results_other": "{{count}} résultats",
+    "filteredFrom": "sur {{total}}"
+  },
+  "table": {
+    "actions": "Actions",
+    "sortAscending": "Trier par ordre croissant",
+    "sortDescending": "Trier par ordre décroissant"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "pageOf": "Page {{page}} sur {{total}}",
+    "perPage": "Par page",
+    "range": "{{from}}–{{to}} sur {{total}}"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "errorTitle": "Impossible de charger les données",
+    "errorDescription": "Vérifiez votre connexion puis réessayez.",
+    "noResultsTitle": "Aucun résultat",
+    "noResultsDescription": "Aucun élément ne correspond à votre recherche ou à vos filtres.",
+    "forbiddenTitle": "Accès refusé",
+    "forbiddenDescription": "Votre rôle ne vous permet pas d'accéder à cette page.",
+    "notFoundTitle": "Élément introuvable",
+    "notFoundDescription": "Il a peut-être été supprimé ou son lien est incorrect."
+  },
+  "errors": {
+    "UNAUTHORIZED": "Votre session a expiré. Veuillez vous reconnecter.",
+    "FORBIDDEN": "Vous n'avez pas l'autorisation d'effectuer cette action.",
+    "INVALID_CREDENTIALS": "Email ou mot de passe incorrect.",
+    "NOT_FOUND": "Élément introuvable.",
+    "CONFLICT": "Cette valeur est déjà utilisée.",
+    "IN_USE": "Cet élément est lié à d'autres données et ne peut pas être supprimé.",
+    "VALIDATION_ERROR": "Certains champs sont invalides.",
+    "BAD_JSON": "La requête envoyée est invalide.",
+    "SERVER_ERROR": "Erreur du serveur. Réessayez plus tard.",
+    "NETWORK": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "UNKNOWN": "Une erreur inattendue est survenue."
+  },
+  "toasts": {
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "noChanges": "Aucune modification à enregistrer.",
+    "fixErrors": "Corrigez les champs signalés avant d'enregistrer.",
+    "region": "Notifications"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "minLength": "{{min}} caractères minimum.",
+    "maxLength": "{{max}} caractères maximum.",
+    "minValue": "La valeur doit être supérieure ou égale à {{min}}.",
+    "maxValue": "La valeur doit être inférieure ou égale à {{max}}.",
+    "integer": "Saisissez un nombre entier.",
+    "number": "Saisissez un nombre valide.",
+    "email": "Adresse email invalide.",
+    "slug": "Lettres minuscules, chiffres et tirets uniquement.",
+    "date": "Date invalide.",
+    "option": "Choisissez une option valide.",
+    "invalid": "Valeur invalide."
+  },
+  "confirm": {
+    "irreversible": "Cette action est irréversible."
+  },
+  "form": {
+    "required": "obligatoire",
+    "optional": "facultatif",
+    "counter": "{{count}} / {{max}}"
+  },
+  "uploader": {
+    "dropSingle": "Glissez-déposez une image ici",
+    "dropMultiple": "Glissez-déposez des images ici",
+    "or": "ou",
+    "browse": "parcourir les fichiers",
+    "formats": "JPG, PNG ou WEBP · {{max}} maximum par image",
+    "remove": "Retirer l'image",
+    "removeNamed": "Retirer {{name}}",
+    "newBadge": "Nouvelle",
+    "savedBadge": "Enregistrée",
+    "mainBadge": "Principale",
+    "dragHandle": "Déplacer l'image {{position}}",
+    "reorderHint": "Glissez les images pour les réordonner. La première sert d'image principale.",
+    "keyboardHint": "Avec le clavier : Espace pour saisir une image, flèches pour la déplacer, Espace pour la déposer.",
+    "imageAlt": "Image {{position}} de la galerie",
+    "totalSize": "Total : {{size}} / {{max}}",
+    "empty": "Aucune image sélectionnée.",
+    "errors": {
+      "type": "« {{name}} » : format non accepté (JPG, PNG ou WEBP).",
+      "size": "« {{name}} » dépasse {{max}}.",
+      "empty": "« {{name}} » est un fichier vide.",
+      "total": "La taille totale des images dépasse {{max}} (limite d'une requête vers le serveur)."
+    },
+    "announcements": {
+      "pickedUp": "Image {{position}} saisie.",
+      "movedOver": "Image déplacée en position {{position}}.",
+      "dropped": "Image déposée en position {{position}}.",
+      "cancelled": "Déplacement annulé."
+    }
+  },
+  "seo": {
+    "title": "Référencement (SEO)",
+    "description": "Contrôlez l'apparence de la page dans les moteurs de recherche et lors des partages.",
+    "slug": "Slug (URL)",
+    "slugCreateHint": "Laissez vide : le serveur le génère à partir du titre.",
+    "slugEditHint": "Laissez vide pour conserver le slug actuel.",
+    "metaTitle": "Meta title",
+    "metaTitleHint": "Titre affiché par les moteurs de recherche. Par défaut : le titre.",
+    "metaDescription": "Meta description",
+    "metaDescriptionHint": "Résumé affiché sous le titre dans les résultats de recherche.",
+    "tooLong": "Trop long : le texte sera tronqué ou refusé.",
+    "ogImage": "Image Open Graph",
+    "ogImageHint": "Image utilisée lors des partages. Si vous n'en choisissez pas, le serveur utilise {{fallback}}.",
+    "googlePreview": "Aperçu dans Google",
+    "socialPreview": "Aperçu du partage",
+    "simulation": "Simulation indicative : l'affichage réel dépend du moteur de recherche et du réseau social.",
+    "domainNotice": "Domaine indicatif. Définissez NEXT_PUBLIC_SITE_URL pour afficher le vrai domaine.",
+    "untitled": "Titre de la page",
+    "noDescription": "Ajoutez une meta description pour contrôler ce texte.",
+    "noImage": "Pas d'image"
+  },
+  "editor": {
+    "label": "Éditeur de contenu",
+    "toolbar": "Mise en forme du texte",
+    "paragraph": "Paragraphe",
+    "heading2": "Titre de niveau 2",
+    "heading3": "Titre de niveau 3",
+    "bold": "Gras",
+    "italic": "Italique",
+    "underline": "Souligné",
+    "bulletList": "Liste à puces",
+    "orderedList": "Liste numérotée",
+    "quote": "Citation",
+    "link": "Lien",
+    "linkUrl": "Adresse du lien",
+    "linkPlaceholder": "https://exemple.com",
+    "applyLink": "Appliquer",
+    "removeLink": "Retirer le lien",
+    "invalidUrl": "Saisissez une adresse web valide (http ou https).",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "placeholder": "Rédigez le contenu de l'article…"
+  },
+  "rating": {
+    "label": "Note",
+    "value": "{{value}} sur 5",
+    "option_one": "{{count}} étoile sur 5",
+    "option_other": "{{count}} étoiles sur 5"
+  },
+  "periods": {
+    "all": "Toutes les dates",
+    "last7Days": "7 derniers jours",
+    "last30Days": "30 derniers jours"
+  }
+}

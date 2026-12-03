@@ -1,0 +1,38 @@
+{
+  "title": "Messages de contact",
+  "description": "Messages envoyés via le formulaire de contact du site.",
+  "columns": {
+    "sender": "Expéditeur",
+    "phone": "Téléphone",
+    "message": "Message",
+    "receivedAt": "Reçu le"
+  },
+  "filters": {
+    "searchPlaceholder": "Nom, email, téléphone ou message…",
+    "period": "Période"
+  },
+  "actions": {
+    "read": "Lire le message",
+    "delete": "Supprimer",
+    "actionsFor": "Actions pour le message de {{name}}"
+  },
+  "details": {
+    "title": "Message de {{name}}",
+    "description": "Reçu le {{date}}",
+    "email": "Email",
+    "phone": "Téléphone",
+    "noPhone": "Non renseigné",
+    "message": "Message"
+  },
+  "delete": {
+    "title": "Supprimer le message de {{name}} ?",
+    "description": "Le message sera supprimé définitivement."
+  },
+  "toasts": {
+    "deleted": "Message supprimé"
+  },
+  "empty": {
+    "title": "Aucun message",
+    "description": "Les messages envoyés depuis le site apparaîtront ici."
+  }
+}

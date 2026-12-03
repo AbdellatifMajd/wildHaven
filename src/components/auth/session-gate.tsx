@@ -1,0 +1,79 @@
+"use client";
+
+import { useEffect, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { AdminShellSkeleton } from "@/components/shared/skeletons";
+import { ErrorState } from "@/components/shared/states";
+import { useLogout } from "@/hooks/use-logout";
+import { useGetMeQuery } from "@/store/api/auth-api";
+import type { Role } from "@/types/entities";
+import { getErrorStatus } from "@/utils/api-error";
+import { can } from "@/utils/permissions";
+
+/**
+ * Restores the session from the HttpOnly cookie through /api/admin/me.
+ * - 401 (no or expired token) or 404 (deleted account): redirect to /login.
+ * - Role without dashboard access (USER): dedicated screen.
+ * Any later 401 from the API invalidates this query (see base-api.ts).
+ */
+export function SessionGate({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { data: user, error, isLoading, refetch } = useGetMeQuery();
+
+  const status = getErrorStatus(error);
+  const sessionInvalid = status === 401 || status === 404;
+  // After a failed refetch RTK Query keeps the last user: the session existed and expired.
+  const expired = sessionInvalid && user !== undefined;
+
+  useEffect(() => {
+    if (!sessionInvalid) return;
+    if (expired) toast.info(t("toasts.sessionExpired"));
+    router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [sessionInvalid, expired, pathname, router, t]);
+
+  if (isLoading || sessionInvalid) return <AdminShellSkeleton />;
+
+  if (error || !user) {
+    return (
+      <div className="flex min-h-dvh flex-1 items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <ErrorState onRetry={() => void refetch()} />
+        </div>
+      </div>
+    );
+  }
+
+  if (!can(user.role, "dashboard.access")) return <DashboardForbidden role={user.role} />;
+
+  return children;
+}
+
+function DashboardForbidden({ role }: { role: Role }) {
+  const { t } = useTranslation();
+  const { t: tAuth } = useTranslation("auth");
+  const { logout, isLoggingOut } = useLogout();
+
+  return (
+    <div className="flex min-h-dvh flex-1 items-center justify-center p-4">
+      <div role="alert" className="w-full max-w-md rounded-lg border bg-card p-6 text-center shadow-xs">
+        <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-muted">
+          <ShieldAlert className="size-5 text-muted-foreground" aria-hidden="true" />
+        </div>
+        <h1 className="text-base font-semibold">{tAuth("forbidden.title")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {tAuth("forbidden.description", { role: t(`roles.${role}`) })}
+        </p>
+        <Button className="mt-5" variant="outline" isLoading={isLoggingOut} onClick={() => void logout()}>
+          <LogOut aria-hidden="true" />
+          {t("actions.logout")}
+        </Button>
+      </div>
+    </div>
+  );
+}

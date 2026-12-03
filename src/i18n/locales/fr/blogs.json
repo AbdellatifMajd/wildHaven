@@ -1,0 +1,80 @@
+{
+  "title": "Blogs",
+  "description": "Articles du journal publiés sur le site.",
+  "addButton": "Nouvel article",
+  "newTitle": "Nouvel article",
+  "newDescription": "Rédigez un article pour le journal de Wild Haven.",
+  "editTitle": "Modifier l'article",
+  "editDescription": "Mise à jour de « {{title}} ».",
+  "status": {
+    "DRAFT": "Brouillon",
+    "PUBLISHED": "Publié"
+  },
+  "filters": {
+    "searchPlaceholder": "Rechercher par titre ou auteur…",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts"
+  },
+  "sort": {
+    "published": "Publication la plus récente",
+    "updated": "Modifiés récemment",
+    "oldest": "Plus anciens",
+    "title": "Titre (A → Z)"
+  },
+  "card": {
+    "by": "Par {{name}}",
+    "publishedOn": "Publié le {{date}}",
+    "notPublished": "Non publié",
+    "noCover": "Pas de couverture",
+    "actionsFor": "Actions pour {{title}}"
+  },
+  "actions": {
+    "edit": "Modifier",
+    "publish": "Publier",
+    "unpublish": "Repasser en brouillon",
+    "delete": "Supprimer"
+  },
+  "empty": {
+    "title": "Aucun article",
+    "description": "Rédigez votre premier article de blog."
+  },
+  "delete": {
+    "title": "Supprimer « {{title}} » ?",
+    "description": "L'article sera supprimé définitivement. Les fichiers images restent sur le serveur."
+  },
+  "toasts": {
+    "created": "Article créé",
+    "updated": "Article mis à jour",
+    "deleted": "Article supprimé",
+    "published": "Article publié",
+    "unpublished": "Article repassé en brouillon",
+    "slugConflict": "Ce slug est déjà utilisé par un autre article."
+  },
+  "form": {
+    "sections": {
+      "content": "Contenu",
+      "contentDescription": "Titre et corps de l'article.",
+      "cover": "Image de couverture",
+      "coverDescription": "Affichée en tête de l'article et dans les listes.",
+      "publication": "Publication",
+      "publicationDescription": "Un brouillon reste invisible sur le site."
+    },
+    "fields": {
+      "title": "Titre",
+      "titlePlaceholder": "Ex. Quand visiter le Haut Atlas ?",
+      "content": "Contenu",
+      "status": "Statut",
+      "publishedAt": "Date de publication",
+      "publishedAtHint": "Facultative. Sans date, le serveur utilise le moment de la première publication.",
+      "coverImage": "Image de couverture",
+      "publishedAtEditHint": "Laissez vide pour conserver la date actuelle."
+    },
+    "contentTooShort": "Le contenu doit contenir au moins {{min}} caractères.",
+    "coverEditNotice": "L'API de modification ne permet pas de remplacer l'image de couverture.",
+    "noCover": "Aucune image de couverture.",
+    "ogFallback": "l'image de couverture",
+    "ogEditNotice": "L'API de modification ne permet pas de remplacer l'image Open Graph.",
+    "submitCreate": "Créer l'article",
+    "submitEdit": "Enregistrer les modifications"
+  }
+}

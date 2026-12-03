@@ -1,0 +1,76 @@
+{
+  "title": "Testimonials",
+  "description": "Customer testimonials, shown on the website once approved.",
+  "addButton": "New testimonial",
+  "status": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved"
+  },
+  "columns": {
+    "author": "Author",
+    "country": "Country",
+    "rating": "Rating",
+    "comment": "Comment",
+    "experience": "Experience",
+    "status": "Status",
+    "date": "Date"
+  },
+  "general": "General testimonial",
+  "filters": {
+    "searchPlaceholder": "Author, country or comment…",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "experience": "Experience",
+    "allExperiences": "All experiences",
+    "generalOnly": "General testimonials"
+  },
+  "actions": {
+    "view": "Read testimonial",
+    "approve": "Approve",
+    "edit": "Edit",
+    "delete": "Delete",
+    "actionsFor": "Actions for {{name}}'s testimonial"
+  },
+  "details": {
+    "title": "Testimonial from {{name}}",
+    "description": "Received on {{date}}",
+    "experience": "Experience",
+    "status": "Status",
+    "rating": "Rating",
+    "country": "Country",
+    "noCountry": "Not provided"
+  },
+  "form": {
+    "createTitle": "New testimonial",
+    "createDescription": "Add a testimonial received through another channel (Tripadvisor, Viator, email…).",
+    "editTitle": "Edit testimonial",
+    "editDescription": "An approved testimonial is updated on the website immediately.",
+    "fields": {
+      "authorName": "Author name",
+      "country": "Country",
+      "countryPlaceholder": "e.g. France",
+      "rating": "Rating",
+      "content": "Comment",
+      "experience": "Experience",
+      "noExperience": "None (general testimonial)",
+      "status": "Status"
+    },
+    "experienceLocked": "The API cannot detach a testimonial from its experience: you can only choose another experience.",
+    "submitCreate": "Add testimonial",
+    "submitEdit": "Save"
+  },
+  "delete": {
+    "title": "Delete {{name}}'s testimonial?",
+    "description": "The testimonial will be permanently deleted."
+  },
+  "toasts": {
+    "created": "Testimonial added",
+    "updated": "Testimonial updated",
+    "approved": "Testimonial approved",
+    "deleted": "Testimonial deleted"
+  },
+  "empty": {
+    "title": "No testimonials",
+    "description": "Testimonials sent from the website or added here will appear in this list."
+  }
+}

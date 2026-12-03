@@ -1,0 +1,72 @@
+{
+  "title": "Réservations",
+  "description": "Demandes de réservation reçues depuis le site.",
+  "status": {
+    "PENDING": "En attente",
+    "CONFIRMED": "Confirmée",
+    "CANCELLED": "Annulée"
+  },
+  "columns": {
+    "reference": "Référence",
+    "client": "Client",
+    "experience": "Expérience",
+    "date": "Date",
+    "participants": "Participants",
+    "status": "Statut",
+    "createdAt": "Reçue le"
+  },
+  "participants": {
+    "adults_one": "{{count}} adulte",
+    "adults_other": "{{count}} adultes",
+    "children_one": "{{count}} enfant",
+    "children_other": "{{count}} enfants"
+  },
+  "filters": {
+    "searchPlaceholder": "Référence, client, email, expérience…",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "experience": "Expérience",
+    "allExperiences": "Toutes les expériences"
+  },
+  "actions": {
+    "view": "Voir le détail",
+    "confirm": "Confirmer",
+    "cancel": "Annuler la réservation",
+    "actionsFor": "Actions pour {{reference}}"
+  },
+  "details": {
+    "title": "Réservation {{reference}}",
+    "description": "Reçue le {{date}}",
+    "customer": "Client",
+    "fullName": "Nom",
+    "email": "Email",
+    "phone": "Téléphone",
+    "trip": "Séjour",
+    "experience": "Expérience",
+    "date": "Date",
+    "participants": "Participants",
+    "message": "Message",
+    "noMessage": "Aucun message.",
+    "updatedAt": "Mise à jour le {{date}}",
+    "status": "Statut"
+  },
+  "confirmDialog": {
+    "title": "Confirmer la réservation {{reference}} ?",
+    "description": "La réservation passera au statut « Confirmée ». Aucun email n'est envoyé automatiquement au client.",
+    "action": "Confirmer la réservation"
+  },
+  "cancelDialog": {
+    "title": "Annuler la réservation {{reference}} ?",
+    "description": "La réservation passera au statut « Annulée ». Aucun email n'est envoyé automatiquement au client.",
+    "action": "Annuler la réservation",
+    "keep": "Ne pas annuler"
+  },
+  "toasts": {
+    "confirmed": "Réservation confirmée",
+    "cancelled": "Réservation annulée"
+  },
+  "empty": {
+    "title": "Aucune réservation",
+    "description": "Les demandes envoyées depuis le site apparaîtront ici."
+  }
+}
