@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import type { RowAction } from "@/components/shared/row-actions";
 import { SearchInput } from "@/components/shared/search-input";
+import { CARD_GRID } from "@/components/shared/card-grid";
 import { CardGridSkeleton } from "@/components/shared/skeletons";
 import { CollectionState, EmptyState } from "@/components/shared/states";
 import { useDialogTarget } from "@/hooks/use-dialog-target";
@@ -105,6 +106,7 @@ export function BlogsView() {
         filteredCount={list.filteredCount}
         totalCount={list.totalCount}
         isFiltered={list.isFiltered}
+        onReset={list.resetFilters}
         search={
           <SearchInput
             value={list.query}
@@ -156,7 +158,7 @@ export function BlogsView() {
           />
         }
       >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <ul className={CARD_GRID}>
           {list.pageItems.map((blog) => (
             <li key={blog.id}>
               <BlogCard blog={blog} editHref={editHref(blog.id)} actions={actionsFor(blog)} />

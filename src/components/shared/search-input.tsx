@@ -18,7 +18,7 @@ export function SearchInput({ value, onChange, placeholder, className }: SearchI
   const id = useId();
 
   return (
-    <div className={cn("relative w-full sm:w-72", className)}>
+    <div className={cn("relative w-full sm:w-64", className)}>
       <label htmlFor={id} className="sr-only">
         {t("list.search")}
       </label>
@@ -40,7 +40,7 @@ export function SearchInput({ value, onChange, placeholder, className }: SearchI
           type="button"
           onClick={() => onChange("")}
           aria-label={t("list.clearSearch")}
-          className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-sm p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-150 outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40"
         >
           <X className="size-3.5" aria-hidden="true" />
         </button>

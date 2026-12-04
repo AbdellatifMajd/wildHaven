@@ -88,11 +88,11 @@ export function LoginForm() {
   };
 
   return (
-    <form id={FORM_ID} noValidate onSubmit={handleSubmit} className="grid gap-5">
+    <form id={FORM_ID} noValidate onSubmit={handleSubmit} className="grid gap-4">
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-md border border-destructive/25 bg-destructive-subtle px-3 py-2.5 text-13 text-destructive"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {formError}
@@ -125,7 +125,7 @@ export function LoginForm() {
         />
       </FormField>
 
-      <Button type="submit" isLoading={isLoading} className="w-full">
+      <Button type="submit" isLoading={isLoading} className="mt-1 w-full">
         {t("login.submit")}
       </Button>
     </form>

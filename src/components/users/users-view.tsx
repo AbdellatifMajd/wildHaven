@@ -18,7 +18,7 @@ import { RowActions } from "@/components/shared/row-actions";
 import { SearchInput } from "@/components/shared/search-input";
 import { TableSkeleton } from "@/components/shared/skeletons";
 import { CollectionState, EmptyState } from "@/components/shared/states";
-import { ROLE_TONES, StatusBadge } from "@/components/shared/status-badge";
+import { RoleBadge } from "@/components/shared/status-badge";
 import { useDialogTarget } from "@/hooks/use-dialog-target";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -102,13 +102,13 @@ function UsersContent() {
       sortKey: "name",
       cell: (user) => (
         <div className="flex min-w-0 items-center gap-2.5">
-          <Avatar className="size-8">
+          <Avatar className="size-7">
             <AvatarFallback>{initials(user.name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 font-medium">
               <span className="max-w-48 truncate">{user.name}</span>
-              {isSelf(user) && <Badge tone="outline">{t("you")}</Badge>}
+              {isSelf(user) && <Badge>{t("you")}</Badge>}
             </p>
             <p className="truncate text-xs text-muted-foreground sm:hidden">{user.email}</p>
           </div>
@@ -126,7 +126,7 @@ function UsersContent() {
       id: "role",
       header: t("columns.role"),
       sortKey: "role",
-      cell: (user) => <StatusBadge tone={ROLE_TONES[user.role]}>{tc(`roles.${user.role}`)}</StatusBadge>,
+      cell: (user) => <RoleBadge>{tc(`roles.${user.role}`)}</RoleBadge>,
     },
     {
       id: "createdAt",
@@ -178,6 +178,7 @@ function UsersContent() {
         filteredCount={list.filteredCount}
         totalCount={list.totalCount}
         isFiltered={list.isFiltered}
+        onReset={list.resetFilters}
         search={
           <SearchInput
             value={list.query}

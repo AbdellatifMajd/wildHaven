@@ -10,13 +10,17 @@ type FormActionsProps = {
   isSubmitting: boolean;
 };
 
-/** Sticky footer of full-page forms. */
+/**
+ * Sticky footer of full-page forms: opaque, full width of the workspace (it uses the
+ * page padding variables set by AdminShell), pushed to the bottom when the form is short,
+ * and part of the flow, so it never covers the last fields.
+ */
 export function FormActions({ cancelHref, submitLabel, isSubmitting }: FormActionsProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <div className="sticky bottom-0 z-10 -mx-(--page-px) mt-auto -mb-(--page-pb) border-t bg-background px-(--page-px) py-3">
+      <div className="flex items-center justify-end gap-2 max-sm:[&>*]:flex-1">
         <Button variant="outline" asChild>
           <Link href={cancelHref}>{t("actions.cancel")}</Link>
         </Button>

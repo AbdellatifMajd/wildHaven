@@ -1,20 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormActions } from "@/components/shared/form-actions";
 import { FormField, focusFirstError } from "@/components/shared/form-field";
 import { FormSection } from "@/components/shared/form-section";
+import { firstTabWithError, FormTabs, type FormTab } from "@/components/shared/form-tabs";
 import { ImageUploader } from "@/components/shared/image-uploader";
-import { RichTextEditor } from "@/components/shared/rich-text-editor";
 import { SeoSection, type SeoValues } from "@/components/shared/seo-section";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { usePermissions } from "@/hooks/use-permissions";
-import { blogStatuses } from "@/modules/blogs/blog.schema";
 import { useCreateBlogMutation, useUpdateBlogMutation } from "@/store/api/blogs-api";
 import type { BlogDTO } from "@/types/entities";
 import { imageSrc, type ImageValue } from "@/types/images";
@@ -22,8 +20,9 @@ import { firstFieldErrors, getApiError } from "@/utils/api-error";
 import { hasChanges } from "@/utils/diff";
 import { revokePreview } from "@/utils/images";
 import { stripHtml } from "@/utils/text";
-import { clearError, fieldA11y, validateWith, type FieldErrors } from "@/utils/validation";
+import { clearError, validateWith, type FieldErrors } from "@/utils/validation";
 import {
+  BLOG_FIELD_TABS,
   BLOG_FIELDS,
   blogFieldsSchema,
   CONTENT_MIN_LENGTH,
@@ -34,19 +33,21 @@ import {
   toUpdateChanges,
   type BlogFormValues,
 } from "./blog-form-model";
+import { BlogGeneralPanel } from "./blog-general-panel";
 
 const LIST_HREF = "/admin/blogs";
 
 type BlogFormProps = { mode: "create" } | { mode: "edit"; blog: BlogDTO };
 
 /**
+ * One form split into General / Images / SEO tabs.
  * Create: multipart POST (cover and Open Graph files).
  * Edit: JSON PATCH of the changed fields; images cannot be replaced (the
  * PATCH route accepts stored paths only).
  */
 export function BlogForm(props: BlogFormProps) {
   const { t } = useTranslation("blogs");
-  const { t: tc, i18n } = useTranslation();
+  const { t: tc } = useTranslation();
   const router = useRouter();
   const errorMessage = useErrorMessage();
   const { user } = usePermissions();
@@ -56,6 +57,7 @@ export function BlogForm(props: BlogFormProps) {
   const formId = blog ? `blog-${blog.id}` : "blog-new";
   const fieldId = (field: string) => `${formId}-${field}`;
 
+  const [tab, setTab] = useState<FormTab>("general");
   const [values, setValues] = useState<BlogFormValues>(() => toFormValues(blog));
   const [cover, setCover] = useState<ImageValue | null>(() => toImage(blog?.coverImage));
   const [ogImage, setOgImage] = useState<ImageValue | null>(() => toImage(blog?.ogImage));
@@ -70,8 +72,11 @@ export function BlogForm(props: BlogFormProps) {
     setErrors((current) => clearError(current, field));
   };
 
+  /** Shows the errors, opens the first invalid tab and focuses its first invalid field. */
   const showErrors = (fieldErrors: FieldErrors) => {
     setErrors(fieldErrors);
+    const invalidTab = firstTabWithError(BLOG_FIELD_TABS, fieldErrors);
+    if (invalidTab) flushSync(() => setTab(invalidTab));
     focusFirstError(formId, BLOG_FIELDS, fieldErrors);
   };
 
@@ -107,6 +112,7 @@ export function BlogForm(props: BlogFormProps) {
   const resetAfterCreate = () => {
     if (cover?.kind === "new") revokePreview(cover.previewUrl);
     if (ogImage?.kind === "new") revokePreview(ogImage.previewUrl);
+    setTab("general");
     setValues(toFormValues());
     setCover(null);
     setOgImage(null);
@@ -154,120 +160,78 @@ export function BlogForm(props: BlogFormProps) {
   const newCoverBytes = cover?.kind === "new" ? cover.file.size : 0;
   const newOgBytes = ogImage?.kind === "new" ? ogImage.file.size : 0;
 
-  return (
-    <form id={formId} noValidate onSubmit={handleSubmit} className="space-y-6">
-      <FormSection title={t("form.sections.content")} description={t("form.sections.contentDescription")}>
-        <FormField id={fieldId("title")} label={t("form.fields.title")} required error={errors.title}>
-          <Input
-            {...fieldA11y(fieldId("title"), { error: errors.title })}
-            aria-required
-            value={values.title}
-            onChange={(event) => setField("title", event.target.value)}
-            placeholder={t("form.fields.titlePlaceholder")}
-          />
-        </FormField>
+  const imagesPanel = (
+    <FormSection title={t("form.sections.cover")} description={t("form.sections.coverDescription")}>
+      <FormField id={fieldId("coverImage")} label={t("form.fields.coverImage")} error={errors.coverImage}>
+        <ImageUploader
+          id={fieldId("coverImage")}
+          value={cover}
+          onChange={setCover}
+          alt={t("form.fields.coverImage")}
+          locked={isEdit}
+          lockedNotice={t("form.coverEditNotice")}
+          emptyLabel={t("form.noCover")}
+          reservedBytes={newOgBytes}
+        />
+      </FormField>
+    </FormSection>
+  );
 
-        <FormField id={fieldId("content")} label={t("form.fields.content")} required error={errors.content}>
-          <RichTextEditor
-            // Remount on language change so the placeholder follows the UI language.
-            key={i18n.language}
-            id={fieldId("content")}
-            value={values.content}
-            onChange={(html) => setField("content", html)}
-            invalid={Boolean(errors.content)}
-            describedBy={errors.content ? `${fieldId("content")}-error` : undefined}
-          />
-        </FormField>
-      </FormSection>
-
-      <FormSection title={t("form.sections.cover")} description={t("form.sections.coverDescription")}>
-        <FormField id={fieldId("coverImage")} label={t("form.fields.coverImage")} error={errors.coverImage}>
-          <ImageUploader
-            id={fieldId("coverImage")}
-            value={cover}
-            onChange={setCover}
-            alt={t("form.fields.coverImage")}
-            locked={isEdit}
-            lockedNotice={t("form.coverEditNotice")}
-            emptyLabel={t("form.noCover")}
-            reservedBytes={newOgBytes}
-          />
-        </FormField>
-      </FormSection>
-
-      <FormSection
-        title={t("form.sections.publication")}
-        description={t("form.sections.publicationDescription")}
-        className="sm:grid-cols-2"
-      >
-        <FormField id={fieldId("status")} label={t("form.fields.status")} required error={errors.status}>
-          <Select
-            value={values.status}
-            onValueChange={(value) => {
-              const status = blogStatuses.find((item) => item === value);
-              if (status) setField("status", status);
-            }}
-          >
-            <SelectTrigger {...fieldA11y(fieldId("status"), { error: errors.status })}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {blogStatuses.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {t(`status.${status}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
-
+  const seoPanel = (
+    <SeoSection
+      formId={formId}
+      mode={isEdit ? "edit" : "create"}
+      currentSlug={blog?.slug}
+      values={seoValues}
+      onChange={(field, value) => setField(field, value)}
+      errors={errors}
+      title={values.title}
+      fallbackDescription={stripHtml(values.content)}
+      pathPrefix="/blog/"
+      ogPreviewSrc={ogPreview ? imageSrc(ogPreview) : null}
+      ogImageField={
         <FormField
-          id={fieldId("publishedAt")}
-          label={t("form.fields.publishedAt")}
-          hint={t(isEdit ? "form.fields.publishedAtEditHint" : "form.fields.publishedAtHint")}
-          error={errors.publishedAt}
+          id={fieldId("ogImage")}
+          label={tc("seo.ogImage")}
+          hint={isEdit ? undefined : tc("seo.ogImageHint", { fallback: t("form.ogFallback") })}
+          error={errors.ogImage}
         >
-          <Input
-            {...fieldA11y(fieldId("publishedAt"), { error: errors.publishedAt, hint: true })}
-            type="datetime-local"
-            value={values.publishedAt}
-            onChange={(event) => setField("publishedAt", event.target.value)}
+          <ImageUploader
+            id={fieldId("ogImage")}
+            value={ogImage}
+            onChange={setOgImage}
+            alt={tc("seo.ogImage")}
+            locked={isEdit}
+            lockedNotice={t("form.ogEditNotice")}
+            reservedBytes={newCoverBytes}
+            describedBy={isEdit ? undefined : `${fieldId("ogImage")}-hint`}
           />
         </FormField>
-      </FormSection>
+      }
+    />
+  );
 
-      <SeoSection
-        formId={formId}
-        mode={isEdit ? "edit" : "create"}
-        currentSlug={blog?.slug}
-        values={seoValues}
-        onChange={(field, value) => setField(field, value)}
+  return (
+    <form id={formId} noValidate onSubmit={handleSubmit} className="flex flex-1 flex-col">
+      <FormTabs
+        value={tab}
+        onValueChange={setTab}
         errors={errors}
-        title={values.title}
-        fallbackDescription={stripHtml(values.content)}
-        pathPrefix="/blog/"
-        ogPreviewSrc={ogPreview ? imageSrc(ogPreview) : null}
-        ogImageField={
-          <FormField
-            id={fieldId("ogImage")}
-            label={tc("seo.ogImage")}
-            hint={isEdit ? undefined : tc("seo.ogImageHint", { fallback: t("form.ogFallback") })}
-            error={errors.ogImage}
-          >
-            <ImageUploader
-              id={fieldId("ogImage")}
-              value={ogImage}
-              onChange={setOgImage}
-              alt={tc("seo.ogImage")}
-              locked={isEdit}
-              lockedNotice={t("form.ogEditNotice")}
-              reservedBytes={newCoverBytes}
-              describedBy={isEdit ? undefined : `${fieldId("ogImage")}-hint`}
+        fieldTabs={BLOG_FIELD_TABS}
+        panels={{
+          general: (
+            <BlogGeneralPanel
+              fieldId={fieldId}
+              values={values}
+              errors={errors}
+              setField={setField}
+              isEdit={isEdit}
             />
-          </FormField>
-        }
+          ),
+          images: imagesPanel,
+          seo: seoPanel,
+        }}
       />
-
       <FormActions
         cancelHref={LIST_HREF}
         submitLabel={t(isEdit ? "form.submitEdit" : "form.submitCreate")}

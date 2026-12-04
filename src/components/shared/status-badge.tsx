@@ -1,37 +1,47 @@
 import type { ReactNode } from "react";
-import { Badge, type BadgeTone } from "@/components/ui/badge";
-import type { BlogStatus, BookingStatus, Role, TestimonialStatus } from "@/types/entities";
+import { Badge } from "@/components/ui/badge";
+import type { BlogStatus, BookingStatus, TestimonialStatus } from "@/types/entities";
+import { cn } from "@/utils/cn";
 
-/** Status pill: a text label plus a coloured dot (never colour alone). */
-export function StatusBadge({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
+export type StatusTone = "success" | "warning" | "danger" | "neutral";
+
+const DOT_COLORS: Record<StatusTone, string> = {
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-destructive",
+  neutral: "bg-muted-foreground",
+};
+
+/** Neutral badge: a small dot carries the colour, the label carries the meaning. */
+export function StatusBadge({ tone, children }: { tone: StatusTone; children: ReactNode }) {
   return (
-    <Badge tone={tone}>
-      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+    <Badge>
+      <span className={cn("size-1.5 shrink-0 rounded-full", DOT_COLORS[tone])} aria-hidden="true" />
       {children}
     </Badge>
   );
 }
 
-export const BOOKING_TONES: Record<BookingStatus, BadgeTone> = {
+/** Roles are not statuses: plain neutral badge, no dot. */
+export function RoleBadge({ children }: { children: ReactNode }) {
+  return <Badge variant="muted">{children}</Badge>;
+}
+
+export const BOOKING_TONES: Record<BookingStatus, StatusTone> = {
   PENDING: "warning",
   CONFIRMED: "success",
   CANCELLED: "danger",
 };
 
-export const BLOG_TONES: Record<BlogStatus, BadgeTone> = {
+export const BLOG_TONES: Record<BlogStatus, StatusTone> = {
   DRAFT: "neutral",
   PUBLISHED: "success",
 };
 
-export const TESTIMONIAL_TONES: Record<TestimonialStatus, BadgeTone> = {
+export const TESTIMONIAL_TONES: Record<TestimonialStatus, StatusTone> = {
   PENDING: "warning",
   APPROVED: "success",
 };
 
-export const ROLE_TONES: Record<Role, BadgeTone> = {
-  ADMIN: "info",
-  EDITOR: "neutral",
-  USER: "outline",
-};
-
-export const publicationTone = (published: boolean): BadgeTone => (published ? "success" : "neutral");
+export const publicationTone = (published: boolean): StatusTone =>
+  published ? "success" : "neutral";

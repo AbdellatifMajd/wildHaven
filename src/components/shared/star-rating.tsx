@@ -20,7 +20,7 @@ export function StarRating({ value, className }: { value: number; className?: st
         <Star
           key={star}
           aria-hidden="true"
-          className={cn("size-3.5", star <= value ? "fill-amber-400 text-amber-400" : "text-zinc-300")}
+          className={cn("size-3.5", star <= value ? "fill-foreground text-foreground" : "text-border-strong")}
         />
       ))}
     </span>
@@ -78,11 +78,11 @@ export function RatingInput({ id, value, onChange, invalid, describedBy }: Ratin
           aria-label={t("rating.option", { count: star })}
           tabIndex={value === star || (value === 0 && star === 1) ? 0 : -1}
           onClick={() => onChange(star)}
-          className="rounded-sm p-0.5 transition-transform hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="rounded-sm p-1 transition-colors duration-150 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/40"
         >
           <Star
             aria-hidden="true"
-            className={cn("size-6", star <= value ? "fill-amber-400 text-amber-400" : "text-zinc-300")}
+            className={cn("size-5", star <= value ? "fill-foreground text-foreground" : "text-border-strong")}
           />
         </button>
       ))}

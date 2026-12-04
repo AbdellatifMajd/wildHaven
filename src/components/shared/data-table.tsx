@@ -37,6 +37,7 @@ type DataTableProps<T, S extends string> = {
   onSort?: (key: S) => void;
 };
 
+/** One thin frame, horizontal separators only; scrolls horizontally on narrow screens. */
 export function DataTable<T, S extends string>({
   columns,
   rows,
@@ -45,55 +46,25 @@ export function DataTable<T, S extends string>({
   sort,
   onSort,
 }: DataTableProps<T, S>) {
-  const { t } = useTranslation();
-
   return (
-    <div className="overflow-hidden rounded-lg border bg-card shadow-xs">
+    <div className="overflow-hidden rounded-md border">
       <Table>
         <TableCaption className="sr-only">{caption}</TableCaption>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            {columns.map((column) => {
-              const sortKey = column.sortKey;
-              const active = sortKey !== undefined && sort?.key === sortKey;
-              const ariaSort = active
-                ? sort.direction === "asc"
-                  ? "ascending"
-                  : "descending"
-                : sortKey
-                  ? "none"
-                  : undefined;
-
-              return (
-                <TableHead key={column.id} aria-sort={ariaSort} className={column.className}>
-                  {sortKey && onSort ? (
-                    <button
-                      type="button"
-                      onClick={() => onSort(sortKey)}
-                      className="-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-1 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                      title={
-                        active && sort.direction === "asc"
-                          ? t("table.sortDescending")
-                          : t("table.sortAscending")
-                      }
-                    >
-                      {column.header}
-                      {active ? (
-                        sort.direction === "asc" ? (
-                          <ArrowUp className="size-3.5" aria-hidden="true" />
-                        ) : (
-                          <ArrowDown className="size-3.5" aria-hidden="true" />
-                        )
-                      ) : (
-                        <ArrowUpDown className="size-3.5 opacity-50" aria-hidden="true" />
-                      )}
-                    </button>
-                  ) : (
-                    <span className={column.hideHeader ? "sr-only" : undefined}>{column.header}</span>
-                  )}
-                </TableHead>
-              );
-            })}
+            {columns.map((column) => (
+              <TableHead
+                key={column.id}
+                aria-sort={ariaSort(column.sortKey, sort)}
+                className={column.className}
+              >
+                {column.sortKey && onSort ? (
+                  <SortButton column={column} sortKey={column.sortKey} sort={sort} onSort={onSort} />
+                ) : (
+                  <span className={column.hideHeader ? "sr-only" : undefined}>{column.header}</span>
+                )}
+              </TableHead>
+            ))}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -109,5 +80,40 @@ export function DataTable<T, S extends string>({
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+function ariaSort<S extends string>(key: S | undefined, sort: SortState<S> | undefined) {
+  if (!key) return undefined;
+  if (sort?.key !== key) return "none";
+  return sort.direction === "asc" ? "ascending" : "descending";
+}
+
+type SortButtonProps<T, S extends string> = {
+  column: Column<T, S>;
+  sortKey: S;
+  sort?: SortState<S>;
+  onSort: (key: S) => void;
+};
+
+function SortButton<T, S extends string>({ column, sortKey, sort, onSort }: SortButtonProps<T, S>) {
+  const { t } = useTranslation();
+  const active = sort?.key === sortKey;
+  const ascending = active && sort.direction === "asc";
+  const Icon = !active ? ArrowUpDown : ascending ? ArrowUp : ArrowDown;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(sortKey)}
+      className={cn(
+        "-mx-1 inline-flex h-7 items-center gap-1 rounded-sm px-1 transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
+        active && "text-foreground",
+      )}
+      title={ascending ? t("table.sortDescending") : t("table.sortAscending")}
+    >
+      {column.header}
+      <Icon className={cn("size-3.5", !active && "opacity-50")} aria-hidden="true" />
+    </button>
   );
 }

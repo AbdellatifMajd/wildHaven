@@ -6,10 +6,12 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogForm,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -183,109 +185,111 @@ function TestimonialForm({
   };
 
   return (
-    <form id={FORM_ID} noValidate onSubmit={handleSubmit} className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id={fieldId("authorName")} label={t("form.fields.authorName")} required error={errors.authorName}>
-          <Input
-            {...fieldA11y(fieldId("authorName"), { error: errors.authorName })}
-            aria-required
-            value={values.authorName}
-            onChange={(event) => setField("authorName", event.target.value)}
-            maxLength={80}
+    <DialogForm id={FORM_ID} noValidate onSubmit={handleSubmit}>
+      <DialogBody className="grid gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField id={fieldId("authorName")} label={t("form.fields.authorName")} required error={errors.authorName}>
+            <Input
+              {...fieldA11y(fieldId("authorName"), { error: errors.authorName })}
+              aria-required
+              value={values.authorName}
+              onChange={(event) => setField("authorName", event.target.value)}
+              maxLength={80}
+            />
+          </FormField>
+          <FormField id={fieldId("country")} label={t("form.fields.country")} error={errors.country}>
+            <Input
+              {...fieldA11y(fieldId("country"), { error: errors.country })}
+              value={values.country}
+              onChange={(event) => setField("country", event.target.value)}
+              placeholder={t("form.fields.countryPlaceholder")}
+              maxLength={60}
+            />
+          </FormField>
+        </div>
+
+        <FormField id={fieldId("rating")} label={t("form.fields.rating")} required error={errors.rating}>
+          <RatingInput
+            id={fieldId("rating")}
+            value={values.rating}
+            onChange={(rating) => setField("rating", rating)}
+            invalid={Boolean(errors.rating)}
+            describedBy={errors.rating ? `${fieldId("rating")}-error` : undefined}
           />
         </FormField>
-        <FormField id={fieldId("country")} label={t("form.fields.country")} error={errors.country}>
-          <Input
-            {...fieldA11y(fieldId("country"), { error: errors.country })}
-            value={values.country}
-            onChange={(event) => setField("country", event.target.value)}
-            placeholder={t("form.fields.countryPlaceholder")}
-            maxLength={60}
-          />
-        </FormField>
-      </div>
 
-      <FormField id={fieldId("rating")} label={t("form.fields.rating")} required error={errors.rating}>
-        <RatingInput
-          id={fieldId("rating")}
-          value={values.rating}
-          onChange={(rating) => setField("rating", rating)}
-          invalid={Boolean(errors.rating)}
-          describedBy={errors.rating ? `${fieldId("rating")}-error` : undefined}
-        />
-      </FormField>
-
-      <FormField
-        id={fieldId("content")}
-        label={t("form.fields.content")}
-        required
-        error={errors.content}
-        aside={<CharacterCounter count={values.content.length} max={CONTENT_MAX} />}
-      >
-        <Textarea
-          {...fieldA11y(fieldId("content"), { error: errors.content })}
-          aria-required
-          rows={5}
-          value={values.content}
-          onChange={(event) => setField("content", event.target.value)}
-        />
-      </FormField>
-
-      <div className="grid gap-4 sm:grid-cols-2">
         <FormField
-          id={fieldId("experienceId")}
-          label={t("form.fields.experience")}
-          hint={experienceLocked ? t("form.experienceLocked") : undefined}
-          error={errors.experienceId}
+          id={fieldId("content")}
+          label={t("form.fields.content")}
+          required
+          error={errors.content}
+          aside={<CharacterCounter count={values.content.length} max={CONTENT_MAX} />}
         >
-          <Select
-            value={values.experienceId || NO_EXPERIENCE}
-            onValueChange={(value) => setField("experienceId", value === NO_EXPERIENCE ? "" : value)}
+          <Textarea
+            {...fieldA11y(fieldId("content"), { error: errors.content })}
+            aria-required
+            rows={5}
+            value={values.content}
+            onChange={(event) => setField("content", event.target.value)}
+          />
+        </FormField>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            id={fieldId("experienceId")}
+            label={t("form.fields.experience")}
+            hint={experienceLocked ? t("form.experienceLocked") : undefined}
+            error={errors.experienceId}
           >
-            <SelectTrigger
-              {...fieldA11y(fieldId("experienceId"), {
-                error: errors.experienceId,
-                hint: experienceLocked,
-              })}
+            <Select
+              value={values.experienceId || NO_EXPERIENCE}
+              onValueChange={(value) => setField("experienceId", value === NO_EXPERIENCE ? "" : value)}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_EXPERIENCE} disabled={experienceLocked}>
-                {t("form.fields.noExperience")}
-              </SelectItem>
-              {experiences.map((experience) => (
-                <SelectItem key={experience.id} value={experience.id}>
-                  {experience.title}
+              <SelectTrigger
+                {...fieldA11y(fieldId("experienceId"), {
+                  error: errors.experienceId,
+                  hint: experienceLocked,
+                })}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_EXPERIENCE} disabled={experienceLocked}>
+                  {t("form.fields.noExperience")}
                 </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
+                {experiences.map((experience) => (
+                  <SelectItem key={experience.id} value={experience.id}>
+                    {experience.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
 
-        <FormField id={fieldId("status")} label={t("form.fields.status")} error={errors.status}>
-          <Select
-            value={values.status}
-            onValueChange={(value) => {
-              const status = testimonialStatuses.find((item) => item === value);
-              if (status) setField("status", status);
-            }}
-          >
-            <SelectTrigger {...fieldA11y(fieldId("status"), { error: errors.status })}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {testimonialStatuses.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {t(`status.${status}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
-      </div>
+          <FormField id={fieldId("status")} label={t("form.fields.status")} error={errors.status}>
+            <Select
+              value={values.status}
+              onValueChange={(value) => {
+                const status = testimonialStatuses.find((item) => item === value);
+                if (status) setField("status", status);
+              }}
+            >
+              <SelectTrigger {...fieldA11y(fieldId("status"), { error: errors.status })}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {testimonialStatuses.map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {t(`status.${status}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
+        </div>
+      </DialogBody>
 
-      <DialogFooter className="pt-2">
+      <DialogFooter>
         <DialogClose asChild>
           <Button type="button" variant="outline" disabled={isSubmitting}>
             {tc("actions.cancel")}
@@ -295,6 +299,6 @@ function TestimonialForm({
           {t(testimonial ? "form.submitEdit" : "form.submitCreate")}
         </Button>
       </DialogFooter>
-    </form>
+    </DialogForm>
   );
 }

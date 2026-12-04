@@ -1,3 +1,4 @@
+import type { FormTab } from "@/components/shared/form-tabs";
 import { createBlogSchema } from "@/modules/blogs/blog.schema";
 import type { BlogChanges } from "@/store/api/blogs-api";
 import type { BlogDTO, BlogStatus } from "@/types/entities";
@@ -18,17 +19,30 @@ export type BlogFormValues = {
   metaDescription: string;
 };
 
+/** Field order, tab by tab: used to open the first invalid tab and focus its first invalid control. */
 export const BLOG_FIELDS = [
   "title",
   "content",
-  "coverImage",
   "status",
   "publishedAt",
+  "coverImage",
   "slug",
   "metaTitle",
   "metaDescription",
   "ogImage",
 ] as const;
+
+export const BLOG_FIELD_TABS: Record<(typeof BLOG_FIELDS)[number], FormTab> = {
+  title: "general",
+  content: "general",
+  status: "general",
+  publishedAt: "general",
+  coverImage: "images",
+  slug: "seo",
+  metaTitle: "seo",
+  metaDescription: "seo",
+  ogImage: "seo",
+};
 
 /** Minimum length of `content` in createBlogSchema (applied to the HTML string). */
 export const CONTENT_MIN_LENGTH = 20;

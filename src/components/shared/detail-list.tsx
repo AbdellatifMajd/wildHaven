@@ -8,8 +8,8 @@ export function DetailList({ items }: { items: readonly DetailItem[] }) {
     <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
       {items.map((item) => (
         <div key={item.label} className={item.wide ? "sm:col-span-2" : undefined}>
-          <dt className="text-xs font-medium text-muted-foreground">{item.label}</dt>
-          <dd className="mt-1 text-sm break-words">{item.value}</dd>
+          <dt className="text-xs text-muted-foreground">{item.label}</dt>
+          <dd className="mt-1 text-13 break-words text-foreground">{item.value}</dd>
         </div>
       ))}
     </dl>

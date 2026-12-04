@@ -4,6 +4,9 @@ import * as React from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { XIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
+import { MODAL_ANIMATION, MODAL_OVERLAY, MODAL_PANEL } from "./layers";
+
+/* Structure: DialogHeader (fixed) · DialogBody (scrolls) · DialogFooter (fixed). */
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -24,12 +27,21 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-zinc-950/40 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        className,
-      )}
+      className={cn(MODAL_OVERLAY, MODAL_ANIMATION, className)}
       {...props}
     />
+  );
+}
+
+/** Close button shared by Dialog and Sheet panels. */
+function PanelCloseButton({ label }: { label?: string }) {
+  return (
+    <DialogPrimitive.Close
+      className="absolute top-3 right-3 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
+      aria-label={label ?? "Close"}
+    >
+      <XIcon className="size-4" aria-hidden="true" />
+    </DialogPrimitive.Close>
   );
 }
 
@@ -45,19 +57,15 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border bg-card p-5 shadow-lg duration-150 outline-none sm:max-w-lg sm:p-6",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          MODAL_PANEL,
+          MODAL_ANIMATION,
+          "sm:max-w-lg",
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close
-          className="absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none [&_svg]:size-4"
-          aria-label={closeLabel ?? "Close"}
-        >
-          <XIcon aria-hidden="true" />
-        </DialogPrimitive.Close>
+        <PanelCloseButton label={closeLabel} />
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
@@ -67,7 +75,17 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1.5 pr-6 text-left", className)}
+      className={cn("flex shrink-0 flex-col gap-1 border-b px-5 py-4 pr-12", className)}
+      {...props}
+    />
+  );
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", className)}
       {...props}
     />
   );
@@ -77,17 +95,25 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn(
+        "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-background px-5 py-3 max-sm:[&>button]:flex-1",
+        className,
+      )}
       {...props}
     />
   );
+}
+
+/** A form spanning body and footer: the body scrolls, the footer stays visible. */
+function DialogForm({ className, ...props }: React.ComponentProps<"form">) {
+  return <form className={cn("flex min-h-0 flex-1 flex-col", className)} {...props} />;
 }
 
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-base leading-none font-semibold", className)}
+      className={cn("text-15 leading-snug font-semibold", className)}
       {...props}
     />
   );
@@ -100,7 +126,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-13 text-muted-foreground", className)}
       {...props}
     />
   );
@@ -108,12 +134,15 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogForm,
   DialogHeader,
   DialogOverlay,
   DialogTitle,
   DialogTrigger,
+  PanelCloseButton,
 };

@@ -157,7 +157,7 @@ export function ImageGalleryUploader({
           </DndContext>
         </>
       ) : (
-        !allowAdd && <p className="text-sm text-muted-foreground">{t("uploader.empty")}</p>
+        !allowAdd && <p className="text-13 text-muted-foreground">{t("uploader.empty")}</p>
       )}
 
       {allowAdd && (
@@ -210,15 +210,15 @@ function SortableThumb({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "relative aspect-[4/3] overflow-hidden rounded-md border bg-muted",
-        isDragging && "z-10 shadow-lg ring-2 ring-zinc-400",
+        "relative aspect-video overflow-hidden rounded-md border bg-muted",
+        isDragging && "z-10 shadow-popover ring-2 ring-ring/40",
       )}
     >
       <AppImage src={imageSrc(item)} alt={t("uploader.imageAlt", { position })} sizes="240px" />
       <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5">
         <div className="flex flex-wrap gap-1">
-          {position === 1 && <Badge tone="solid">{t("uploader.mainBadge")}</Badge>}
-          <Badge tone={item.kind === "new" ? "info" : "outline"}>
+          {position === 1 && <Badge variant="solid">{t("uploader.mainBadge")}</Badge>}
+          <Badge variant={item.kind === "new" ? "muted" : "outline"}>
             {t(item.kind === "new" ? "uploader.newBadge" : "uploader.savedBadge")}
           </Badge>
         </div>
@@ -228,7 +228,7 @@ function SortableThumb({
           size="icon-sm"
           onClick={onRemove}
           aria-label={t("uploader.removeNamed", { name: imageName(item) })}
-          className="size-7 shrink-0 bg-card/90"
+          className="shrink-0"
         >
           <X aria-hidden="true" />
         </Button>
@@ -239,7 +239,7 @@ function SortableThumb({
         {...attributes}
         {...listeners}
         aria-label={t("uploader.dragHandle", { position })}
-        className="absolute bottom-1.5 left-1.5 flex size-7 cursor-grab touch-none items-center justify-center rounded-md border bg-card/90 text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing"
+        className="absolute bottom-1.5 left-1.5 flex size-7 cursor-grab touch-none items-center justify-center rounded-md border bg-background text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 active:cursor-grabbing"
       >
         <GripVertical className="size-4" aria-hidden="true" />
       </button>

@@ -6,10 +6,12 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogForm,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -143,74 +145,76 @@ function UserForm({
   };
 
   return (
-    <form id={FORM_ID} noValidate onSubmit={handleSubmit} className="grid gap-4">
-      <FormField id={fieldId("name")} label={t("form.fields.name")} required error={errors.name}>
-        <Input
-          {...fieldA11y(fieldId("name"), { error: errors.name })}
-          aria-required
-          autoComplete="name"
-          value={values.name}
-          onChange={(event) => setField("name", event.target.value)}
-        />
-      </FormField>
+    <DialogForm id={FORM_ID} noValidate onSubmit={handleSubmit}>
+      <DialogBody className="grid gap-4">
+        <FormField id={fieldId("name")} label={t("form.fields.name")} required error={errors.name}>
+          <Input
+            {...fieldA11y(fieldId("name"), { error: errors.name })}
+            aria-required
+            autoComplete="name"
+            value={values.name}
+            onChange={(event) => setField("name", event.target.value)}
+          />
+        </FormField>
 
-      <FormField id={fieldId("email")} label={t("form.fields.email")} required error={errors.email}>
-        <Input
-          {...fieldA11y(fieldId("email"), { error: errors.email })}
-          aria-required
-          type="email"
-          autoComplete="off"
-          value={values.email}
-          onChange={(event) => setField("email", event.target.value)}
-        />
-      </FormField>
+        <FormField id={fieldId("email")} label={t("form.fields.email")} required error={errors.email}>
+          <Input
+            {...fieldA11y(fieldId("email"), { error: errors.email })}
+            aria-required
+            type="email"
+            autoComplete="off"
+            value={values.email}
+            onChange={(event) => setField("email", event.target.value)}
+          />
+        </FormField>
 
-      <FormField
-        id={fieldId("password")}
-        label={t(user ? "form.fields.newPassword" : "form.fields.password")}
-        required={!user}
-        hint={t(user ? "form.fields.newPasswordHint" : "form.fields.passwordHint")}
-        error={errors.password}
-      >
-        <PasswordInput
-          {...fieldA11y(fieldId("password"), { error: errors.password, hint: true })}
-          aria-required={!user}
-          autoComplete="new-password"
-          value={values.password}
-          onChange={(event) => setField("password", event.target.value)}
-          showLabel={t("form.fields.showPassword")}
-          hideLabel={t("form.fields.hidePassword")}
-        />
-      </FormField>
-
-      <FormField
-        id={fieldId("role")}
-        label={t("form.fields.role")}
-        hint={roleLockReason ?? t(`roleDescriptions.${values.role}`)}
-        error={errors.role}
-      >
-        <Select
-          value={values.role}
-          disabled={roleLockReason !== null}
-          onValueChange={(value) => {
-            const role = ROLES.find((item) => item === value);
-            if (role) setField("role", role);
-          }}
+        <FormField
+          id={fieldId("password")}
+          label={t(user ? "form.fields.newPassword" : "form.fields.password")}
+          required={!user}
+          hint={t(user ? "form.fields.newPasswordHint" : "form.fields.passwordHint")}
+          error={errors.password}
         >
-          <SelectTrigger {...fieldA11y(fieldId("role"), { error: errors.role, hint: true })}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ROLES.map((role) => (
-              <SelectItem key={role} value={role}>
-                {tc(`roles.${role}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
+          <PasswordInput
+            {...fieldA11y(fieldId("password"), { error: errors.password, hint: true })}
+            aria-required={!user}
+            autoComplete="new-password"
+            value={values.password}
+            onChange={(event) => setField("password", event.target.value)}
+            showLabel={t("form.fields.showPassword")}
+            hideLabel={t("form.fields.hidePassword")}
+          />
+        </FormField>
 
-      <DialogFooter className="pt-2">
+        <FormField
+          id={fieldId("role")}
+          label={t("form.fields.role")}
+          hint={roleLockReason ?? t(`roleDescriptions.${values.role}`)}
+          error={errors.role}
+        >
+          <Select
+            value={values.role}
+            disabled={roleLockReason !== null}
+            onValueChange={(value) => {
+              const role = ROLES.find((item) => item === value);
+              if (role) setField("role", role);
+            }}
+          >
+            <SelectTrigger {...fieldA11y(fieldId("role"), { error: errors.role, hint: true })}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ROLES.map((role) => (
+                <SelectItem key={role} value={role}>
+                  {tc(`roles.${role}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormField>
+      </DialogBody>
+
+      <DialogFooter>
         <DialogClose asChild>
           <Button type="button" variant="outline" disabled={isSubmitting}>
             {tc("actions.cancel")}
@@ -220,6 +224,6 @@ function UserForm({
           {t(user ? "form.submitEdit" : "form.submitCreate")}
         </Button>
       </DialogFooter>
-    </form>
+    </DialogForm>
   );
 }

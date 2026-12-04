@@ -130,6 +130,13 @@
     "optional": "optional",
     "counter": "{{count}} / {{max}}"
   },
+  "formTabs": {
+    "label": "Form sections",
+    "general": "General",
+    "images": "Images",
+    "seo": "SEO",
+    "hasErrors": "contains errors"
+  },
   "uploader": {
     "dropSingle": "Drag and drop an image here",
     "dropMultiple": "Drag and drop images here",

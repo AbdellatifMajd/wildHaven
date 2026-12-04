@@ -39,7 +39,7 @@ export function FilterSelect<V extends string>({
         {label}
       </Label>
       <Select value={value} onValueChange={handleChange}>
-        <SelectTrigger id={id} className="w-full sm:w-48">
+        <SelectTrigger id={id} className="w-full sm:w-auto sm:min-w-44 sm:max-w-72">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

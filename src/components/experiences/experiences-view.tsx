@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import type { RowAction } from "@/components/shared/row-actions";
 import { SearchInput } from "@/components/shared/search-input";
+import { CARD_GRID } from "@/components/shared/card-grid";
 import { CardGridSkeleton } from "@/components/shared/skeletons";
 import { CollectionState, EmptyState } from "@/components/shared/states";
 import { useDialogTarget } from "@/hooks/use-dialog-target";
@@ -118,8 +119,8 @@ export function ExperiencesView() {
       <PageHeader title={t("title")} description={t("description")} actions={createButton} />
 
       {!canManage && (
-        <p className="flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm text-muted-foreground">
-          <Info className="size-4 shrink-0" aria-hidden="true" />
+        <p className="flex items-center gap-2 rounded-md border px-3 py-2 text-13 text-foreground-secondary">
+          <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           {t("readOnlyNotice")}
         </p>
       )}
@@ -128,6 +129,7 @@ export function ExperiencesView() {
         filteredCount={list.filteredCount}
         totalCount={list.totalCount}
         isFiltered={list.isFiltered}
+        onReset={list.resetFilters}
         search={
           <SearchInput
             value={list.query}
@@ -189,7 +191,7 @@ export function ExperiencesView() {
           />
         }
       >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <ul className={CARD_GRID}>
           {list.pageItems.map((experience) => (
             <li key={experience.id}>
               <ExperienceCard

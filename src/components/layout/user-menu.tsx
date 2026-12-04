@@ -3,7 +3,6 @@
 import { ChevronDown, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ROLE_TONES, StatusBadge } from "@/components/shared/status-badge";
+import { RoleBadge } from "@/components/shared/status-badge";
 import { useLogout } from "@/hooks/use-logout";
 import { usePermissions } from "@/hooks/use-permissions";
 import { initials } from "@/utils/text";
@@ -24,29 +23,36 @@ export function UserMenu() {
   const { logout, isLoggingOut } = useLogout();
   if (!user) return null;
 
+  const roleLabel = t(`roles.${user.role}`);
+
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-9 gap-2 px-1.5 sm:px-2" aria-label={t("userMenu.label")}>
-          <Avatar className="size-7">
-            <AvatarFallback>{initials(user.name)}</AvatarFallback>
-          </Avatar>
-          <span className="hidden text-left leading-tight md:block">
-            <span className="block max-w-40 truncate text-sm font-medium">{user.name}</span>
-            <span className="block text-xs font-normal text-muted-foreground">{t(`roles.${user.role}`)}</span>
-          </span>
-          <ChevronDown className="hidden size-3.5 text-muted-foreground md:block" aria-hidden="true" />
-        </Button>
+      <DropdownMenuTrigger
+        className="flex h-9 items-center gap-2 rounded-md pr-1.5 pl-1 text-left transition-colors duration-150 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/40 data-[state=open]:bg-accent"
+        aria-label={`${t("userMenu.label")} — ${user.name}, ${roleLabel}`}
+      >
+        <Avatar className="size-7">
+          <AvatarFallback>{initials(user.name)}</AvatarFallback>
+        </Avatar>
+        <span className="hidden min-w-0 leading-4 sm:block">
+          <span className="block max-w-40 truncate text-13 font-medium">{user.name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{roleLabel}</span>
+        </span>
+        <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="space-y-1 font-normal">
-          <span className="block text-xs text-muted-foreground">{t("userMenu.signedInAs")}</span>
-          <span className="block truncate text-sm font-medium">{user.name}</span>
-          <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
-          <span className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
-            {t("userMenu.role")}
-            <StatusBadge tone={ROLE_TONES[user.role]}>{t(`roles.${user.role}`)}</StatusBadge>
-          </span>
+        <div className="flex items-center gap-2.5 px-2 py-2">
+          <Avatar className="size-8">
+            <AvatarFallback>{initials(user.name)}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <p className="truncate text-13 font-medium">{user.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          </div>
+        </div>
+        <DropdownMenuLabel className="flex items-center justify-between gap-2 pt-0 font-normal">
+          {t("userMenu.role")}
+          <RoleBadge>{roleLabel}</RoleBadge>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={isLoggingOut} onSelect={() => void logout()}>

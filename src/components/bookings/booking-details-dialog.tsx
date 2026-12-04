@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -13,7 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
 import { DetailList } from "@/components/shared/detail-list";
 import { BOOKING_TONES, StatusBadge } from "@/components/shared/status-badge";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -32,7 +32,7 @@ type BookingDetailsDialogProps = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-3">
-      <h3 className="text-sm font-medium">{title}</h3>
+      <h3 className="text-13 font-semibold">{title}</h3>
       {children}
     </section>
   );
@@ -68,60 +68,58 @@ export function BookingDetailsDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <Section title={t("details.customer")}>
-              <DetailList
-                items={[
-                  { label: t("details.fullName"), value: booking.fullName, wide: true },
-                  {
-                    label: t("details.email"),
-                    value: (
-                      <a href={`mailto:${booking.email}`} className="underline-offset-4 hover:underline">
-                        {booking.email}
-                      </a>
-                    ),
-                  },
-                  {
-                    label: t("details.phone"),
-                    value: (
-                      <a href={`tel:${booking.phone}`} className="tabular-nums underline-offset-4 hover:underline">
-                        {booking.phone}
-                      </a>
-                    ),
-                  },
-                ]}
-              />
-            </Section>
+            <DialogBody className="grid gap-6">
+              <Section title={t("details.customer")}>
+                <DetailList
+                  items={[
+                    { label: t("details.fullName"), value: booking.fullName, wide: true },
+                    {
+                      label: t("details.email"),
+                      value: (
+                        <a href={`mailto:${booking.email}`} className="underline-offset-4 hover:underline">
+                          {booking.email}
+                        </a>
+                      ),
+                    },
+                    {
+                      label: t("details.phone"),
+                      value: (
+                        <a href={`tel:${booking.phone}`} className="tabular-nums underline-offset-4 hover:underline">
+                          {booking.phone}
+                        </a>
+                      ),
+                    },
+                  ]}
+                />
+              </Section>
 
-            <Separator />
+              <Section title={t("details.trip")}>
+                <DetailList
+                  items={[
+                    {
+                      label: t("details.experience"),
+                      value: (
+                        <>
+                          {booking.experience.title}
+                          <span className="block text-xs text-muted-foreground">
+                            {tExperiences(`types.${booking.experience.type}`)}
+                          </span>
+                        </>
+                      ),
+                      wide: true,
+                    },
+                    { label: t("details.date"), value: format.calendarDate(booking.date) },
+                    { label: t("details.participants"), value: <ParticipantsSummary booking={booking} /> },
+                  ]}
+                />
+              </Section>
 
-            <Section title={t("details.trip")}>
-              <DetailList
-                items={[
-                  {
-                    label: t("details.experience"),
-                    value: (
-                      <>
-                        {booking.experience.title}
-                        <span className="block text-xs text-muted-foreground">
-                          {tExperiences(`types.${booking.experience.type}`)}
-                        </span>
-                      </>
-                    ),
-                    wide: true,
-                  },
-                  { label: t("details.date"), value: format.calendarDate(booking.date) },
-                  { label: t("details.participants"), value: <ParticipantsSummary booking={booking} /> },
-                ]}
-              />
-            </Section>
-
-            <Separator />
-
-            <Section title={t("details.message")}>
-              <p className="text-sm whitespace-pre-wrap text-foreground">
-                {booking.message || <span className="text-muted-foreground">{t("details.noMessage")}</span>}
-              </p>
-            </Section>
+              <Section title={t("details.message")}>
+                <p className="text-13 whitespace-pre-wrap text-foreground">
+                  {booking.message || <span className="text-muted-foreground">{t("details.noMessage")}</span>}
+                </p>
+              </Section>
+            </DialogBody>
 
             <DialogFooter>
               <DialogClose asChild>

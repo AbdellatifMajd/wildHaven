@@ -17,6 +17,7 @@ type PaginationProps = {
   onPageSizeChange: (size: number) => void;
 };
 
+/** Range, page size and previous / next, aligned with the list above it. */
 export function Pagination({
   page,
   pageCount,
@@ -34,18 +35,18 @@ export function Pagination({
   return (
     <nav
       aria-label={t("pagination.label")}
-      className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col-reverse gap-3 text-13 sm:flex-row sm:items-center sm:justify-between"
     >
-      <p className="text-sm text-muted-foreground tabular-nums">
+      <p className="text-muted-foreground tabular-nums">
         {t("pagination.range", { from, to, total: itemCount })}
       </p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
-          <Label htmlFor={sizeId} className="text-sm font-normal text-muted-foreground">
+          <Label htmlFor={sizeId} className="font-normal text-muted-foreground">
             {t("pagination.perPage")}
           </Label>
           <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>
-            <SelectTrigger id={sizeId} className="h-8 w-[4.5rem]">
+            <SelectTrigger id={sizeId} className="h-7 w-16 px-2">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -57,9 +58,7 @@ export function Pagination({
             </SelectContent>
           </Select>
         </div>
-        <span className="text-sm tabular-nums">
-          {t("pagination.pageOf", { page, total: pageCount })}
-        </span>
+        <span className="tabular-nums">{t("pagination.pageOf", { page, total: pageCount })}</span>
         <div className="flex items-center gap-1">
           <Button
             variant="outline"

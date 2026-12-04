@@ -78,6 +78,26 @@ Chaque changement de filtre revient à la page 1. Cette stratégie convient à q
 milliers d'éléments. Au-delà, il faudra une pagination serveur, qui demande une
 évolution de l'API.
 
+## Interface (design system)
+
+- **Tokens** (`src/app/globals.css`) : palette neutre centralisée (`--app-background`,
+  `--background`, `--foreground`, `--foreground-secondary`, `--muted-foreground`,
+  `--border`, `--accent` pour le survol, `--selected` pour la navigation active). Le vert,
+  l'orange et le rouge sont réservés aux statuts, erreurs et actions destructives.
+  Échelle typographique 12 / 13 / 14 / 15 / 22 px, rayons de 4 à 6 px.
+- **Surfaces opaques** : aucun fond semi-transparent ni `backdrop-filter`. Les ombres
+  sont réservées aux éléments flottants (`shadow-popover`, `shadow-dialog`).
+- **Couches** (`src/components/ui/layers.ts`) : z-10 pour les éléments sticky de
+  l'espace de travail, z-50 pour les modales (overlay et panneau sont deux couches
+  sœurs du même portail), z-60 pour les menus, listes, popovers et tooltips. Toute
+  nouvelle couche flottante doit réutiliser ces constantes.
+- **Layout** : sidebar sur le fond de l'application, espace de travail blanc détaché
+  qui porte le défilement. Rétractable sur desktop, rail d'icônes sur tablette, Sheet
+  sur mobile.
+- **Formulaires Expériences / Blogs** : onglets Général, Images et SEO d'un seul
+  formulaire (`FormTabs`). Les panneaux restent montés, et chaque champ est rattaché à
+  un onglet (`*_FIELD_TABS`) pour signaler les onglets en erreur et ouvrir le premier.
+
 ## Fonctionnalités par module
 
 | Module | Accès | Fonctionnalités |

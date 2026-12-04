@@ -73,7 +73,7 @@ export function RichTextEditor({ id, value, onChange, invalid, describedBy }: Ri
         "aria-labelledby": `${id}-label`,
         ...(describedBy ? { "aria-describedby": describedBy } : {}),
         ...(invalid ? { "aria-invalid": "true" } : {}),
-        class: "rich-text min-h-72 px-4 py-3 outline-none",
+        class: "rich-text min-h-72 px-3.5 py-3 outline-none",
       },
     },
     onUpdate: ({ editor: current }) => onChange(current.isEmpty ? "" : current.getHTML()),
@@ -82,7 +82,7 @@ export function RichTextEditor({ id, value, onChange, invalid, describedBy }: Ri
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-md border border-input bg-card shadow-xs transition-[box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+        "overflow-hidden rounded-md border border-input bg-background transition-[border-color,box-shadow] duration-150 hover:border-border-strong focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/15",
         invalid && "border-destructive",
       )}
     >
@@ -127,7 +127,7 @@ function Toolbar({ editor }: { editor: Editor }) {
     <div
       role="toolbar"
       aria-label={t("editor.toolbar")}
-      className="flex flex-wrap items-center gap-0.5 border-b bg-muted/40 p-1"
+      className="flex flex-wrap items-center gap-0.5 border-b bg-muted p-1"
     >
       <ToolButton label={t("editor.paragraph")} active={state.paragraph} onClick={() => chain().setParagraph().run()}>
         <Pilcrow />
@@ -171,7 +171,7 @@ function Toolbar({ editor }: { editor: Editor }) {
 }
 
 function ToolbarDivider() {
-  return <Separator orientation="vertical" className="mx-1 h-5 data-[orientation=vertical]:h-5" />;
+  return <Separator orientation="vertical" className="mx-1 h-4 bg-border-strong data-[orientation=vertical]:h-4" />;
 }
 
 type ToolButtonProps = {
@@ -193,7 +193,7 @@ function ToolButton({ label, active, disabled, onClick, children }: ToolButtonPr
       aria-pressed={active === undefined ? undefined : active}
       disabled={disabled}
       onClick={onClick}
-      className={cn("size-8", active && "bg-zinc-200/80 text-foreground hover:bg-zinc-200")}
+      className={cn("size-7", active && "bg-selected text-foreground hover:bg-selected")}
     >
       {children}
     </Button>
@@ -240,7 +240,7 @@ function LinkButton({ editor, active }: { editor: Editor; active: boolean }) {
           aria-label={t("editor.link")}
           title={t("editor.link")}
           aria-pressed={active}
-          className={cn("size-8", active && "bg-zinc-200/80 text-foreground hover:bg-zinc-200")}
+          className={cn("size-7", active && "bg-selected text-foreground hover:bg-selected")}
         >
           <Link2 />
         </Button>

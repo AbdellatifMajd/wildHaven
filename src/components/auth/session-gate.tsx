@@ -42,7 +42,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   if (error || !user) {
     return (
       <div className="flex min-h-dvh flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md rounded-md bg-background">
           <ErrorState onRetry={() => void refetch()} />
         </div>
       </div>
@@ -60,13 +60,13 @@ function DashboardForbidden({ role }: { role: Role }) {
   const { logout, isLoggingOut } = useLogout();
 
   return (
-    <div className="flex min-h-dvh flex-1 items-center justify-center p-4">
-      <div role="alert" className="w-full max-w-md rounded-lg border bg-card p-6 text-center shadow-xs">
-        <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-muted">
-          <ShieldAlert className="size-5 text-muted-foreground" aria-hidden="true" />
+    <div className="flex min-h-dvh flex-1 items-center justify-center bg-app p-4">
+      <div role="alert" className="w-full max-w-md rounded-md border bg-background p-6 text-center">
+        <div className="mx-auto mb-3 flex size-9 items-center justify-center rounded-md border">
+          <ShieldAlert className="size-4 text-muted-foreground" aria-hidden="true" />
         </div>
-        <h1 className="text-base font-semibold">{tAuth("forbidden.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-15 font-semibold">{tAuth("forbidden.title")}</h1>
+        <p className="mt-1 text-13 text-muted-foreground">
           {tAuth("forbidden.description", { role: t(`roles.${role}`) })}
         </p>
         <Button className="mt-5" variant="outline" isLoading={isLoggingOut} onClick={() => void logout()}>

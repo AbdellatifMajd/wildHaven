@@ -28,15 +28,15 @@ function StatePanel({ icon: Icon = Inbox, title, description, action, className,
     <div
       role={role}
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-dashed bg-card px-6 py-14 text-center",
+        "flex flex-col items-center justify-center rounded-md border border-dashed border-border-strong px-6 py-12 text-center",
         className,
       )}
     >
-      <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted">
-        <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
+      <div className="mb-3 flex size-9 items-center justify-center rounded-md border bg-background">
+        <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
       </div>
-      <h2 className="text-sm font-semibold">{title}</h2>
-      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
+      <h2 className="text-15 font-semibold">{title}</h2>
+      {description && <p className="mt-1 max-w-sm text-13 text-muted-foreground">{description}</p>}
       {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
@@ -57,7 +57,7 @@ export function NoResultsState({ onReset }: { onReset: () => void }) {
       title={t("states.noResultsTitle")}
       description={t("states.noResultsDescription")}
       action={
-        <Button variant="outline" size="sm" onClick={onReset}>
+        <Button variant="outline" onClick={onReset}>
           {t("actions.resetFilters")}
         </Button>
       }
@@ -83,7 +83,7 @@ export function ErrorState({
       description={description ?? t("states.errorDescription")}
       action={
         onRetry && (
-          <Button variant="outline" size="sm" onClick={onRetry}>
+          <Button variant="outline" onClick={onRetry}>
             {t("actions.retry")}
           </Button>
         )
@@ -113,7 +113,7 @@ export function NotFoundState({ backHref, backLabel }: { backHref: string; backL
       title={t("states.notFoundTitle")}
       description={t("states.notFoundDescription")}
       action={
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" asChild>
           <Link href={backHref}>{backLabel}</Link>
         </Button>
       }

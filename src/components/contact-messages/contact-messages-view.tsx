@@ -155,6 +155,7 @@ export function ContactMessagesView() {
         filteredCount={list.filteredCount}
         totalCount={list.totalCount}
         isFiltered={list.isFiltered}
+        onReset={list.resetFilters}
         search={
           <SearchInput
             value={list.query}

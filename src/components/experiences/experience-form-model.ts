@@ -1,3 +1,4 @@
+import type { FormTab } from "@/components/shared/form-tabs";
 import { createExperienceSchema } from "@/modules/experiences/experience.schema";
 import type { ExperienceDTO, ExperienceType } from "@/types/entities";
 import type { GalleryItem, ImageValue } from "@/types/images";
@@ -19,20 +20,34 @@ export type ExperienceFormValues = {
   metaDescription: string;
 };
 
-/** Field order, used to focus the first invalid control. */
+/** Field order, tab by tab: used to open the first invalid tab and focus its first invalid control. */
 export const EXPERIENCE_FIELDS = [
   "title",
   "type",
   "description",
   "priceFrom",
   "duration",
-  "images",
   "published",
+  "images",
   "slug",
   "metaTitle",
   "metaDescription",
   "ogImage",
 ] as const;
+
+export const EXPERIENCE_FIELD_TABS: Record<(typeof EXPERIENCE_FIELDS)[number], FormTab> = {
+  title: "general",
+  type: "general",
+  description: "general",
+  priceFrom: "general",
+  duration: "general",
+  published: "general",
+  images: "images",
+  slug: "seo",
+  metaTitle: "seo",
+  metaDescription: "seo",
+  ogImage: "seo",
+};
 
 /**
  * Text fields validated with the backend schema itself (files are validated

@@ -47,13 +47,13 @@ export function ImageDropzone({ id, multiple = false, disabled, describedBy, onF
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed bg-card px-4 py-7 text-center transition-colors",
-        isDragging && "border-zinc-400 bg-muted",
+        "flex flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-border-strong bg-background px-4 py-6 text-center transition-colors duration-150",
+        isDragging && "border-ring bg-muted",
         disabled && "opacity-60",
       )}
     >
-      <UploadCloud className="size-6 text-muted-foreground" aria-hidden="true" />
-      <p className="text-sm">
+      <UploadCloud className="size-5 text-muted-foreground" aria-hidden="true" />
+      <p className="text-13">
         {t(multiple ? "uploader.dropMultiple" : "uploader.dropSingle")}{" "}
         <span className="text-muted-foreground">{t("uploader.or")}</span>{" "}
         <button
@@ -61,7 +61,7 @@ export function ImageDropzone({ id, multiple = false, disabled, describedBy, onF
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
           aria-describedby={describedBy}
-          className="rounded-sm font-medium underline underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed"
+          className="rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed"
         >
           {t("uploader.browse")}
         </button>

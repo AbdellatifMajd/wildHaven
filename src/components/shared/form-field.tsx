@@ -32,8 +32,8 @@ export function FormField({
   const { t } = useTranslation();
 
   return (
-    <div className={cn("grid content-start gap-2", className)}>
-      <div className="flex min-h-4 items-center justify-between gap-2">
+    <div className={cn("grid content-start gap-1.5", className)}>
+      <div className="flex min-h-5 items-center justify-between gap-2">
         <Label htmlFor={id} id={`${id}-label`}>
           {label}
           {required && (

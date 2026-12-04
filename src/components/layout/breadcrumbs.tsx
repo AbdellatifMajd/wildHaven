@@ -21,20 +21,22 @@ export function Breadcrumbs() {
 
   return (
     <nav aria-label={t("nav.breadcrumb")} className="min-w-0">
-      <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+      <ol className="flex min-w-0 items-center gap-1 text-13">
         {crumbs.map((crumb, index) => {
           const last = index === crumbs.length - 1;
           return (
-            <li key={crumb.label} className="flex min-w-0 items-center gap-1.5">
-              {index > 0 && <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            <li key={crumb.label} className="flex min-w-0 items-center gap-1">
+              {index > 0 && (
+                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              )}
               {last ? (
-                <span aria-current="page" className="truncate font-medium">
+                <span aria-current="page" className="truncate font-medium text-foreground">
                   {crumb.label}
                 </span>
               ) : (
                 <Link
                   href={crumb.href ?? "#"}
-                  className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="truncate rounded-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40"
                 >
                   {crumb.label}
                 </Link>

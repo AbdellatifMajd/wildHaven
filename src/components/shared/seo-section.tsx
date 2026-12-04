@@ -76,8 +76,8 @@ export function SeoSection({
 
   return (
     <FormSection title={t("seo.title")} description={t("seo.description")}>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <div className="grid content-start gap-5">
+      <div className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+        <div className="grid content-start gap-4">
           <FormField
             id={fieldId("slug")}
             label={t("seo.slug")}
@@ -129,23 +129,24 @@ export function SeoSection({
           {ogImageField}
         </div>
 
-        <div className="grid content-start gap-4" aria-live="polite">
+        <div className="grid w-full max-w-md content-start gap-4" aria-live="polite">
           <section aria-label={t("seo.googlePreview")} className="grid gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">{t("seo.googlePreview")}</h3>
-            <div className="rounded-md border bg-card p-4">
+            <div className="rounded-md border p-3.5">
               <div className="flex items-center gap-2.5">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full border bg-muted">
                   <Globe className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 text-xs leading-tight">
-                  <p className="truncate text-zinc-800">{t("app.name")}</p>
-                  <p className="truncate text-zinc-500">
+                  <p className="truncate text-foreground">{t("app.name")}</p>
+                  <p className="truncate text-muted-foreground">
                     {host} › {pathPrefix.replaceAll("/", "")} › {effectiveSlug}
                   </p>
                 </div>
               </div>
+              {/* Google's own link colour: this block simulates its result page. */}
               <p className="mt-2 line-clamp-1 text-lg leading-snug text-[#1a0dab]">{displayTitle}</p>
-              <p className="mt-1 line-clamp-2 text-sm text-zinc-600">
+              <p className="mt-1 line-clamp-2 text-13 text-foreground-secondary">
                 {displayDescription || (
                   <span className="text-muted-foreground italic">{t("seo.noDescription")}</span>
                 )}
@@ -155,7 +156,7 @@ export function SeoSection({
 
           <section aria-label={t("seo.socialPreview")} className="grid gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">{t("seo.socialPreview")}</h3>
-            <div className="overflow-hidden rounded-md border bg-card">
+            <div className="overflow-hidden rounded-md border">
               <div className="relative aspect-[1.91/1] bg-muted">
                 <AppImage
                   src={ogPreviewSrc}
@@ -164,11 +165,11 @@ export function SeoSection({
                   sizes="384px"
                 />
               </div>
-              <div className="space-y-1 border-t bg-zinc-50 px-3 py-2.5">
-                <p className="text-[11px] tracking-wide text-zinc-500 uppercase">{host}</p>
-                <p className="line-clamp-1 text-sm font-semibold">{displayTitle}</p>
+              <div className="space-y-1 border-t bg-muted px-3 py-2.5">
+                <p className="text-[11px] tracking-wide text-muted-foreground uppercase">{host}</p>
+                <p className="line-clamp-1 text-13 font-semibold">{displayTitle}</p>
                 {displayDescription && (
-                  <p className="line-clamp-1 text-xs text-zinc-600">{displayDescription}</p>
+                  <p className="line-clamp-1 text-xs text-foreground-secondary">{displayDescription}</p>
                 )}
               </div>
             </div>

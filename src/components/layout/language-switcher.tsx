@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,7 +9,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { isLanguage, LANGUAGES, storeLanguage } from "@/i18n/config";
@@ -28,16 +27,18 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`${t("language.label")} (${t(`language.${current}`)})`}>
-          <Languages aria-hidden="true" />
-          <span className="text-xs font-semibold uppercase">{current}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-1 px-2 text-foreground data-[state=open]:bg-accent"
+          aria-label={`${t("language.label")} (${t(`language.${current}`)})`}
+        >
+          <span className="uppercase">{current}</span>
+          <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-          {t("language.label")}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuLabel>{t("language.label")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={current} onValueChange={change}>
           {LANGUAGES.map((language) => (
             <DropdownMenuRadioItem key={language} value={language} lang={language}>

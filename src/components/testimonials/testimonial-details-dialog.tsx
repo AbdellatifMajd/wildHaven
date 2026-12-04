@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -52,35 +53,37 @@ export function TestimonialDetailsDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <DetailList
-              items={[
-                { label: t("details.rating"), value: <StarRating value={testimonial.rating} /> },
-                {
-                  label: t("details.status"),
-                  value: (
-                    <StatusBadge tone={TESTIMONIAL_TONES[testimonial.status]}>
-                      {t(`status.${testimonial.status}`)}
-                    </StatusBadge>
-                  ),
-                },
-                {
-                  label: t("details.country"),
-                  value: testimonial.country || (
-                    <span className="text-muted-foreground">{t("details.noCountry")}</span>
-                  ),
-                },
-                {
-                  label: t("details.experience"),
-                  value: testimonial.experience?.title ?? (
-                    <span className="text-muted-foreground">{t("general")}</span>
-                  ),
-                },
-              ]}
-            />
+            <DialogBody className="grid gap-5">
+              <DetailList
+                items={[
+                  { label: t("details.rating"), value: <StarRating value={testimonial.rating} /> },
+                  {
+                    label: t("details.status"),
+                    value: (
+                      <StatusBadge tone={TESTIMONIAL_TONES[testimonial.status]}>
+                        {t(`status.${testimonial.status}`)}
+                      </StatusBadge>
+                    ),
+                  },
+                  {
+                    label: t("details.country"),
+                    value: testimonial.country || (
+                      <span className="text-muted-foreground">{t("details.noCountry")}</span>
+                    ),
+                  },
+                  {
+                    label: t("details.experience"),
+                    value: testimonial.experience?.title ?? (
+                      <span className="text-muted-foreground">{t("general")}</span>
+                    ),
+                  },
+                ]}
+              />
 
-            <blockquote className="rounded-md border bg-muted/40 px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap">
-              {testimonial.content}
-            </blockquote>
+              <blockquote className="rounded-md border bg-muted px-3.5 py-3 text-13 leading-relaxed whitespace-pre-wrap">
+                {testimonial.content}
+              </blockquote>
+            </DialogBody>
 
             <DialogFooter>
               <DialogClose asChild>

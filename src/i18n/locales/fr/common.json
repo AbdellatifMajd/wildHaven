@@ -130,6 +130,13 @@
     "optional": "facultatif",
     "counter": "{{count}} / {{max}}"
   },
+  "formTabs": {
+    "label": "Sections du formulaire",
+    "general": "Général",
+    "images": "Images",
+    "seo": "SEO",
+    "hasErrors": "contient des erreurs"
+  },
   "uploader": {
     "dropSingle": "Glissez-déposez une image ici",
     "dropMultiple": "Glissez-déposez des images ici",

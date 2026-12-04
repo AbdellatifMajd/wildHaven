@@ -81,14 +81,14 @@ export function ImageUploader({
                 size="icon-sm"
                 onClick={() => replace(null)}
                 aria-label={t("uploader.removeNamed", { name: imageName(value) })}
-                className="absolute top-2 right-2 size-7 bg-card/90"
+                className="absolute top-2 right-2"
               >
                 <X aria-hidden="true" />
               </Button>
             )}
           </div>
           <figcaption className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Badge tone={value.kind === "new" ? "info" : "outline"}>
+            <Badge variant={value.kind === "new" ? "muted" : "outline"}>
               {t(value.kind === "new" ? "uploader.newBadge" : "uploader.savedBadge")}
             </Badge>
             <span className="truncate">{imageName(value)}</span>
@@ -101,7 +101,7 @@ export function ImageUploader({
         <ImageDropzone id={id} describedBy={describedBy} onFiles={handleFiles} />
       )}
 
-      {!value && locked && emptyLabel && <p className="text-sm text-muted-foreground">{emptyLabel}</p>}
+      {!value && locked && emptyLabel && <p className="text-13 text-muted-foreground">{emptyLabel}</p>}
 
       {locked && lockedNotice && (
         <p className="flex items-start gap-2 text-xs text-muted-foreground">

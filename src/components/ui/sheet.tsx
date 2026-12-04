@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "radix-ui";
-import { XIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
+import { PanelCloseButton } from "./dialog";
+import { MODAL_ANIMATION, MODAL_OVERLAY } from "./layers";
 
 function Sheet(props: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
+/** Side panel on the modal layer, opaque, with the overlay as a separate layer. */
 function SheetContent({
   className,
   children,
@@ -21,11 +23,12 @@ function SheetContent({
 }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-zinc-950/40 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+      <SheetPrimitive.Overlay className={cn(MODAL_OVERLAY, MODAL_ANIMATION)} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 z-50 flex h-full w-72 max-w-[85vw] flex-col bg-card shadow-lg transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-200",
+          "fixed inset-y-0 z-50 flex h-full w-72 max-w-[85vw] flex-col bg-background shadow-dialog outline-none",
+          "duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out",
           side === "left" &&
             "left-0 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
           side === "right" &&
@@ -35,12 +38,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close
-          className="absolute top-3.5 right-3 rounded-sm p-1 opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-          aria-label={closeLabel ?? "Close"}
-        >
-          <XIcon className="size-4" aria-hidden="true" />
-        </SheetPrimitive.Close>
+        <PanelCloseButton label={closeLabel} />
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
   );

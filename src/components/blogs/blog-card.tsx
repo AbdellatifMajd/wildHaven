@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppImage } from "@/components/shared/app-image";
 import { RowActions, type RowAction } from "@/components/shared/row-actions";
@@ -11,50 +10,52 @@ import type { BlogDTO } from "@/types/entities";
 
 type BlogCardProps = { blog: BlogDTO; editHref: string; actions: readonly RowAction[] };
 
+/** 16:9 cover, title, author, publication date and status. */
 export function BlogCard({ blog, editHref, actions }: BlogCardProps) {
   const { t } = useTranslation("blogs");
   const format = useFormatters();
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-xs transition-shadow hover:shadow-sm">
-      <div className="relative aspect-[16/9] bg-muted">
+    <article className="flex h-full flex-col overflow-hidden rounded-md border bg-card">
+      <div className="relative aspect-video border-b bg-muted">
         <AppImage
           src={blog.coverImage}
           alt={blog.title}
           fallbackLabel={t("card.noCover")}
-          sizes="(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 40vw, 100vw"
         />
-        <div className="absolute top-2.5 left-2.5">
-          <StatusBadge tone={BLOG_TONES[blog.status]}>{t(`status.${blog.status}`)}</StatusBadge>
-        </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col p-3">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="line-clamp-2 text-sm leading-snug font-semibold">
+          <h2 className="line-clamp-2 pt-0.5 text-sm leading-snug font-semibold">
             <Link
               href={editHref}
-              className="rounded-sm hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="rounded-sm outline-none hover:underline hover:underline-offset-2 focus-visible:ring-[3px] focus-visible:ring-ring/40"
             >
               {blog.title}
             </Link>
           </h2>
-          <RowActions label={t("card.actionsFor", { title: blog.title })} actions={actions} />
+          <RowActions
+            label={t("card.actionsFor", { title: blog.title })}
+            actions={actions}
+            className="-mt-0.5 -mr-1"
+          />
         </div>
 
-        <div className="mt-auto grid gap-1.5 border-t pt-3 text-xs text-muted-foreground">
-          {blog.author && (
-            <span className="flex items-center gap-1.5">
-              <UserRound className="size-3.5" aria-hidden="true" />
-              {t("card.by", { name: blog.author.name })}
-            </span>
-          )}
-          <span className="flex items-center gap-1.5">
-            <CalendarDays className="size-3.5" aria-hidden="true" />
+        {blog.author && (
+          <p className="mt-1 truncate text-13 text-muted-foreground">
+            {t("card.by", { name: blog.author.name })}
+          </p>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <p className="truncate text-13 text-muted-foreground">
             {blog.publishedAt
               ? t("card.publishedOn", { date: format.date(blog.publishedAt) })
               : t("card.notPublished")}
-          </span>
+          </p>
+          <StatusBadge tone={BLOG_TONES[blog.status]}>{t(`status.${blog.status}`)}</StatusBadge>
         </div>
       </div>
     </article>

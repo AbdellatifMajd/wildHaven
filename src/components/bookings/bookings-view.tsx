@@ -155,7 +155,7 @@ export function BookingsView() {
       sortKey: "participants",
       className: "hidden sm:table-cell",
       cell: (booking) => (
-        <span className="text-sm">
+        <span>
           <span className="font-medium tabular-nums">{participantCount(booking)}</span>
           <span className="block text-xs text-muted-foreground">
             <ParticipantsSummary booking={booking} />
@@ -205,6 +205,7 @@ export function BookingsView() {
         filteredCount={list.filteredCount}
         totalCount={list.totalCount}
         isFiltered={list.isFiltered}
+        onReset={list.resetFilters}
         search={
           <SearchInput
             value={list.query}

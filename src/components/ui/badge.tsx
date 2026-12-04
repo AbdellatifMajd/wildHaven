@@ -2,29 +2,27 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/utils/cn";
 
+/** Neutral badges only: colour is carried by StatusBadge's dot, never by the badge itself. */
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium [&>svg]:size-3 [&>svg]:shrink-0",
+  "inline-flex h-5.5 w-fit shrink-0 items-center gap-1.5 rounded-sm border px-1.5 text-xs leading-none font-medium whitespace-nowrap [&>svg]:size-3 [&>svg]:shrink-0",
   {
     variants: {
-      tone: {
-        neutral: "border-border bg-muted text-zinc-700",
-        success: "border-green-200 bg-green-50 text-green-700",
-        warning: "border-amber-200 bg-amber-50 text-amber-700",
-        danger: "border-red-200 bg-red-50 text-red-700",
-        info: "border-blue-200 bg-blue-50 text-blue-700",
-        outline: "border-border bg-card text-foreground",
+      variant: {
+        outline: "border-border bg-background text-foreground-secondary",
+        muted: "border-transparent bg-muted text-foreground-secondary",
         solid: "border-transparent bg-primary text-primary-foreground",
       },
     },
-    defaultVariants: { tone: "neutral" },
+    defaultVariants: { variant: "outline" },
   },
 );
 
 type BadgeProps = React.ComponentProps<"span"> & VariantProps<typeof badgeVariants>;
 
-function Badge({ className, tone, ...props }: BadgeProps) {
-  return <span data-slot="badge" className={cn(badgeVariants({ tone }), className)} {...props} />;
+function Badge({ className, variant, ...props }: BadgeProps) {
+  return (
+    <span data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />
+  );
 }
 
 export { Badge, badgeVariants };
-export type BadgeTone = NonNullable<VariantProps<typeof badgeVariants>["tone"]>;

@@ -1,15 +1,16 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { CARD_GRID } from "./card-grid";
 
 /** Placeholders shaped like the real pages (no text: also used as static shells). */
 
 export function PageHeaderSkeleton() {
   return (
-    <div className="flex items-start justify-between gap-4" aria-hidden="true">
+    <div className="flex items-center justify-between gap-4" aria-hidden="true">
       <div className="space-y-2">
-        <Skeleton className="h-6 w-44" />
-        <Skeleton className="h-4 w-72 max-w-full" />
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-4 w-64 max-w-full" />
       </div>
-      <Skeleton className="h-9 w-36" />
+      <Skeleton className="h-8.5 w-28" />
     </div>
   );
 }
@@ -17,28 +18,24 @@ export function PageHeaderSkeleton() {
 export function ToolbarSkeleton() {
   return (
     <div className="flex flex-wrap gap-2" aria-hidden="true">
-      <Skeleton className="h-9 w-full sm:w-72" />
-      <Skeleton className="h-9 w-40" />
-      <Skeleton className="h-9 w-40" />
+      <Skeleton className="h-8.5 w-full sm:w-64" />
+      <Skeleton className="h-8.5 w-48" />
+      <Skeleton className="h-8.5 w-48" />
     </div>
   );
 }
 
 export function CardGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div
-      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-      aria-busy="true"
-      aria-hidden="true"
-    >
+    <div className={CARD_GRID} aria-busy="true" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="overflow-hidden rounded-lg border bg-card">
-          <Skeleton className="aspect-[4/3] rounded-none" />
-          <div className="space-y-3 p-4">
+        <div key={index} className="overflow-hidden rounded-md border">
+          <Skeleton className="aspect-video rounded-none" />
+          <div className="space-y-2.5 p-3">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-1/2" />
-            <div className="flex justify-between pt-2">
-              <Skeleton className="h-5 w-20" />
+            <div className="flex justify-between pt-1">
+              <Skeleton className="h-4 w-20" />
               <Skeleton className="h-5 w-16" />
             </div>
           </div>
@@ -50,14 +47,14 @@ export function CardGridSkeleton({ count = 8 }: { count?: number }) {
 
 export function TableSkeleton({ rows = 8, columns = 5 }: { rows?: number; columns?: number }) {
   return (
-    <div className="overflow-hidden rounded-lg border bg-card" aria-busy="true" aria-hidden="true">
-      <div className="flex gap-4 border-b bg-muted/50 px-3 py-3">
+    <div className="overflow-hidden rounded-md border" aria-busy="true" aria-hidden="true">
+      <div className="flex h-9 items-center gap-4 border-b px-4">
         {Array.from({ length: columns }, (_, index) => (
           <Skeleton key={index} className="h-3 flex-1" />
         ))}
       </div>
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} className="flex items-center gap-4 border-b px-3 py-3.5 last:border-0">
+        <div key={row} className="flex h-12 items-center gap-4 border-b px-4 last:border-0">
           {Array.from({ length: columns }, (_, column) => (
             <Skeleton key={column} className={column === 0 ? "h-4 flex-[2]" : "h-4 flex-1"} />
           ))}
@@ -69,12 +66,17 @@ export function TableSkeleton({ rows = 8, columns = 5 }: { rows?: number; column
 
 export function FormSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-hidden="true">
-      {Array.from({ length: 3 }, (_, section) => (
-        <div key={section} className="space-y-4 rounded-lg border bg-card p-5">
+    <div className="max-w-3xl space-y-5" aria-busy="true" aria-hidden="true">
+      <div className="flex h-10 items-end gap-5 border-b pb-2.5">
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="h-4 w-14" />
+        <Skeleton className="h-4 w-10" />
+      </div>
+      {Array.from({ length: 2 }, (_, section) => (
+        <div key={section} className="space-y-4 rounded-md border p-5">
           <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-8.5 w-full" />
+          <Skeleton className="h-8.5 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
       ))}
@@ -82,27 +84,29 @@ export function FormSkeleton() {
   );
 }
 
-/** Static shell of the dashboard, shown while the client application starts. */
+/** Static shell of the dashboard (same floating inset layout), shown while the client starts. */
 export function AdminShellSkeleton() {
   return (
-    <div className="flex min-h-dvh flex-1 bg-background" aria-busy="true">
-      <div className="hidden w-60 shrink-0 border-r bg-card p-4 lg:block" aria-hidden="true">
-        <Skeleton className="mb-8 h-7 w-32" />
-        <div className="space-y-3">
-          {Array.from({ length: 7 }, (_, index) => (
-            <Skeleton key={index} className="h-7 w-full" />
-          ))}
+    <div className="flex h-dvh overflow-hidden bg-app" aria-busy="true">
+      <div className="hidden w-14 shrink-0 flex-col gap-2 px-3 py-2 md:flex lg:w-58" aria-hidden="true">
+        <div className="flex h-13 items-center px-0.5">
+          <Skeleton className="size-7 bg-selected" />
         </div>
+        {Array.from({ length: 6 }, (_, index) => (
+          <Skeleton key={index} className="h-8 w-full bg-selected/70" />
+        ))}
       </div>
-      <div className="flex flex-1 flex-col">
-        <div className="flex h-14 items-center justify-between border-b bg-card px-4" aria-hidden="true">
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="size-8 rounded-full" />
-        </div>
-        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
-          <PageHeaderSkeleton />
-          <ToolbarSkeleton />
-          <CardGridSkeleton count={4} />
+      <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-md md:border">
+          <div className="flex h-13 shrink-0 items-center justify-between border-b px-4" aria-hidden="true">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="size-7 rounded-full" />
+          </div>
+          <div className="flex flex-col gap-5 px-4 pt-5 sm:px-6 sm:pt-6">
+            <PageHeaderSkeleton />
+            <ToolbarSkeleton />
+            <CardGridSkeleton count={4} />
+          </div>
         </div>
       </div>
     </div>
@@ -111,13 +115,13 @@ export function AdminShellSkeleton() {
 
 export function LoginSkeleton() {
   return (
-    <div className="flex min-h-dvh flex-1 items-center justify-center p-4" aria-busy="true">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6" aria-hidden="true">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-4 w-56" />
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-9 w-full" />
+    <div className="flex min-h-dvh flex-1 items-center justify-center bg-app p-4" aria-busy="true">
+      <div className="w-full max-w-sm space-y-4 rounded-md border bg-background p-6" aria-hidden="true">
+        <Skeleton className="size-7" />
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-8.5 w-full" />
+        <Skeleton className="h-8.5 w-full" />
+        <Skeleton className="h-8.5 w-full" />
       </div>
     </div>
   );
