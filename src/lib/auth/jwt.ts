@@ -1,6 +1,7 @@
+import { Role } from "@prisma/client";
 import { SignJWT, jwtVerify } from "jose";
 
-export type Role = "ADMIN" | "EDITOR";
+export type { Role } from "@prisma/client";
 export type TokenPayload = { sub: string; role: Role };
 
 export const TOKEN_TTL = 60 * 60 * 24; // 1 jour, en secondes
