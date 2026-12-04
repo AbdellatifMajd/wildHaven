@@ -202,8 +202,6 @@ export function BookingsView() {
       <PageHeader title={t("title")} description={t("description")} />
 
       <ListToolbar
-        filteredCount={list.filteredCount}
-        totalCount={list.totalCount}
         isFiltered={list.isFiltered}
         onReset={list.resetFilters}
         search={
@@ -260,6 +258,7 @@ export function BookingsView() {
           pageSize={list.pageSize}
           pageSizeOptions={TABLE_PAGE_SIZES}
           itemCount={list.filteredCount}
+          totalCount={list.totalCount}
           onPageChange={list.setPage}
           onPageSizeChange={list.setPageSize}
         />

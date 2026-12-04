@@ -13,8 +13,8 @@ export function FormSection({ title, description, children, className }: FormSec
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="rounded-md border p-4 sm:p-5">
-      <div className="mb-4">
+    <section aria-labelledby={headingId} className="rounded-md border p-4">
+      <div className="mb-3">
         <h2 id={headingId} className="text-15 font-semibold">
           {title}
         </h2>

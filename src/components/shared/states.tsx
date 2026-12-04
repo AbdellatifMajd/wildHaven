@@ -23,21 +23,24 @@ type StateProps = {
   role?: "alert" | "status";
 };
 
+/** Left-aligned panel: icon, then title, description and action, like the rest of the page. */
 function StatePanel({ icon: Icon = Inbox, title, description, action, className, role }: StateProps) {
   return (
     <div
       role={role}
       className={cn(
-        "flex flex-col items-center justify-center rounded-md border border-dashed border-border-strong px-6 py-12 text-center",
+        "flex items-start gap-3 rounded-md border border-dashed border-border-strong p-4",
         className,
       )}
     >
-      <div className="mb-3 flex size-9 items-center justify-center rounded-md border bg-background">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-background">
         <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
       </div>
-      <h2 className="text-15 font-semibold">{title}</h2>
-      {description && <p className="mt-1 max-w-sm text-13 text-muted-foreground">{description}</p>}
-      {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
+      <div className="min-w-0 pt-0.5">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {description && <p className="mt-0.5 text-13 text-muted-foreground">{description}</p>}
+        {action && <div className="mt-3 flex flex-wrap gap-2">{action}</div>}
+      </div>
     </div>
   );
 }

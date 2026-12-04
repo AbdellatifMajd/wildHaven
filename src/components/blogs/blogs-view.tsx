@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FilePen, FileCheck2, Newspaper, Pencil, Plus, Trash2 } from "lucide-react";
+import { FilePen, FileCheck2, Newspaper, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { CreateButton } from "@/components/shared/create-button";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-dialog";
 import { FilterSelect } from "@/components/shared/filter-select";
 import { ListToolbar } from "@/components/shared/list-toolbar";
@@ -87,14 +86,7 @@ export function BlogsView() {
     },
   ];
 
-  const createButton = (
-    <Button asChild>
-      <Link href={NEW_HREF}>
-        <Plus aria-hidden="true" />
-        {t("addButton")}
-      </Link>
-    </Button>
-  );
+  const createButton = <CreateButton href={NEW_HREF} label={t("addButton")} />;
 
   const sortOption = findSortOption(BLOG_SORT_OPTIONS, list.sort);
 
@@ -103,8 +95,6 @@ export function BlogsView() {
       <PageHeader title={t("title")} description={t("description")} actions={createButton} />
 
       <ListToolbar
-        filteredCount={list.filteredCount}
-        totalCount={list.totalCount}
         isFiltered={list.isFiltered}
         onReset={list.resetFilters}
         search={
@@ -171,6 +161,7 @@ export function BlogsView() {
           pageSize={list.pageSize}
           pageSizeOptions={CARD_PAGE_SIZES}
           itemCount={list.filteredCount}
+          totalCount={list.totalCount}
           onPageChange={list.setPage}
           onPageSizeChange={list.setPageSize}
         />

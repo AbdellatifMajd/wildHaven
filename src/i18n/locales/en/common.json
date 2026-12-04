@@ -75,8 +75,7 @@
     "previous": "Previous page",
     "next": "Next page",
     "pageOf": "Page {{page}} of {{total}}",
-    "perPage": "Per page",
-    "range": "{{from}}–{{to}} of {{total}}"
+    "perPage": "Per page"
   },
   "states": {
     "loading": "Loading…",

@@ -45,7 +45,7 @@ export function FormTabs({ value, onValueChange, errors, fieldTabs, panels }: Fo
   };
 
   return (
-    <Tabs value={value} onValueChange={handleChange} className="pb-6">
+    <Tabs value={value} onValueChange={handleChange} className="pb-4">
       <TabsList
         aria-label={t("formTabs.label")}
         className="sticky top-0 z-10 -mx-(--page-px) bg-background px-(--page-px)"
@@ -63,7 +63,7 @@ export function FormTabs({ value, onValueChange, errors, fieldTabs, panels }: Fo
         ))}
       </TabsList>
       {FORM_TABS.map((tab) => (
-        <TabsContent key={tab} value={tab} forceMount className="@container max-w-4xl pt-5">
+        <TabsContent key={tab} value={tab} forceMount className="@container pt-4">
           {panels[tab]}
         </TabsContent>
       ))}

@@ -31,9 +31,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <main
               id="main-content"
               tabIndex={-1}
-              className="min-h-0 flex-1 overflow-y-auto outline-none [--page-pb:1.5rem] [--page-pt:1.25rem] [--page-px:1rem] sm:[--page-pt:1.5rem] sm:[--page-px:1.5rem]"
+              className="min-h-0 flex-1 overflow-y-auto outline-none [--page-pb:1.25rem] [--page-pt:1rem] [--page-px:1rem] sm:[--page-pt:1.25rem] sm:[--page-px:1.5rem]"
             >
-              <div className="flex min-h-full flex-col gap-5 px-(--page-px) pt-(--page-pt) pb-(--page-pb)">
+              <div className="flex min-h-full flex-col gap-4 px-(--page-px) pt-(--page-pt) pb-(--page-pb)">
                 {children}
               </div>
             </main>

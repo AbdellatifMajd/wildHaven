@@ -57,7 +57,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("h-12 px-3 py-2 align-middle first:pl-4 last:pr-4", className)}
+      className={cn("h-11 px-3 py-1.5 align-middle first:pl-4 last:pr-4", className)}
       {...props}
     />
   );

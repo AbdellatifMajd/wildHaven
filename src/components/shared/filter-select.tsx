@@ -17,7 +17,10 @@ type FilterSelectProps<V extends string> = {
   className?: string;
 };
 
-/** Labelled select used for filters and sorting in list toolbars. */
+/**
+ * Labelled select of the filter bar. Sized to its label on desktop; on phones the
+ * selects share each row equally.
+ */
 export function FilterSelect<V extends string>({
   label,
   value,
@@ -34,12 +37,12 @@ export function FilterSelect<V extends string>({
   };
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+    <div className={cn("flex min-w-0 flex-1 basis-36 flex-col gap-1.5 sm:flex-none", className)}>
       <Label htmlFor={id} className={hideLabel ? "sr-only" : "text-xs text-muted-foreground"}>
         {label}
       </Label>
       <Select value={value} onValueChange={handleChange}>
-        <SelectTrigger id={id} className="w-full sm:w-auto sm:min-w-44 sm:max-w-72">
+        <SelectTrigger id={id} className="w-full sm:w-auto sm:min-w-40 sm:max-w-72">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

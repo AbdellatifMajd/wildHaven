@@ -18,12 +18,12 @@ type BlogGeneralPanelProps = {
   isEdit: boolean;
 };
 
-/** "General" tab: title, rich text content and publication settings. */
+/** "General" tab: title and rich text in the main column, publication settings aside. */
 export function BlogGeneralPanel({ fieldId, values, errors, setField, isEdit }: BlogGeneralPanelProps) {
   const { t, i18n } = useTranslation("blogs");
 
   return (
-    <div className="grid gap-5">
+    <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
       <FormSection title={t("form.sections.content")} description={t("form.sections.contentDescription")}>
         <FormField id={fieldId("title")} label={t("form.fields.title")} required error={errors.title}>
           <Input
@@ -51,7 +51,7 @@ export function BlogGeneralPanel({ fieldId, values, errors, setField, isEdit }: 
       <FormSection
         title={t("form.sections.publication")}
         description={t("form.sections.publicationDescription")}
-        className="sm:grid-cols-2"
+        className="@md:grid-cols-2 @4xl:grid-cols-1"
       >
         <FormField id={fieldId("status")} label={t("form.fields.status")} required error={errors.status}>
           <Select

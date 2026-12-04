@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CircleCheck, Eye, MessageSquareQuote, Pencil, Plus, Trash2 } from "lucide-react";
+import { CircleCheck, Eye, MessageSquareQuote, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { CreateButton } from "@/components/shared/create-button";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { FilterSelect } from "@/components/shared/filter-select";
@@ -211,16 +211,11 @@ export function TestimonialsView() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Button onClick={openCreate}>
-            <Plus aria-hidden="true" />
-            {t("addButton")}
-          </Button>
+          <CreateButton onClick={openCreate} label={t("addButton")} />
         }
       />
 
       <ListToolbar
-        filteredCount={list.filteredCount}
-        totalCount={list.totalCount}
         isFiltered={list.isFiltered}
         onReset={list.resetFilters}
         search={
@@ -285,6 +280,7 @@ export function TestimonialsView() {
           pageSize={list.pageSize}
           pageSizeOptions={TABLE_PAGE_SIZES}
           itemCount={list.filteredCount}
+          totalCount={list.totalCount}
           onPageChange={list.setPage}
           onPageSizeChange={list.setPageSize}
         />

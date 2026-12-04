@@ -12,35 +12,38 @@ type PaginationProps = {
   pageCount: number;
   pageSize: number;
   pageSizeOptions: readonly number[];
+  /** Items left after search and filters. */
   itemCount: number;
+  /** Items returned by the API. */
+  totalCount: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 };
 
-/** Range, page size and previous / next, aligned with the list above it. */
+/** Result count on the left, page size and previous / next on the right. */
 export function Pagination({
   page,
   pageCount,
   pageSize,
   pageSizeOptions,
   itemCount,
+  totalCount,
   onPageChange,
   onPageSizeChange,
 }: PaginationProps) {
   const { t } = useTranslation();
   const sizeId = useId();
-  const from = itemCount === 0 ? 0 : (page - 1) * pageSize + 1;
-  const to = Math.min(page * pageSize, itemCount);
 
   return (
     <nav
       aria-label={t("pagination.label")}
-      className="flex flex-col-reverse gap-3 text-13 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-13"
     >
-      <p className="text-muted-foreground tabular-nums">
-        {t("pagination.range", { from, to, total: itemCount })}
+      <p className="text-muted-foreground tabular-nums" aria-live="polite">
+        {t("list.results", { count: itemCount })}
+        {itemCount < totalCount && ` ${t("list.filteredFrom", { total: totalCount })}`}
       </p>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="ml-auto flex items-center gap-4">
         <div className="flex items-center gap-2">
           <Label htmlFor={sizeId} className="font-normal text-muted-foreground">
             {t("pagination.perPage")}

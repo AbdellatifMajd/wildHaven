@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Compass, Eye, EyeOff, Info, Pencil, Plus, Trash2 } from "lucide-react";
+import { Compass, Eye, EyeOff, Info, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { CreateButton } from "@/components/shared/create-button";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-dialog";
 import { FilterSelect } from "@/components/shared/filter-select";
 import { ListToolbar } from "@/components/shared/list-toolbar";
@@ -103,14 +102,7 @@ export function ExperiencesView() {
         ]
       : [];
 
-  const createButton = canManage && (
-    <Button asChild>
-      <Link href={NEW_HREF}>
-        <Plus aria-hidden="true" />
-        {t("addButton")}
-      </Link>
-    </Button>
-  );
+  const createButton = canManage && <CreateButton href={NEW_HREF} label={t("addButton")} />;
 
   const sortOption = findSortOption(EXPERIENCE_SORT_OPTIONS, list.sort);
 
@@ -126,8 +118,6 @@ export function ExperiencesView() {
       )}
 
       <ListToolbar
-        filteredCount={list.filteredCount}
-        totalCount={list.totalCount}
         isFiltered={list.isFiltered}
         onReset={list.resetFilters}
         search={
@@ -208,6 +198,7 @@ export function ExperiencesView() {
           pageSize={list.pageSize}
           pageSizeOptions={CARD_PAGE_SIZES}
           itemCount={list.filteredCount}
+          totalCount={list.totalCount}
           onPageChange={list.setPage}
           onPageSizeChange={list.setPageSize}
         />

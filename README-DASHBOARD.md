@@ -91,6 +91,11 @@ milliers d'éléments. Au-delà, il faudra une pagination serveur, qui demande u
   l'espace de travail, z-50 pour les modales (overlay et panneau sont deux couches
   sœurs du même portail), z-60 pour les menus, listes, popovers et tooltips. Toute
   nouvelle couche flottante doit réutiliser ces constantes.
+- **Composition des pages** : tout est aligné à gauche sur les mêmes marges
+  (`--page-px`). En-tête : titre et description à gauche, action à droite sur la même
+  ligne (`PageHeader`, `CreateButton`). Recherche, filtres et tri sur une seule ligne
+  (`ListToolbar`), contenu pleine largeur, puis le nombre de résultats à gauche et la
+  pagination à droite (`Pagination`). Retour à la ligne seulement quand la place manque.
 - **Layout** : sidebar sur le fond de l'application, espace de travail blanc détaché
   qui porte le défilement. Rétractable sur desktop, rail d'icônes sur tablette, Sheet
   sur mobile.

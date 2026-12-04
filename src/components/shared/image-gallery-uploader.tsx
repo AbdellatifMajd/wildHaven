@@ -143,7 +143,7 @@ export function ImageGalleryUploader({
             }}
           >
             <SortableContext items={items.map((item) => item.id)} strategy={rectSortingStrategy}>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
                 {items.map((item, index) => (
                   <SortableThumb
                     key={item.id}

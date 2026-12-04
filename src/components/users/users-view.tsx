@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Pencil, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { CreateButton } from "@/components/shared/create-button";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { FilterSelect } from "@/components/shared/filter-select";
@@ -167,16 +167,11 @@ function UsersContent() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Button onClick={() => openForm(null)}>
-            <Plus aria-hidden="true" />
-            {t("addButton")}
-          </Button>
+          <CreateButton onClick={() => openForm(null)} label={t("addButton")} />
         }
       />
 
       <ListToolbar
-        filteredCount={list.filteredCount}
-        totalCount={list.totalCount}
         isFiltered={list.isFiltered}
         onReset={list.resetFilters}
         search={
@@ -223,6 +218,7 @@ function UsersContent() {
           pageSize={list.pageSize}
           pageSizeOptions={TABLE_PAGE_SIZES}
           itemCount={list.filteredCount}
+          totalCount={list.totalCount}
           onPageChange={list.setPage}
           onPageSizeChange={list.setPageSize}
         />

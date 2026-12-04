@@ -5,8 +5,8 @@ import { CARD_GRID } from "./card-grid";
 
 export function PageHeaderSkeleton() {
   return (
-    <div className="flex items-center justify-between gap-4" aria-hidden="true">
-      <div className="space-y-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3" aria-hidden="true">
+      <div className="space-y-1.5">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-4 w-64 max-w-full" />
       </div>
@@ -19,8 +19,8 @@ export function ToolbarSkeleton() {
   return (
     <div className="flex flex-wrap gap-2" aria-hidden="true">
       <Skeleton className="h-8.5 w-full sm:w-64" />
-      <Skeleton className="h-8.5 w-48" />
-      <Skeleton className="h-8.5 w-48" />
+      <Skeleton className="h-8.5 w-40" />
+      <Skeleton className="h-8.5 w-40" />
     </div>
   );
 }
@@ -66,14 +66,14 @@ export function TableSkeleton({ rows = 8, columns = 5 }: { rows?: number; column
 
 export function FormSkeleton() {
   return (
-    <div className="max-w-3xl space-y-5" aria-busy="true" aria-hidden="true">
+    <div className="space-y-4" aria-busy="true" aria-hidden="true">
       <div className="flex h-10 items-end gap-5 border-b pb-2.5">
         <Skeleton className="h-4 w-16" />
         <Skeleton className="h-4 w-14" />
         <Skeleton className="h-4 w-10" />
       </div>
       {Array.from({ length: 2 }, (_, section) => (
-        <div key={section} className="space-y-4 rounded-md border p-5">
+        <div key={section} className="space-y-4 rounded-md border p-4">
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-8.5 w-full" />
           <Skeleton className="h-8.5 w-full" />
@@ -102,7 +102,7 @@ export function AdminShellSkeleton() {
             <Skeleton className="h-4 w-40" />
             <Skeleton className="size-7 rounded-full" />
           </div>
-          <div className="flex flex-col gap-5 px-4 pt-5 sm:px-6 sm:pt-6">
+          <div className="flex flex-col gap-4 px-4 pt-4 sm:px-6 sm:pt-5">
             <PageHeaderSkeleton />
             <ToolbarSkeleton />
             <CardGridSkeleton count={4} />
