@@ -19,10 +19,13 @@ export function checkImageFile(file: File): ImageFileError | null {
   return null;
 }
 
-/** Normalises the `images` Json column to a list of paths. */
-export function toImageList(value: unknown): string[] {
+/** Normalises a Json column holding a list of strings (`images`, `itinerary`). */
+export function toStringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
+
+/** Normalises the `images` Json column to a list of paths. */
+export const toImageList = toStringList;
 
 /** Local preview URL for a file selected in the browser. Revoke with `revokePreview`. */
 export const createPreview = (file: File) => URL.createObjectURL(file);

@@ -7,11 +7,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 enum Role {
   ADMIN
-  EDITOR 
+  EDITOR
   USER
 }
 
@@ -23,12 +22,8 @@ model User {
   role      Role     @default(EDITOR)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-    blogs     Blog[]
+  blogs     Blog[]
 }
-
-
-
-
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 enum ExperienceType {
@@ -37,29 +32,45 @@ enum ExperienceType {
 }
 
 model Experience {
-  id              String         @id @default(cuid())
-  title           String
-  slug            String         @unique
-  type            ExperienceType
-  description     String         @db.Text
-  duration        String
-  priceFrom       Int
-  images          Json
-  published       Boolean        @default(false)
-  metaTitle       String?
-  metaDescription String?        @db.VarChar(160)
-  ogImage         String?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  bookings        Booking[]
-  testimonials    Testimonial[]
+  id               String         @id @default(cuid())
+  title            String
+  slug             String         @unique
+  type             ExperienceType
+  description      String         @db.Text
+  /// Length in days (1 = day excursion). Groups treks on the public site.
+  days             Int            @default(1)
+  /// 0 = not shown, 1 (easy) to 4 (demanding).
+  level            Int            @default(0)
+  /// "Starts: …" line on the public site.
+  startPoint       String?
+  /// Day-by-day plan: string[] (one entry per day).
+  itinerary        Json?
+  /// Price per person by group size: { minPeople, maxPeople, price }[] (MAD).
+  pricing          Json?
+  /// Lowest price per person (MAD). Derived from `pricing` when tiers exist.
+  priceFrom        Int
+  childrenDiscount Boolean        @default(false)
+  included         String?        @db.Text
+  images           Json
+  /// Alt text and CSS object-position of the first image.
+  imageAlt         String?
+  imagePosition    String         @default("50% 50%") @db.VarChar(20)
+  /// Featured excursions are shown on the home page.
+  featured         Boolean        @default(false)
+  /// Display order on the public site (ascending).
+  sortOrder        Int            @default(0)
+  published        Boolean        @default(false)
+  metaTitle        String?
+  metaDescription  String?        @db.VarChar(160)
+  ogImage          String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  bookings         Booking[]
+  testimonials     Testimonial[]
 
   @@index([type, published])
+  @@index([published, sortOrder])
 }
-
-
-
-
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 enum BlogStatus {
@@ -85,10 +96,6 @@ model Blog {
 
   @@index([status, publishedAt])
 }
-
-
-
-
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 enum BookingStatus {
@@ -116,11 +123,6 @@ model Booking {
   @@index([status, date])
 }
 
-
-
-
-
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 enum TestimonialStatus {
   PENDING
@@ -142,11 +144,6 @@ model Testimonial {
   @@index([status])
 }
 
-
-
-
-
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 model ContactMessage {
   id        String   @id @default(cuid())
@@ -159,5 +156,15 @@ model ContactMessage {
   @@index([createdAt])
 }
 
-
-
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Contact details shown on the public site. A single row (id = 1).
+model SiteSettings {
+  id        Int      @id @default(1)
+  place     String
+  email     String
+  /// Phone numbers as displayed, e.g. "+212 672 470 231": string[].
+  phones    Json
+  /// WhatsApp number as displayed, e.g. "+212 677 826 045". Empty hides WhatsApp.
+  whatsapp  String?  @db.VarChar(20)
+  updatedAt DateTime @updatedAt
+}

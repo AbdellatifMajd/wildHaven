@@ -1,0 +1,20 @@
+{
+  "title": "Paramètres du site",
+  "description": "Coordonnées affichées sur le site public : pied de page, page de réservation et bouton WhatsApp.",
+  "sections": {
+    "contact": "Coordonnées",
+    "contactDescription": "Les modifications sont visibles sur le site dès l'enregistrement."
+  },
+  "fields": {
+    "email": "Email de contact",
+    "phones": "Téléphones",
+    "phonesHint": "Un numéro par ligne, tel qu'il doit s'afficher (ex. +212 672 470 231).",
+    "whatsapp": "Numéro WhatsApp",
+    "whatsappHint": "Laissez vide pour masquer WhatsApp sur le site.",
+    "place": "Lieu",
+    "placeHint": "Affiché dans le pied de page (ex. Ouirgane, High Atlas, Morocco)."
+  },
+  "toasts": {
+    "saved": "Paramètres enregistrés"
+  }
+}

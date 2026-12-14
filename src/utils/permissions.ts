@@ -13,7 +13,8 @@ export type Permission =
   | "bookings.manage"
   | "testimonials.manage"
   | "contactMessages.manage"
-  | "users.manage";
+  | "users.manage"
+  | "settings.manage";
 
 const MATRIX: Record<Permission, readonly Role[]> = {
   "dashboard.access": ["ADMIN", "EDITOR"],
@@ -24,6 +25,7 @@ const MATRIX: Record<Permission, readonly Role[]> = {
   "testimonials.manage": ["ADMIN", "EDITOR"],
   "contactMessages.manage": ["ADMIN", "EDITOR"],
   "users.manage": ["ADMIN"],
+  "settings.manage": ["ADMIN"],
 };
 
 export function can(role: Role | undefined, permission: Permission) {

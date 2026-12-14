@@ -1,0 +1,20 @@
+{
+  "title": "Site settings",
+  "description": "Contact details shown on the public site: footer, booking page and WhatsApp button.",
+  "sections": {
+    "contact": "Contact details",
+    "contactDescription": "Changes are visible on the website as soon as they are saved."
+  },
+  "fields": {
+    "email": "Contact email",
+    "phones": "Phone numbers",
+    "phonesHint": "One number per line, as it should be displayed (e.g. +212 672 470 231).",
+    "whatsapp": "WhatsApp number",
+    "whatsappHint": "Leave empty to hide WhatsApp on the website.",
+    "place": "Place",
+    "placeHint": "Shown in the footer (e.g. Ouirgane, High Atlas, Morocco)."
+  },
+  "toasts": {
+    "saved": "Settings saved"
+  }
+}

@@ -4,6 +4,7 @@ import {
   Mail,
   MessageSquareQuote,
   Newspaper,
+  Settings,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -15,7 +16,8 @@ export type NavKey =
   | "bookings"
   | "testimonials"
   | "contactMessages"
-  | "users";
+  | "users"
+  | "settings";
 
 export type NavItem = { key: NavKey; href: string; icon: LucideIcon; permission: Permission };
 export type NavGroup = { key: "content" | "business" | "administration"; items: NavItem[] };
@@ -50,7 +52,10 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     key: "administration",
-    items: [{ key: "users", href: "/admin/users", icon: Users, permission: "users.manage" }],
+    items: [
+      { key: "users", href: "/admin/users", icon: Users, permission: "users.manage" },
+      { key: "settings", href: "/admin/settings", icon: Settings, permission: "settings.manage" },
+    ],
   },
 ];
 

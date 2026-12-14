@@ -15,7 +15,7 @@ export type ExperienceFilters = {
 type SortKey = "createdAt" | "title" | "price";
 
 export const experienceListConfig: ListConfig<ExperienceDTO, ExperienceFilters, SortKey> = {
-  searchText: (experience) => [experience.title, experience.slug, experience.duration],
+  searchText: (experience) => [experience.title, experience.slug, experience.startPoint ?? ""],
   initialFilters: { type: ALL, status: ALL },
   matchesFilters: (experience, filters) =>
     (filters.type === ALL || experience.type === filters.type) &&

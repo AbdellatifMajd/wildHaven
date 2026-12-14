@@ -1,7 +1,16 @@
 import { notFound } from "@/lib/errors";
 import { slugify } from "@/lib/slugify";
 import type { ExperienceRepository } from "./experience.repository";
-import type { CreateExperienceInput, UpdateExperienceInput, ExperienceFilters } from "./experience.schema";
+import type {
+  CreateExperienceInput,
+  UpdateExperienceInput,
+  ExperienceFilters,
+  PricingTier,
+} from "./experience.schema";
+
+/** Lowest price per person of the tiers, if there are any. */
+const lowestPrice = (pricing?: PricingTier[]) =>
+  pricing && pricing.length > 0 ? Math.min(...pricing.map((tier) => tier.price)) : undefined;
 
 export class ExperienceService {
   constructor(private readonly experiences: ExperienceRepository) {}
@@ -27,8 +36,11 @@ export class ExperienceService {
   }
 
   create(input: CreateExperienceInput) {
+    // The schema guarantees a price: tiers or an explicit `priceFrom`.
+    const priceFrom = lowestPrice(input.pricing) ?? input.priceFrom ?? 0;
     return this.experiences.create({
       ...input,
+      priceFrom,
       slug: input.slug ?? slugify(input.title),
       images: input.images ?? [],
     });
@@ -36,7 +48,8 @@ export class ExperienceService {
 
   async update(id: string, input: UpdateExperienceInput) {
     await this.findOrFail(id);
-    return this.experiences.update(id, input);
+    const priceFrom = lowestPrice(input.pricing) ?? input.priceFrom;
+    return this.experiences.update(id, { ...input, priceFrom });
   }
 
   async delete(id: string) {

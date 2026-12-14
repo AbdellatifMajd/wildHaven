@@ -3,7 +3,7 @@
   "description": "Journal articles published on the website.",
   "addButton": "New article",
   "newTitle": "New article",
-  "newDescription": "Write an article for the Wild Haven journal.",
+  "newDescription": "Write an article for the Wild Heaven journal.",
   "editTitle": "Edit article",
   "editDescription": "Updating “{{title}}”.",
   "status": {

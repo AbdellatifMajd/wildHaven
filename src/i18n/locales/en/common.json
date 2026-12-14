@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Wild Haven",
+    "name": "Wild Heaven",
     "adminLabel": "Administration",
     "skipToContent": "Skip to main content",
     "home": "Home"
@@ -24,7 +24,8 @@
       "bookings": "Bookings",
       "testimonials": "Testimonials",
       "contactMessages": "Contact Messages",
-      "users": "Users"
+      "users": "Users",
+      "settings": "Site settings"
     }
   },
   "actions": {
@@ -134,7 +135,8 @@
     "general": "General",
     "images": "Images",
     "seo": "SEO",
-    "hasErrors": "contains errors"
+    "hasErrors": "contains errors",
+    "program": "Program"
   },
   "uploader": {
     "dropSingle": "Drag and drop an image here",

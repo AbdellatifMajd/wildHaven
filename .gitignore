@@ -43,3 +43,8 @@ next-env.d.ts
 /src/generated/prisma
 
 public/uploads/
+
+# uploaded files (src/lib/storage.ts)
+/storage/
+# deploy.sh backups
+/backups/

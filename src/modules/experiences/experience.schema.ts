@@ -2,14 +2,33 @@ import { z } from "zod";
 
 export const experienceTypes = ["EXCURSION", "TOUR"] as const;
 
+/** 0 = not shown; 1 (easy) to 4 (demanding). */
+export const EXPERIENCE_LEVELS = [0, 1, 2, 3, 4] as const;
+
+/**
+ * Uploaded images (`/uploads/experiences/…`) or the photos that came with the
+ * static website (`/images/photos/…`, in public/).
+ */
 const imagePathSchema = z
   .string()
   .regex(
-    /^\/uploads\/experiences\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i,
+    /^\/(uploads\/experiences|images\/photos)\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i,
     "Chemin d'image invalide",
   );
 
-export const createExperienceSchema = z.object({
+export const pricingTierSchema = z
+  .object({
+    minPeople: z.number().int().min(1).max(50),
+    maxPeople: z.number().int().min(1).max(50),
+    price: z.number().int().nonnegative(),
+  })
+  .refine((tier) => tier.maxPeople >= tier.minPeople, {
+    message: "Le nombre maximum doit être supérieur ou égal au minimum",
+    path: ["maxPeople"],
+  });
+
+/** Without the price refinement: `.omit()` cannot be used on a refined schema. */
+export const baseExperienceSchema = z.object({
   title: z.string().trim().min(3),
   slug: z
     .string()
@@ -18,10 +37,26 @@ export const createExperienceSchema = z.object({
     .optional(),
   type: z.enum(experienceTypes),
   description: z.string().trim().min(10),
-  duration: z.string().trim().min(1),
+  days: z.number().int().min(1).max(60),
+  level: z.number().int().min(0).max(4).optional(),
+  startPoint: z.string().trim().max(191).optional(),
+  itinerary: z.array(z.string().trim().min(1).max(2000)).max(60).optional(),
+  /** When tiers are given, `priceFrom` is their lowest price (set by the service). */
+  pricing: z.array(pricingTierSchema).max(10).optional(),
+  priceFrom: z.number().int().nonnegative().optional(),
+  childrenDiscount: z.boolean().optional(),
+  included: z.string().trim().max(2000).optional(),
 
-  priceFrom: z.number().int().nonnegative(),
   images: z.array(imagePathSchema).optional(),
+  imageAlt: z.string().trim().max(191).optional(),
+  imagePosition: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}% \d{1,3}%$/, "Format attendu : « 50% 50% »")
+    .optional(),
+
+  featured: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).max(100000).optional(),
   published: z.boolean().optional(),
 
   metaTitle: z.string().trim().max(60).optional(),
@@ -29,25 +64,53 @@ export const createExperienceSchema = z.object({
   ogImage: imagePathSchema.optional(),
 });
 
+const hasPrice = (data: { priceFrom?: number; pricing?: unknown[] }) =>
+  data.priceFrom !== undefined || (data.pricing?.length ?? 0) > 0;
+
+const priceRequired = { message: "Prix requis", path: ["priceFrom"] };
+
+export const createExperienceSchema = baseExperienceSchema.refine(hasPrice, priceRequired);
+
+/** A FormData field holding JSON (arrays of the multipart create request). */
+const jsonField = <T extends z.ZodType>(schema: T) =>
+  z
+    .string()
+    .transform((value, ctx) => {
+      try {
+        return JSON.parse(value) as unknown;
+      } catch {
+        ctx.addIssue({ code: "custom", message: "JSON invalide" });
+        return z.NEVER;
+      }
+    })
+    .pipe(schema);
+
+const intField = (schema: z.ZodNumber) => z.string().trim().min(1).pipe(z.coerce.number<string>().pipe(schema));
+
 // Validation spécifique au FormData
-export const createExperienceFormSchema = createExperienceSchema
+export const createExperienceFormSchema = baseExperienceSchema
   .omit({ images: true, ogImage: true })
   .extend({
-    priceFrom: z
-      .string()
-      .trim()
-      .min(1)
-      .pipe(z.coerce.number<string>().int().nonnegative()),
+    days: intField(z.number().int().min(1).max(60)),
+    level: intField(z.number().int().min(0).max(4)).optional(),
+    sortOrder: intField(z.number().int().min(0).max(100000)).optional(),
+    priceFrom: intField(z.number().int().nonnegative()).optional(),
+    itinerary: jsonField(baseExperienceSchema.shape.itinerary.unwrap()).optional(),
+    pricing: jsonField(baseExperienceSchema.shape.pricing.unwrap()).optional(),
+    childrenDiscount: z.stringbool().optional(),
+    featured: z.stringbool().optional(),
     published: z.stringbool().optional(),
-  });
+  })
+  .refine(hasPrice, priceRequired);
 
-export const updateExperienceSchema = createExperienceSchema.partial();
+export const updateExperienceSchema = baseExperienceSchema.partial();
 
 export const experienceFiltersSchema = z.object({
   type: z.enum(experienceTypes).optional(),
   published: z.stringbool().optional(),
 });
 
+export type PricingTier = z.infer<typeof pricingTierSchema>;
 export type CreateExperienceInput = z.infer<typeof createExperienceSchema>;
 export type UpdateExperienceInput = z.infer<typeof updateExperienceSchema>;
 export type ExperienceFilters = z.infer<typeof experienceFiltersSchema>;

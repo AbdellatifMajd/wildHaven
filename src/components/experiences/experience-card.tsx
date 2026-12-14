@@ -16,7 +16,7 @@ type ExperienceCardProps = {
   actions: readonly RowAction[];
 };
 
-/** 16:9 image, title, type · duration, starting price and publication status. */
+/** 16:9 image, title, type · number of days, starting price and publication status. */
 export function ExperienceCard({ experience, editHref, actions }: ExperienceCardProps) {
   const { t } = useTranslation("experiences");
   const format = useFormatters();
@@ -27,7 +27,7 @@ export function ExperienceCard({ experience, editHref, actions }: ExperienceCard
       <div className="relative aspect-video border-b bg-muted">
         <AppImage
           src={cover}
-          alt={experience.title}
+          alt={experience.imageAlt || experience.title}
           fallbackLabel={t("card.noImage")}
           sizes="(min-width: 1280px) 25vw, (min-width: 768px) 40vw, 100vw"
         />
@@ -55,7 +55,7 @@ export function ExperienceCard({ experience, editHref, actions }: ExperienceCard
         </div>
 
         <p className="mt-1 truncate text-13 text-muted-foreground">
-          {t(`types.${experience.type}`)} · {experience.duration}
+          {t(`types.${experience.type}`)} · {t("card.days", { count: experience.days })}
         </p>
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">

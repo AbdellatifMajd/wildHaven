@@ -1,13 +1,12 @@
-import { unlink } from "node:fs/promises";
-import path from "node:path";
 import { z } from "zod";
 import { handler, json, searchParams } from "@/lib/http";
+import { CACHE_TAGS, refreshPublicSite } from "@/lib/cache";
 import {
   experienceService,
   createExperienceFormSchema,
   experienceFiltersSchema,
 } from "@/modules/experiences";
-import { uploadImage, imageSchema } from "@/lib/storage";
+import { deleteUploads, uploadImage, imageSchema } from "@/lib/storage";
 
 export const GET = handler(async (req) => {
   const filters = experienceFiltersSchema.parse(searchParams(req));
@@ -18,21 +17,16 @@ export const POST = handler(async (req) => {
   const form = await req.formData();
 
   const fields = Object.fromEntries(form.entries());
+  delete fields.images;
+  delete fields.ogImage;
 
-delete fields.images;
-delete fields.ogImage;
+  // Validation des données
+  const input = createExperienceFormSchema.parse(fields);
 
-// Validation des données
-const input = createExperienceFormSchema.parse(fields);
+  // Validation des fichiers
+  const files = z.array(imageSchema).parse(form.getAll("images"));
+  const og = imageSchema.optional().parse(form.get("ogImage") ?? undefined);
 
-const files = z.array(imageSchema).parse(form.getAll("images"));
-
-// Validation des fichiers
-const og = imageSchema.optional().parse(
-  form.get("ogImage") ?? undefined
-);
-
-  
   const uploadedPaths: string[] = [];
 
   try {
@@ -58,16 +52,11 @@ const og = imageSchema.optional().parse(
       ogImage: ogPath,
     });
 
+    refreshPublicSite(CACHE_TAGS.experiences);
     return json(experience, 201);
-
   } catch (error) {
     // Supprimer les fichiers si la création échoue
-    await Promise.allSettled(
-      uploadedPaths.map((file) =>
-        unlink(path.join(process.cwd(), "public", file))
-      )
-    );
-
+    await deleteUploads(uploadedPaths);
     throw error;
   }
 });

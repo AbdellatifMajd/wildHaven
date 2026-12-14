@@ -140,7 +140,7 @@ export function SeoSection({
                 <div className="min-w-0 text-xs leading-tight">
                   <p className="truncate text-foreground">{t("app.name")}</p>
                   <p className="truncate text-muted-foreground">
-                    {host} › {pathPrefix.replaceAll("/", "")} › {effectiveSlug}
+                    {host} › {pathPrefix.replace(/[/#]/g, "")} › {effectiveSlug}
                   </p>
                 </div>
               </div>

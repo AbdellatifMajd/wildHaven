@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { FormActions } from "@/components/shared/form-actions";
 import { FormField, focusFirstError } from "@/components/shared/form-field";
 import { FormSection } from "@/components/shared/form-section";
+import { Input } from "@/components/ui/input";
 import { firstTabWithError, FormTabs, type FormTab } from "@/components/shared/form-tabs";
 import { ImageGalleryUploader } from "@/components/shared/image-gallery-uploader";
 import { ImageUploader } from "@/components/shared/image-uploader";
@@ -22,11 +23,11 @@ import { imageSrc, type GalleryItem, type ImageValue } from "@/types/images";
 import { firstFieldErrors, getApiError } from "@/utils/api-error";
 import { hasChanges } from "@/utils/diff";
 import { revokePreview } from "@/utils/images";
-import { clearError, validateWith, type FieldErrors } from "@/utils/validation";
+import { clearError, fieldA11y, validateWith, type FieldErrors } from "@/utils/validation";
 import {
   EXPERIENCE_FIELD_TABS,
   EXPERIENCE_FIELDS,
-  experienceFieldsSchema,
+  EXPERIENCE_TABS,
   newGalleryBytes,
   toCandidate,
   toCreateFormData,
@@ -34,16 +35,18 @@ import {
   toGallery,
   toOgImage,
   toUpdateChanges,
+  type ExperienceFields,
   type ExperienceFormValues,
 } from "./experience-form-model";
 import { ExperienceGeneralPanel } from "./experience-general-panel";
+import { ExperienceProgramPanel } from "./experience-program-panel";
 
 const LIST_HREF = "/admin/experiences";
 
 type ExperienceFormProps = { mode: "create" } | { mode: "edit"; experience: ExperienceDTO };
 
 /**
- * One form split into General / Images / SEO tabs.
+ * One form split into General / Program / Images / SEO tabs.
  * Create: multipart POST with the selected files.
  * Edit: JSON PATCH of the changed fields; saved images can be reordered or
  * removed but not added (the PATCH route does not accept files).
@@ -110,7 +113,8 @@ export function ExperienceForm(props: ExperienceFormProps) {
     event.preventDefault();
     if (isSubmitting) return;
 
-    const result = validateWith(experienceFieldsSchema, toCandidate(values), tc);
+    const { schema, candidate } = toCandidate(values);
+    const result = validateWith<ExperienceFields>(schema, candidate, tc);
     if (!result.success) {
       showErrors(result.errors);
       toast.error(tc("toasts.fixErrors"));
@@ -160,6 +164,34 @@ export function ExperienceForm(props: ExperienceFormProps) {
           {errors.images}
         </p>
       )}
+      <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_14rem]">
+        <FormField
+          id={fieldId("imageAlt")}
+          label={t("form.fields.imageAlt")}
+          hint={t("form.fields.imageAltHint")}
+          error={errors.imageAlt}
+        >
+          <Input
+            {...fieldA11y(fieldId("imageAlt"), { error: errors.imageAlt, hint: true })}
+            value={values.imageAlt}
+            onChange={(event) => setField("imageAlt", event.target.value)}
+          />
+        </FormField>
+        <FormField
+          id={fieldId("imagePosition")}
+          label={t("form.fields.imagePosition")}
+          hint={t("form.fields.imagePositionHint")}
+          error={errors.imagePosition}
+        >
+          <Input
+            {...fieldA11y(fieldId("imagePosition"), { error: errors.imagePosition, hint: true })}
+            value={values.imagePosition}
+            onChange={(event) => setField("imagePosition", event.target.value)}
+            placeholder="50% 50%"
+            className="tabular-nums"
+          />
+        </FormField>
+      </div>
     </FormSection>
   );
 
@@ -173,7 +205,8 @@ export function ExperienceForm(props: ExperienceFormProps) {
       errors={errors}
       title={values.title}
       fallbackDescription={values.description}
-      pathPrefix="/experiences/"
+      // Trips are cards on the public site: /excursions#slug or /treks#slug.
+      pathPrefix={values.type === "TOUR" ? "/treks#" : "/excursions#"}
       ogPreviewSrc={ogPreview ? imageSrc(ogPreview) : null}
       ogImageField={
         <FormField
@@ -204,9 +237,18 @@ export function ExperienceForm(props: ExperienceFormProps) {
         onValueChange={setTab}
         errors={errors}
         fieldTabs={EXPERIENCE_FIELD_TABS}
+        tabs={EXPERIENCE_TABS}
         panels={{
           general: (
             <ExperienceGeneralPanel
+              fieldId={fieldId}
+              values={values}
+              errors={errors}
+              setField={setField}
+            />
+          ),
+          program: (
+            <ExperienceProgramPanel
               fieldId={fieldId}
               values={values}
               errors={errors}

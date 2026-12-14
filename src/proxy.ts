@@ -2,22 +2,65 @@ import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt";
 import { AUTH_COOKIE } from "@/lib/auth/cookie";
 
+/**
+ * One app, two hosts:
+ * - the public site on NEXT_PUBLIC_SITE_URL (e.g. https://wildheaven.ma);
+ * - the dashboard on ADMIN_URL (e.g. https://admin.wildheaven.ma): /admin/*, /login
+ *   and the admin/auth APIs. Its `/` redirects to /admin.
+ * Without ADMIN_URL (local development), every path is served on every host.
+ */
+const originOf = (value: string | undefined) => {
+  try {
+    return value ? new URL(value).origin : null;
+  } catch {
+    return null;
+  }
+};
+
+const ADMIN_ORIGIN = originOf(process.env.ADMIN_URL);
+const SITE_ORIGIN = originOf(process.env.NEXT_PUBLIC_SITE_URL);
+
+const isDashboardPage = (path: string) =>
+  path === "/admin" || path.startsWith("/admin/") || path === "/login";
+const isAdminApi = (path: string) => path.startsWith("/api/admin/") || path.startsWith("/api/auth/");
+
 function readToken(req: NextRequest) {
   const header = req.headers.get("authorization");
   if (header?.startsWith("Bearer ")) return header.slice(7);
   return req.cookies.get(AUTH_COOKIE)?.value;
 }
 
-const unauthorized = () =>
-  NextResponse.json(
-    { error: { code: "UNAUTHORIZED", message: "Authentification requise" } },
-    { status: 401 },
-  );
+const errorResponse = (status: number, code: string, message: string) =>
+  NextResponse.json({ error: { code, message } }, { status });
+
+/** Host the browser asked for (behind a reverse proxy, the forwarded one). */
+const requestHost = (req: NextRequest) =>
+  (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
+
+const redirectTo = (origin: string, req: NextRequest, pathname = req.nextUrl.pathname) =>
+  NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, origin), 308);
 
 export async function proxy(req: NextRequest) {
+  const path = req.nextUrl.pathname;
+
+  if (ADMIN_ORIGIN) {
+    const onAdminHost = requestHost(req) === new URL(ADMIN_ORIGIN).host;
+
+    if (onAdminHost) {
+      if (path === "/") return redirectTo(ADMIN_ORIGIN, req, "/admin");
+      // Public pages belong to the main domain.
+      if (SITE_ORIGIN && !isDashboardPage(path) && !path.startsWith("/api/")) return redirectTo(SITE_ORIGIN, req);
+    } else {
+      if (isDashboardPage(path)) return redirectTo(ADMIN_ORIGIN, req);
+      if (isAdminApi(path)) return errorResponse(404, "NOT_FOUND", "Ressource introuvable");
+    }
+  }
+
+  if (!path.startsWith("/api/admin/")) return NextResponse.next();
+
   const token = readToken(req);
   const user = token ? await verifyToken(token) : null;
-  if (!user) return unauthorized();
+  if (!user) return errorResponse(401, "UNAUTHORIZED", "Authentification requise");
 
   const headers = new Headers(req.headers);
   headers.set("x-user-id", user.sub);
@@ -25,4 +68,7 @@ export async function proxy(req: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: "/api/admin/:path*" };
+export const config = {
+  // Everything except build assets and static files (photos, uploads, icons).
+  matcher: ["/((?!_next/static|_next/image|images/|uploads/|icon\\.svg|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)"],
+};

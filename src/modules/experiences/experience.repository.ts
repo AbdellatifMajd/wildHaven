@@ -1,7 +1,11 @@
 import type { PrismaClient, Experience } from "@prisma/client";
 import type { CreateExperienceInput, UpdateExperienceInput, ExperienceFilters } from "./experience.schema";
 
-export type ExperienceData = CreateExperienceInput & { slug: string; images: string[] };
+export type ExperienceData = Omit<CreateExperienceInput, "priceFrom"> & {
+  slug: string;
+  images: string[];
+  priceFrom: number;
+};
 
 export interface ExperienceRepository {
   findAll(filters: ExperienceFilters): Promise<Experience[]>;
@@ -16,7 +20,11 @@ export class PrismaExperienceRepository implements ExperienceRepository {
   constructor(private readonly db: PrismaClient) {}
 
   findAll(filters: ExperienceFilters) {
-    return this.db.experience.findMany({ where: filters, orderBy: { createdAt: "desc" } });
+    // Display order of the public site; the dashboard sorts its lists itself.
+    return this.db.experience.findMany({
+      where: filters,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+    });
   }
 
   findById(id: string) {

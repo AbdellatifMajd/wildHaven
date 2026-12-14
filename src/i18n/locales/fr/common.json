@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Wild Haven",
+    "name": "Wild Heaven",
     "adminLabel": "Administration",
     "skipToContent": "Aller au contenu principal",
     "home": "Accueil"
@@ -24,7 +24,8 @@
       "bookings": "Réservations",
       "testimonials": "Avis",
       "contactMessages": "Messages de contact",
-      "users": "Utilisateurs"
+      "users": "Utilisateurs",
+      "settings": "Paramètres du site"
     }
   },
   "actions": {
@@ -134,7 +135,8 @@
     "general": "Général",
     "images": "Images",
     "seo": "SEO",
-    "hasErrors": "contient des erreurs"
+    "hasErrors": "contient des erreurs",
+    "program": "Programme"
   },
   "uploader": {
     "dropSingle": "Glissez-déposez une image ici",

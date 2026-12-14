@@ -34,7 +34,9 @@
     "noImage": "Aucune image",
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
-    "actionsFor": "Actions pour {{title}}"
+    "actionsFor": "Actions pour {{title}}",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours"
   },
   "actions": {
     "edit": "Modifier",
@@ -64,12 +66,18 @@
     "sections": {
       "general": "Informations générales",
       "generalDescription": "Ce que les visiteurs liront en premier.",
-      "pricing": "Prix et durée",
-      "pricingDescription": "Le prix affiché est un prix « à partir de ».",
+      "pricing": "Prix",
+      "pricingDescription": "Prix par personne en dirhams. Le site affiche le prix le plus bas : « à partir de ».",
       "gallery": "Galerie d'images",
       "galleryDescription": "Photos de l'expérience, dans l'ordre d'affichage.",
       "publication": "Publication",
-      "publicationDescription": "Une expérience non publiée reste invisible sur le site."
+      "publicationDescription": "Une expérience non publiée reste invisible sur le site.",
+      "length": "Durée",
+      "lengthDescription": "Les circuits sont regroupés par durée sur le site.",
+      "program": "Programme",
+      "programDescription": "Affiché dans la fiche de l'expérience sur le site.",
+      "practical": "Infos pratiques",
+      "practicalDescription": "Niveau et point de départ affichés sur la fiche."
     },
     "fields": {
       "title": "Titre",
@@ -80,10 +88,36 @@
       "descriptionPlaceholder": "Décrivez le programme, les points forts, le niveau…",
       "priceFrom": "Prix à partir de (MAD)",
       "priceFromHint": "Montant entier en dirhams.",
-      "duration": "Durée",
-      "durationPlaceholder": "Ex. Journée, 3 jours / 2 nuits",
       "published": "Publier sur le site",
-      "publishedHint": "La page devient visible dès l'enregistrement."
+      "publishedHint": "La page devient visible dès l'enregistrement.",
+      "descriptionHint": "Résumé affiché sur la fiche du site.",
+      "pricing": "Prix par taille de groupe",
+      "pricingHint": "Une ligne par tranche (ex. 1 à 1 personne, 2 à 15 personnes). Laissez vide pour un prix unique.",
+      "tierFrom": "De (pers.)",
+      "tierTo": "À (pers.)",
+      "tierPrice": "Prix / pers. (MAD)",
+      "addTier": "Ajouter une tranche",
+      "removeTier": "Retirer la tranche {{index}}",
+      "priceFromDerived": "Prix « à partir de » (le plus bas des tranches) :",
+      "childrenDiscount": "Réduction enfants",
+      "childrenDiscountHint": "Affiche « Moins de 6 ans gratuit, 6 à 12 ans demi-tarif ».",
+      "days": "Nombre de jours",
+      "featured": "Mettre en avant",
+      "featuredHint": "Les deux premières excursions mises en avant apparaissent en grand sur l'accueil.",
+      "sortOrder": "Ordre d'affichage",
+      "sortOrderHint": "Les plus petits nombres apparaissent en premier sur le site.",
+      "level": "Niveau",
+      "startPoint": "Point de départ",
+      "startPointHint": "Affiché « Starts: … » sur le site.",
+      "startPointPlaceholder": "Ex. Ouirgane",
+      "itinerary": "Jour par jour",
+      "itineraryHint": "Une ligne par jour. Laissez vide pour une excursion d'un jour.",
+      "included": "Ce qui est inclus",
+      "includedHint": "Le site ajoute ce qui n'est pas inclus.",
+      "imageAlt": "Texte alternatif de la première image",
+      "imageAltHint": "Décrit la photo pour les lecteurs d'écran.",
+      "imagePosition": "Cadrage",
+      "imagePositionHint": "Point gardé visible quand la photo est recadrée (horizontal vertical)."
     },
     "galleryEditNotice": "L'API de modification accepte uniquement les images déjà enregistrées : vous pouvez les réordonner ou les retirer, mais pas en ajouter.",
     "removedFilesNotice": "Les images retirées ne sont plus affichées, mais leurs fichiers restent sur le serveur.",
@@ -91,5 +125,12 @@
     "ogEditNotice": "L'API de modification ne permet pas de remplacer l'image Open Graph.",
     "submitCreate": "Créer l'expérience",
     "submitEdit": "Enregistrer les modifications"
+  },
+  "levels": {
+    "0": "Non affiché",
+    "1": "Facile",
+    "2": "Montées douces",
+    "3": "Vraie journée de montagne",
+    "4": "Exigeant"
   }
 }

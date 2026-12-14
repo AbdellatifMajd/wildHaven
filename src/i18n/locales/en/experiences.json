@@ -34,7 +34,9 @@
     "noImage": "No image",
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
-    "actionsFor": "Actions for {{title}}"
+    "actionsFor": "Actions for {{title}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   },
   "actions": {
     "edit": "Edit",
@@ -64,12 +66,18 @@
     "sections": {
       "general": "General information",
       "generalDescription": "What visitors read first.",
-      "pricing": "Price and duration",
-      "pricingDescription": "The displayed price is a “from” price.",
+      "pricing": "Price",
+      "pricingDescription": "Price per person in dirhams. The website shows the lowest one as a “from” price.",
       "gallery": "Image gallery",
       "galleryDescription": "Photos of the experience, in display order.",
       "publication": "Publication",
-      "publicationDescription": "An unpublished experience stays hidden on the website."
+      "publicationDescription": "An unpublished experience stays hidden on the website.",
+      "length": "Length",
+      "lengthDescription": "Tours are grouped by length on the website.",
+      "program": "Program",
+      "programDescription": "Shown on the experience card of the website.",
+      "practical": "Practical details",
+      "practicalDescription": "Level and starting point shown on the card."
     },
     "fields": {
       "title": "Title",
@@ -80,10 +88,36 @@
       "descriptionPlaceholder": "Describe the programme, highlights, difficulty…",
       "priceFrom": "Price from (MAD)",
       "priceFromHint": "Whole amount in dirhams.",
-      "duration": "Duration",
-      "durationPlaceholder": "e.g. Full day, 3 days / 2 nights",
       "published": "Publish on the website",
-      "publishedHint": "The page becomes visible as soon as it is saved."
+      "publishedHint": "The page becomes visible as soon as it is saved.",
+      "descriptionHint": "Summary shown on the website card.",
+      "pricing": "Price by group size",
+      "pricingHint": "One row per group size (e.g. 1 to 1 person, 2 to 15 people). Leave empty for a single price.",
+      "tierFrom": "From (people)",
+      "tierTo": "To (people)",
+      "tierPrice": "Price / person (MAD)",
+      "addTier": "Add a group size",
+      "removeTier": "Remove group size {{index}}",
+      "priceFromDerived": "“From” price (lowest of the tiers):",
+      "childrenDiscount": "Children discount",
+      "childrenDiscountHint": "Shows “Under 6 free. Ages 6 to 12 half price.”",
+      "days": "Number of days",
+      "featured": "Feature",
+      "featuredHint": "The first two featured excursions are shown large on the home page.",
+      "sortOrder": "Display order",
+      "sortOrderHint": "Lower numbers come first on the website.",
+      "level": "Level",
+      "startPoint": "Starting point",
+      "startPointHint": "Shown as “Starts: …” on the website.",
+      "startPointPlaceholder": "e.g. Ouirgane",
+      "itinerary": "Day by day",
+      "itineraryHint": "One line per day. Leave empty for a day excursion.",
+      "included": "What is included",
+      "includedHint": "The website adds what is not included.",
+      "imageAlt": "Alt text of the first image",
+      "imageAltHint": "Describes the photo for screen readers.",
+      "imagePosition": "Focal point",
+      "imagePositionHint": "Point kept visible when the photo is cropped (horizontal vertical)."
     },
     "galleryEditNotice": "The update API only accepts images that are already saved: you can reorder or remove them, but not add new ones.",
     "removedFilesNotice": "Removed images are no longer displayed, but their files stay on the server.",
@@ -91,5 +125,12 @@
     "ogEditNotice": "The update API cannot replace the Open Graph image.",
     "submitCreate": "Create experience",
     "submitEdit": "Save changes"
+  },
+  "levels": {
+    "0": "Not shown",
+    "1": "Easy",
+    "2": "Gentle climbs",
+    "3": "A full mountain effort",
+    "4": "Demanding"
   }
 }
