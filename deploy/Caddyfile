@@ -1,0 +1,18 @@
+# Reverse proxy in front of the Next.js app. Caddy gets and renews the HTTPS
+# certificates itself; both domains must point to this server (ports 80 and 443 open).
+# The app tells the two sites apart by the Host header, which Caddy passes unchanged.
+
+(common) {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:3000
+}
+
+{$SITE_DOMAIN} {
+	import common
+}
+
+{$ADMIN_DOMAIN} {
+	import common
+	header X-Robots-Tag "noindex, nofollow"
+}

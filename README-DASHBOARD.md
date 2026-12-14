@@ -1,4 +1,8 @@
-# Wild Haven — Dashboard d'administration
+# Wild Heaven — site public et dashboard d'administration
+
+Une seule application Next.js sert le site public (`wildheaven.ma`) et le dashboard
+(`admin.wildheaven.ma`). Le site public remplace l'ancien site statique
+(`../wild-heaven-website`, généré par `build.py`) : ses données sont maintenant en base.
 
 Interface d'administration branchée sur l'API existante de la branche `backend`.
 Le backend n'a pas été modifié : les écarts constatés sont listés en fin de document,
@@ -9,8 +13,14 @@ avec un correctif proposé pour chacun.
 ```bash
 npm install
 npx prisma generate
-npm run dev            # http://localhost:3000/login
+npx prisma migrate deploy   # schéma + import des données de l'ancien site
+npx prisma db seed          # premier administrateur
+npm run dev                 # site : http://localhost:3000 · dashboard : http://localhost:3000/login
 ```
+
+`npm run build` ne se connecte pas à la base : les pages du site public lisent les voyages
+et les coordonnées à la requête (`connection()` puis cache `use cache`), dans des
+`<Suspense>`. `DATABASE_URL` doit seulement être défini (`prisma.config.ts` l'exige).
 
 Variables d'environnement (`.env`, inchangées côté backend) :
 
@@ -19,19 +29,93 @@ Variables d'environnement (`.env`, inchangées côté backend) :
 | `DATABASE_URL` | Connexion MySQL (backend) |
 | `JWT_SECRET` | Signature des tokens (backend) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Premier administrateur (`npx prisma db seed`) |
-| `NEXT_PUBLIC_SITE_URL` | Facultative. Domaine affiché dans les aperçus SEO (sinon domaine indicatif) |
+| `NEXT_PUBLIC_SITE_URL` | URL du site public, ex. `https://wildheaven.ma` (balises Open Graph, aperçus SEO, redirections) |
+| `ADMIN_URL` | URL du dashboard, ex. `https://admin.wildheaven.ma`. Sans elle (développement), tout est servi sur le même hôte |
 
-> `npm run build` échoue tant que l'erreur de typage préexistante du backend n'est pas
-> corrigée (voir « Écarts » n° 2). Le patch facultatif `backend-typefix.patch` la corrige.
+Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:3000` et
+`ADMIN_URL=http://admin.localhost:3000` (les navigateurs résolvent `*.localhost`).
+
+## Site public et sous-domaine
+
+- **Deux layouts racines** : `src/app/(site)` (site public, anglais, `site.css` repris de
+  l'ancien site, polices auto-hébergées) et `src/app/(dashboard)` (dashboard, Tailwind).
+  Les styles ne se mélangent pas. `src/app/global-not-found.tsx` sert les 404.
+- **Hôtes** (`src/proxy.ts`) : sur `ADMIN_URL`, `/` redirige vers `/admin` et les pages
+  du site renvoient vers le domaine principal. Sur le domaine principal, `/admin` et
+  `/login` redirigent vers `ADMIN_URL`, et `/api/admin/*` et `/api/auth/*` répondent 404.
+  Le cookie de session est posé sur l'hôte admin uniquement. Derrière un reverse proxy,
+  l'en-tête `Host` (ou `X-Forwarded-Host`) d'origine doit être transmis.
+- **Données** : les pages lisent la base via `src/components/site/data.ts` (`use cache`,
+  tags `experiences` et `settings`). Les routes admin qui modifient une expérience ou les
+  paramètres appellent `refreshPublicSite` (`src/lib/cache.ts`) : le changement est
+  visible au chargement suivant. Les textes fixes (guide, conditions, diaporama) sont dans
+  `src/components/site/content.ts`.
+- **Réservation** : avec un voyage choisi, le formulaire crée une réservation
+  (`POST /api/bookings`, visible dans Réservations) ; « pas encore sûr » crée un message
+  (`POST /api/contact`). WhatsApp et l'email restent proposés.
+- **Paramètres du site** (ADMIN) : email, téléphones, WhatsApp et lieu affichés sur le site
+  (`SiteSettings`, une seule ligne, `GET`/`PUT /api/admin/settings`).
+
+### Migration des données de l'ancien site
+
+- `…_public_site_fields` : nouveaux champs d'expérience (`days` remplace `duration`, dont
+  le premier nombre est conservé ; niveau, point de départ, jour par jour, tarifs par
+  taille de groupe, réduction enfants, inclus, texte alternatif et cadrage de la photo,
+  mise en avant, ordre d'affichage) et table `SiteSettings`.
+- `…_import_website_data` : les 15 voyages de `data/trips.json` (publiés) et les
+  coordonnées de `data/site.json`. Les prix en livres sont convertis à
+  **1 £ = 12,5 MAD**, arrondis à 10 MAD (ex. 90 £ → 1 130 MAD). Un slug déjà présent en
+  base n'est pas modifié. Les photos sont dans `public/images/photos/`.
+- `priceFrom` est calculé par le service : le plus bas des tarifs s'il y en a.
+
+### Points à confirmer avec le propriétaire avant la mise en ligne
+
+Repris de l'ancien site : transferts depuis Ouirgane pour les cinq treks qui partent
+ailleurs ; prix (convertis en dirhams ici) ; téléphones et email (ce sont ceux d'Imlil
+Treks) ; dîners du circuit bien-être de 8 jours ; visites de la mosquée de Tin Mal
+(séisme de 2023) ; droit d'utiliser les photos (visages de clients) ; deux photos qui
+semblent être des images de banque (`atlas-mountains-valley-trek.jpg`,
+`atlas-morocco-well-being.jpg`).
+
+## Mise en production (Docker)
+
+Serveur `191.215.45.43` : les enregistrements A de `wildheaven.ma` et
+`admin.wildheaven.ma` pointent vers lui, les ports 80 et 443 sont ouverts.
+
+```bash
+# sur le serveur, dans Dashboard/ (Docker + plugin compose installés)
+./deploy.sh            # build, sauvegarde, migrations, seed, démarrage
+./deploy.sh backup     # sauvegarde de la base et des images envoyées dans backups/
+./deploy.sh status     # état des conteneurs
+./deploy.sh logs       # journaux de l'app et de Caddy
+```
+
+- Au premier lancement, `deploy.sh` crée `.env.production` (secrets aléatoires, voir
+  `deploy/production.env.example`) et affiche une seule fois le mot de passe du premier
+  admin (`admin@wildheaven.ma`). Modifier ce fichier avant de relancer pour changer l'email.
+- `docker-compose.yml` : `db` (MariaDB 10.11, non exposée), `migrate` (profil `tools` :
+  `prisma migrate deploy`, puis `prisma db seed`), `app` (Next.js `output: "standalone"`,
+  `node server.js`, port 3000 interne) et `caddy` (HTTPS Let's Encrypt automatique,
+  `deploy/Caddyfile`, en-tête `X-Robots-Tag: noindex` sur l'admin).
+- `Dockerfile` multi-étapes : `deps` → `builder` (aucune base nécessaire) → `runner`
+  (utilisateur `node`, healthcheck sur `/api/experiences`) ; `migrator` contient le CLI
+  Prisma. `NEXT_PUBLIC_SITE_URL` est figé au build (argument `SITE_URL`).
+- Volumes à conserver : `wildheaven_db-data` (base), `wildheaven_uploads` (images
+  envoyées), `wildheaven_caddy-data` (certificats). Chaque déploiement sauvegarde d'abord
+  la base et les uploads dans `backups/` (14 dernières copies). Restauration de la base :
+  `gunzip -c backups/db-….sql.gz | docker compose --env-file .env.production exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" wildheaven'`.
 
 ## Architecture
 
 ```
 src/
 ├── app/
-│   ├── (auth)/login/page.tsx        Page de connexion
-│   └── admin/                       Dashboard (layout + 1 page.tsx légère par écran)
+│   ├── (site)/                      Site public (layout racine, 4 pages, site.css)
+│   ├── (dashboard)/(auth)/login/    Page de connexion
+│   ├── (dashboard)/admin/           Dashboard (layout + 1 page.tsx légère par écran)
+│   └── uploads/[...path]/           Sert les fichiers envoyés (storage/uploads)
 ├── components/
+│   ├── site/                        Composants, données et textes du site public
 │   ├── ui/                          Primitives shadcn/ui (Radix + Tailwind)
 │   ├── layout/                      Sidebar, header, breadcrumbs, langue, menu profil
 │   ├── auth/                        Connexion, SessionGate, RoleGuard
@@ -165,7 +249,8 @@ Contrôles refaits sur un clone neuf de la branche `backend` après `git apply` 
    Correctif proposé : `requireRole(req, "ADMIN")` dans ces routes, et refuser le rôle
    USER dans le proxy (ou au login).
 
-2. **Le build échoue sur une erreur de typage préexistante.** `PublicUser.role`
+2. ~~**Le build échoue sur une erreur de typage préexistante.**~~ Corrigé (commit
+   « synchroniser les rôles avec Prisma »). `PublicUser.role`
    (`user.repository.ts`) n'inclut pas `USER`, alors que l'enum Prisma l'inclut
    (7 erreurs `tsc`). Une fois ce type corrigé, `Role` (`lib/auth/jwt.ts`) bloque à son
    tour pour la même raison. `backend-typefix.patch` corrige les deux types (3 lignes).
@@ -182,10 +267,11 @@ Contrôles refaits sur un clone neuf de la branche `backend` après `git apply` 
    être vidée (`null` refusé). Le dashboard l'indique dans le formulaire et n'invente
    aucun contrat.
 
-5. **Stockage des uploads.** Les fichiers sont écrits dans `public/uploads` au moment de
-   la requête. En production (`next start`), un fichier ajouté après le build renvoie
-   **404** (vérifié). Les fichiers retirés ou appartenant à une entité supprimée restent
-   sur le disque. Il faut un stockage externe, ou une route qui sert ces fichiers.
+5. **Stockage des uploads.** ~~Un fichier ajouté après le build renvoyait 404.~~ Corrigé :
+   les fichiers sont écrits dans `storage/uploads/` (hors de `public/`, ignoré par git) et
+   servis par `src/app/uploads/[...path]` aux mêmes URL `/uploads/…`. En production,
+   `storage/` doit être persistant (volume `uploads` avec Docker). Les fichiers retirés ou
+   appartenant à une entité supprimée restent sur le disque.
 
 6. **Taille des requêtes.** Le proxy s'applique à `/api/admin/*` : Next.js ne garde en
    mémoire que 10 Mo du corps d'une requête (`proxyClientMaxBodySize`) et tronque le reste

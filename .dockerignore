@@ -1,0 +1,13 @@
+# Build context of the Dockerfile: source only.
+.git
+node_modules
+.next
+storage
+backups
+.env*
+Dockerfile
+docker-compose.yml
+deploy.sh
+deploy
+*.log
+.DS_Store
