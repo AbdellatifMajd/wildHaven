@@ -19,6 +19,7 @@
       "administration": "Administration"
     },
     "items": {
+      "overview": "Vue d'ensemble",
       "experiences": "Expériences",
       "blogs": "Blogs",
       "bookings": "Réservations",
@@ -26,7 +27,8 @@
       "contactMessages": "Messages de contact",
       "users": "Utilisateurs",
       "settings": "Paramètres du site"
-    }
+    },
+    "viewSite": "Voir le site"
   },
   "actions": {
     "create": "Créer",

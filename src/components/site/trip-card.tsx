@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CHILDREN_DISCOUNT, EXCURSION_SCHEDULE, NOT_INCLUDED } from "./content";
 import type { Trip } from "./data";
 import { formatDays, formatPrice, groupLabel } from "./format";
+import { ScrollToHash } from "./motion";
 import { Meter, Photo, Pin } from "./parts";
 
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
@@ -90,6 +91,7 @@ export function TripCards({ trips }: { trips: readonly Trip[] }) {
       {trips.map((trip) => (
         <TripCard key={trip.id} trip={trip} />
       ))}
+      <ScrollToHash />
     </div>
   );
 }

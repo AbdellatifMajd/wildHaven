@@ -38,16 +38,18 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
         return (
           <div key={group.key} className="mt-4 first:mt-1">
             {/* Kept (transparent) when collapsed so icons never shift vertically. */}
-            <p
-              id={labelId}
-              className={cn(
-                "flex h-7 items-center px-2 text-xs font-medium whitespace-nowrap text-muted-foreground transition-opacity duration-150",
-                collapsed && "opacity-0",
-              )}
-            >
-              {t(`nav.groups.${group.key}`)}
-            </p>
-            <ul aria-labelledby={labelId} className="space-y-0.5">
+            {group.key !== "main" && (
+              <p
+                id={labelId}
+                className={cn(
+                  "flex h-7 items-center px-2 text-xs font-medium whitespace-nowrap text-muted-foreground transition-opacity duration-150",
+                  collapsed && "opacity-0",
+                )}
+              >
+                {t(`nav.groups.${group.key}`)}
+              </p>
+            )}
+            <ul aria-labelledby={group.key !== "main" ? labelId : undefined} className="space-y-0.5">
               {group.items.map((item) => (
                 <li key={item.key}>
                   <NavLink

@@ -1,6 +1,7 @@
 import {
   CalendarCheck,
   Compass,
+  LayoutDashboard,
   Mail,
   MessageSquareQuote,
   Newspaper,
@@ -11,6 +12,7 @@ import {
 import type { Permission } from "@/utils/permissions";
 
 export type NavKey =
+  | "overview"
   | "experiences"
   | "blogs"
   | "bookings"
@@ -20,11 +22,16 @@ export type NavKey =
   | "settings";
 
 export type NavItem = { key: NavKey; href: string; icon: LucideIcon; permission: Permission };
-export type NavGroup = { key: "content" | "business" | "administration"; items: NavItem[] };
+/** "main" has no visible title: it holds the overview, above the titled groups. */
+export type NavGroup = { key: "main" | "content" | "business" | "administration"; items: NavItem[] };
 
-export const HOME_PATH = "/admin/experiences";
+export const HOME_PATH = "/admin";
 
 export const NAV_GROUPS: readonly NavGroup[] = [
+  {
+    key: "main",
+    items: [{ key: "overview", href: HOME_PATH, icon: LayoutDashboard, permission: "dashboard.access" }],
+  },
   {
     key: "content",
     items: [
@@ -59,8 +66,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
+// The overview (/admin) is the parent of every page: it is active on its own URL only.
 export const isActivePath = (pathname: string, href: string) =>
-  pathname === href || pathname.startsWith(`${href}/`);
+  pathname === href || (href !== HOME_PATH && pathname.startsWith(`${href}/`));
 
 export const findNavItem = (pathname: string) =>
   NAV_GROUPS.flatMap((group) => group.items).find((item) => isActivePath(pathname, item.href));

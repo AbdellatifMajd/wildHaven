@@ -1,6 +1,6 @@
 {
   "title": "Testimonials",
-  "description": "Customer testimonials, shown on the website once approved.",
+  "description": "Customer reviews. Not shown on the public website yet.",
   "addButton": "New testimonial",
   "status": {
     "PENDING": "Pending",

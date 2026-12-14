@@ -1,0 +1,32 @@
+{
+  "title": "Vue d'ensemble",
+  "greeting": "Bonjour {{name}}. Voici ce qui demande votre attention.",
+  "seeAll": "Tout voir",
+  "loadError": "Chargement impossible. Ouvrez la page pour réessayer.",
+  "guests_one": "{{count}} personne",
+  "guests_other": "{{count}} personnes",
+  "stats": {
+    "pending": "Nouvelles demandes",
+    "pendingHint": "Réservations à confirmer ou annuler.",
+    "pendingNone": "Aucune réservation en attente.",
+    "toHandle": "À traiter",
+    "messages": "Messages (7 jours)",
+    "messagesHint_zero": "Aucun message pour l'instant.",
+    "messagesHint_one": "{{count}} message au total.",
+    "messagesHint_other": "{{count}} messages au total.",
+    "published": "Voyages en ligne",
+    "publishedHint_zero": "Tous sont publiés.",
+    "publishedHint_one": "{{count}} masqué (non publié).",
+    "publishedHint_other": "{{count}} masqués (non publiés)."
+  },
+  "upcoming": {
+    "title": "Prochains départs",
+    "description": "Réservations confirmées, à partir d'aujourd'hui.",
+    "empty": "Aucun départ confirmé à venir."
+  },
+  "latest": {
+    "title": "Dernières demandes",
+    "description": "Les 5 réservations reçues le plus récemment.",
+    "empty": "Aucune réservation pour l'instant. Les demandes du site apparaîtront ici."
+  }
+}

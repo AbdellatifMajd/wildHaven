@@ -3,13 +3,13 @@ import Link from "next/link";
 import type { SiteSettingsData } from "@/modules/settings/settings.schema";
 import { telHref, whatsappUrl } from "@/utils/phone";
 import { BRAND, CONDITIONS, NAV, WHATSAPP_HELLO, type SitePhoto } from "./content";
-import { ParallaxHero } from "./motion";
+import { ParallaxHero, StickyNav } from "./motion";
 import { NavLinks } from "./nav-links";
 import { Band, LogoMark, Photo } from "./parts";
 
 export function SiteHeader() {
   return (
-    <nav className="nav" aria-label="Main">
+    <StickyNav>
       <Link className="brand" href="/">
         <LogoMark />
         <span>{BRAND}</span>
@@ -18,7 +18,7 @@ export function SiteHeader() {
       <Link className="btn btn-green nav-cta" href="/book">
         Book a trip
       </Link>
-    </nav>
+    </StickyNav>
   );
 }
 
@@ -87,10 +87,21 @@ export function SiteFooter({ settings }: { settings: SiteSettingsData }) {
   );
 }
 
-export function PageHero({ title, lede, photo }: { title: string; lede: string; photo: SitePhoto }) {
+export function PageHero({
+  title,
+  lede,
+  photo,
+  compact = false,
+}: {
+  title: string;
+  lede: string;
+  photo: SitePhoto;
+  /** Short banner, for pages where the content (a form) must start above the fold. */
+  compact?: boolean;
+}) {
   return (
     <>
-      <ParallaxHero className="hero hero-page">
+      <ParallaxHero className={compact ? "hero hero-page hero-compact" : "hero hero-page"}>
         <div className="hero-media">
           <Photo
             src={photo.src}

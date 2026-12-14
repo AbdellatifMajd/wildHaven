@@ -196,6 +196,8 @@ milliers d'éléments. Au-delà, il faudra une pagination serveur, qui demande u
 
 ## Fonctionnalités par module
 
+- **Vue d'ensemble** (`/admin`, page d'accueil après connexion) : demandes de réservation en attente, messages des 7 derniers jours, voyages publiés, prochains départs confirmés et dernières demandes. Lien « Voir le site » dans l'en-tête, et « Voir sur le site » sur un voyage publié.
+
 | Module | Accès | Fonctionnalités |
 |---|---|---|
 | Expériences | ADMIN (gestion), EDITOR (lecture) | Cartes, recherche, filtres type/statut, tri, pagination ; création (FormData, galerie ordonnée, image OG), édition (JSON), publication, suppression confirmée |

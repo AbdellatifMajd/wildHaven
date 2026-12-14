@@ -1,6 +1,6 @@
 {
   "title": "Avis",
-  "description": "Avis clients, affichés sur le site après approbation.",
+  "description": "Avis clients. Pas encore affichés sur le site public.",
   "addButton": "Nouvel avis",
   "status": {
     "PENDING": "En attente",

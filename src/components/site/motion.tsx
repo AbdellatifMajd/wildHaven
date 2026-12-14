@@ -55,3 +55,55 @@ export function RevealArch({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/**
+ * Sticky site header that slides away while the visitor scrolls down and comes back
+ * as soon as they scroll up, so "Book a trip" stays one gesture away on long pages.
+ * With reduced motion it simply stays (CSS drops the transition).
+ */
+export function StickyNav({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav) return;
+    let last = scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = scrollY;
+      // Hide only past the header itself, and ignore tiny moves.
+      if (Math.abs(y - last) < 6) return;
+      nav.dataset.hidden = y > last && y > nav.offsetHeight * 2 && !nav.contains(document.activeElement) ? "true" : "false";
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <nav ref={ref} className="nav" aria-label="Main" data-hidden="false">
+      {children}
+    </nav>
+  );
+}
+
+/**
+ * Scrolls to `#slug` once the trip list is on the page. The list streams in after
+ * the first paint (it is read from the database at request time), so on a full page
+ * load the browser looks for the anchor before it exists and stays at the top.
+ */
+export function ScrollToHash() {
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    target?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+  }, []);
+  return null;
+}

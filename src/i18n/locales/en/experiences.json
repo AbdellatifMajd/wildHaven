@@ -23,6 +23,7 @@
     "allStatuses": "All statuses"
   },
   "sort": {
+    "website": "Website order",
     "recent": "Newest",
     "oldest": "Oldest",
     "title": "Title (A → Z)",
@@ -132,5 +133,6 @@
     "2": "Gentle climbs",
     "3": "A full mountain effort",
     "4": "Demanding"
-  }
+  },
+  "viewOnSite": "View on website"
 }

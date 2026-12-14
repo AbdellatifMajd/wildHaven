@@ -1,0 +1,32 @@
+{
+  "title": "Overview",
+  "greeting": "Hello {{name}}. Here is what needs your attention.",
+  "seeAll": "See all",
+  "loadError": "Could not load. Open the page to try again.",
+  "guests_one": "{{count}} guest",
+  "guests_other": "{{count}} guests",
+  "stats": {
+    "pending": "New requests",
+    "pendingHint": "Bookings to confirm or cancel.",
+    "pendingNone": "No booking is waiting.",
+    "toHandle": "To handle",
+    "messages": "Messages (7 days)",
+    "messagesHint_zero": "No message yet.",
+    "messagesHint_one": "{{count}} message in total.",
+    "messagesHint_other": "{{count}} messages in total.",
+    "published": "Trips on the website",
+    "publishedHint_zero": "All are published.",
+    "publishedHint_one": "{{count}} hidden (not published).",
+    "publishedHint_other": "{{count}} hidden (not published)."
+  },
+  "upcoming": {
+    "title": "Upcoming trips",
+    "description": "Confirmed bookings, from today on.",
+    "empty": "No confirmed trip is coming up."
+  },
+  "latest": {
+    "title": "Latest requests",
+    "description": "The 5 most recent booking requests.",
+    "empty": "No booking yet. Requests from the website will appear here."
+  }
+}

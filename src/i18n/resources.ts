@@ -4,6 +4,7 @@ import frBookings from "./locales/fr/bookings.json";
 import frCommon from "./locales/fr/common.json";
 import frContactMessages from "./locales/fr/contactMessages.json";
 import frExperiences from "./locales/fr/experiences.json";
+import frOverview from "./locales/fr/overview.json";
 import frTestimonials from "./locales/fr/testimonials.json";
 import frSettings from "./locales/fr/settings.json";
 import frUsers from "./locales/fr/users.json";
@@ -13,6 +14,7 @@ import enBookings from "./locales/en/bookings.json";
 import enCommon from "./locales/en/common.json";
 import enContactMessages from "./locales/en/contactMessages.json";
 import enExperiences from "./locales/en/experiences.json";
+import enOverview from "./locales/en/overview.json";
 import enTestimonials from "./locales/en/testimonials.json";
 import enSettings from "./locales/en/settings.json";
 import enUsers from "./locales/en/users.json";
@@ -20,6 +22,7 @@ import enUsers from "./locales/en/users.json";
 const fr = {
   common: frCommon,
   auth: frAuth,
+  overview: frOverview,
   experiences: frExperiences,
   blogs: frBlogs,
   bookings: frBookings,
@@ -33,6 +36,7 @@ const fr = {
 const en = {
   common: enCommon,
   auth: enAuth,
+  overview: enOverview,
   experiences: enExperiences,
   blogs: enBlogs,
   bookings: enBookings,

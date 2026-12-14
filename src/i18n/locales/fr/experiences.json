@@ -23,6 +23,7 @@
     "allStatuses": "Tous les statuts"
   },
   "sort": {
+    "website": "Ordre du site",
     "recent": "Plus récentes",
     "oldest": "Plus anciennes",
     "title": "Titre (A → Z)",
@@ -132,5 +133,6 @@
     "2": "Montées douces",
     "3": "Vraie journée de montagne",
     "4": "Exigeant"
-  }
+  },
+  "viewOnSite": "Voir sur le site"
 }

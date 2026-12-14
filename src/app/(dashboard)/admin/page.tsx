@@ -1,6 +1,11 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { OverviewView } from "@/components/overview/overview-view";
 
-/** /admin has no overview page: Experiences is the landing page. */
-export default function AdminIndexPage() {
-  redirect("/admin/experiences");
+export const metadata: Metadata = { title: "Overview" };
+
+// Rendered in the browser below the admin layout (see src/app/(dashboard)/admin/layout.tsx).
+export const instant = false;
+
+export default function AdminOverviewPage() {
+  return <OverviewView />;
 }

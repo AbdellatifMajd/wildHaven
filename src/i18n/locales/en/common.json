@@ -19,6 +19,7 @@
       "administration": "Administration"
     },
     "items": {
+      "overview": "Overview",
       "experiences": "Experiences",
       "blogs": "Blogs",
       "bookings": "Bookings",
@@ -26,7 +27,8 @@
       "contactMessages": "Contact Messages",
       "users": "Users",
       "settings": "Site settings"
-    }
+    },
+    "viewSite": "View website"
   },
   "actions": {
     "create": "Create",

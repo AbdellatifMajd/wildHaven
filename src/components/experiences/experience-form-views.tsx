@@ -1,13 +1,16 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { FormSkeleton, PageHeaderSkeleton } from "@/components/shared/skeletons";
 import { ErrorState, NotFoundState } from "@/components/shared/states";
 import { useGetExperienceQuery } from "@/store/api/experiences-api";
 import { getErrorStatus } from "@/utils/api-error";
+import { siteHref } from "@/utils/site-url";
 import { ExperienceForm } from "./experience-form";
 
 export function NewExperienceView() {
@@ -49,7 +52,24 @@ function EditExperienceContent({ id }: { id: string }) {
 
   return (
     <>
-      <PageHeader title={t("editTitle")} description={t("editDescription", { title: data.title })} />
+      <PageHeader
+        title={t("editTitle")}
+        description={t("editDescription", { title: data.title })}
+        actions={
+          data.published && (
+            <Button asChild variant="outline" size="sm">
+              <a
+                href={siteHref(`${data.type === "EXCURSION" ? "/excursions" : "/treks"}#${data.slug}`)}
+                target="_blank"
+                rel="noopener"
+              >
+                <ExternalLink aria-hidden="true" />
+                {t("viewOnSite")}
+              </a>
+            </Button>
+          )
+        }
+      />
       <ExperienceForm key={data.id} mode="edit" experience={data} />
     </>
   );
