@@ -53,6 +53,13 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
 - **Réservation** : avec un voyage choisi, le formulaire crée une réservation
   (`POST /api/bookings`, visible dans Réservations) ; « pas encore sûr » crée un message
   (`POST /api/contact`). WhatsApp et l'email restent proposés.
+- **Anti-spam** (`src/lib/public-form.ts`, sans captcha) : `POST /api/bookings` et
+  `POST /api/contact` exigent l'en-tête `Origin` du site public, refusent le champ caché
+  (honeypot) rempli et limitent chaque IP à 5 envois par formulaire toutes les 10 minutes
+  (compteur en mémoire : suffisant pour un seul conteneur ; Caddy remplace
+  `X-Forwarded-For`, l'IP n'est donc pas falsifiable).
+- **Référencement** : `src/app/robots.ts` et `src/app/sitemap.ts` (les 4 pages publiques).
+  Sur l'hôte admin, Caddy répond un `robots.txt` qui interdit tout, plus `X-Robots-Tag`.
 - **Paramètres du site** (ADMIN) : email, téléphones, WhatsApp et lieu affichés sur le site
   (`SiteSettings`, une seule ligne, `GET`/`PUT /api/admin/settings`).
 
@@ -238,16 +245,11 @@ Contrôles refaits sur un clone neuf de la branche `backend` après `git apply` 
 
 ## Écarts avec le prompt et le backend
 
-1. **Les permissions ne sont pas toutes appliquées par l'API** (constaté par appels réels).
-   - `GET` et `POST /api/admin/users` n'appellent pas `requireRole("ADMIN")` : un EDITOR
-     peut lister les comptes et **créer un administrateur** (201).
-   - `POST`, `PATCH` et `DELETE /api/admin/experiences` ne vérifient aucun rôle : un
-     EDITOR peut les modifier (200).
-   - Un compte `USER` peut se connecter et appeler toutes les routes `/api/admin/*` : le
-     proxy ne contrôle que la validité du token. Le dashboard le refuse, mais l'API non.
-
-   Correctif proposé : `requireRole(req, "ADMIN")` dans ces routes, et refuser le rôle
-   USER dans le proxy (ou au login).
+1. ~~**Les permissions ne sont pas toutes appliquées par l'API.**~~ Corrigé :
+   `GET`/`POST /api/admin/users` et `POST`/`PATCH`/`DELETE /api/admin/experiences`
+   exigent ADMIN (`requireRole`), comme la matrice `utils/permissions.ts`. Le proxy refuse
+   (403) le rôle USER sur `/api/admin/*`, sauf `/api/admin/me`, que le dashboard utilise
+   pour afficher son écran « accès refusé ».
 
 2. ~~**Le build échoue sur une erreur de typage préexistante.**~~ Corrigé (commit
    « synchroniser les rôles avec Prisma »). `PublicUser.role`

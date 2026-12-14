@@ -7,6 +7,7 @@ import {
   experienceFiltersSchema,
 } from "@/modules/experiences";
 import { deleteUploads, uploadImage, imageSchema } from "@/lib/storage";
+import { requireRole } from "@/lib/auth/current-user";
 
 export const GET = handler(async (req) => {
   const filters = experienceFiltersSchema.parse(searchParams(req));
@@ -14,6 +15,7 @@ export const GET = handler(async (req) => {
 });
 
 export const POST = handler(async (req) => {
+  requireRole(req, "ADMIN");
   const form = await req.formData();
 
   const fields = Object.fromEntries(form.entries());

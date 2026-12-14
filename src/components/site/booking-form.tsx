@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { createBookingSchema } from "@/modules/bookings/booking.schema";
 import { createContactMessageSchema } from "@/modules/contact-messages/contact-message.schema";
 import { telHref, whatsappUrl } from "@/utils/phone";
+import { HONEYPOT_FIELD } from "@/utils/honeypot";
 import { formatDays } from "./format";
 
 export type BookingTrip = { id: string; slug: string; title: string; days: number; kind: "excursion" | "trek" };
@@ -184,6 +185,7 @@ export function BookingForm({
     event.preventDefault();
     if (sending) return;
     setFailure("");
+    const trap = new FormData(event.currentTarget).get(HONEYPOT_FIELD) ?? "";
 
     // A chosen trip becomes a booking; "not sure yet" becomes a contact message.
     const request = trip
@@ -220,7 +222,7 @@ export function BookingForm({
       const response = await fetch(request.url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request.parsed.data),
+        body: JSON.stringify({ ...request.parsed.data, [HONEYPOT_FIELD]: trap }),
       });
       const body: unknown = await response.json().catch(() => null);
 
@@ -233,6 +235,10 @@ export function BookingForm({
       const details = (body as { error?: { details?: Record<string, unknown> } } | null)?.error?.details;
       if (response.status === 422 && details) {
         showErrors(toErrors(Object.keys(details)));
+        return;
+      }
+      if (response.status === 429) {
+        setFailure("You sent several requests in a short time. Please wait a few minutes, or send it on WhatsApp or by email.");
         return;
       }
       setFailure("Sorry, we could not send your request. Please try again, or send it on WhatsApp or by email.");
@@ -367,6 +373,12 @@ export function BookingForm({
             onChange={(event) => set("note", event.target.value)}
           />
           {errorFor("note")}
+
+          {/* Honeypot: hidden from people and screen readers, filled by simple bots. */}
+          <div className="hp" aria-hidden="true">
+            <label htmlFor={`${uid}-hp`}>Leave this field empty</label>
+            <input id={`${uid}-hp`} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+          </div>
 
           {failure && (
             <p className="form-error" role="alert">

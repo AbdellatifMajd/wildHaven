@@ -13,6 +13,9 @@
 }
 
 {$ADMIN_DOMAIN} {
-	import common
 	header X-Robots-Tag "noindex, nofollow"
+	respond /robots.txt "User-agent: *
+Disallow: /
+" 200
+	import common
 }

@@ -199,3 +199,6 @@ body:has(.wa-float) .footer{padding-bottom:110px}
   *{animation:none!important;transition:none!important}
   .hero-media{transform:none}
 }
+
+/* Booking form honeypot (see booking-form.tsx): off screen, never shown. */
+.hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}

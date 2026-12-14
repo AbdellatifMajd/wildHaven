@@ -22,6 +22,9 @@ const SITE_ORIGIN = originOf(process.env.NEXT_PUBLIC_SITE_URL);
 
 const isDashboardPage = (path: string) =>
   path === "/admin" || path.startsWith("/admin/") || path === "/login";
+/** Roles that may use the admin API (the USER role has no dashboard). */
+const TEAM_ROLES: readonly string[] = ["ADMIN", "EDITOR"];
+
 const isAdminApi = (path: string) => path.startsWith("/api/admin/") || path.startsWith("/api/auth/");
 
 function readToken(req: NextRequest) {
@@ -61,6 +64,9 @@ export async function proxy(req: NextRequest) {
   const token = readToken(req);
   const user = token ? await verifyToken(token) : null;
   if (!user) return errorResponse(401, "UNAUTHORIZED", "Authentification requise");
+  // /me stays open so the dashboard can tell a USER account it has no access.
+  if (!TEAM_ROLES.includes(user.role) && path !== "/api/admin/me")
+    return errorResponse(403, "FORBIDDEN", "Accès refusé");
 
   const headers = new Headers(req.headers);
   headers.set("x-user-id", user.sub);
