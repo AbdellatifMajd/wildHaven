@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { GUIDE, HOME_GALLERY, HOME_INTRO, HOME_SLIDES } from "@/components/site/content";
+import { HOME_GALLERY, HOME_INTRO, HOME_SLIDES } from "@/components/site/content";
 import { getTrips, type Trip } from "@/components/site/data";
 import { daysRange, formatDays, formatPrice, groupLabel } from "@/components/site/format";
 import { ParallaxHero, RevealArch } from "@/components/site/motion";
@@ -118,7 +118,6 @@ async function HomeContent() {
           ))}
         </div>
       </Section>
-      <Section title={GUIDE.title} intro={GUIDE.text} className="green" />
     </main>
   );
 }

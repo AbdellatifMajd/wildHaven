@@ -65,11 +65,6 @@ export const HOME_GALLERY = [
 export const HOME_INTRO =
   "Treks, excursions and tours that start in Ouirgane, a Berber village about 60 km south of Marrakech at the gate of Toubkal National Park.";
 
-export const GUIDE = {
-  title: "Your guide, Abdellatif",
-  text: "Abdellatif lives in Ouirgane with his wife and three children and has 16 years of experience as a tour guide. He speaks Berber, Arabic, English and French, and welcomes guests to taste his family’s cooking.",
-};
-
 export const PAGE_HEROES = {
   excursions: photo("atlas-landscape-with-mule-ride-in-mountain.jpg", "The green Ouirgane Valley seen from above", "55% 60%"),
   treks: photo("ouirgane-trekking.jpg", "A line of walkers crossing a rocky valley", "45% 60%"),
