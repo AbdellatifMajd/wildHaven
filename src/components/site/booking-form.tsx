@@ -446,7 +446,7 @@ export function BookingForm({
             </p>
           )}
           <div>
-            <button className="btn btn-green" type="submit" disabled={sending}>
+            <button className="pill pill-dark pill-lg" type="submit" disabled={sending}>
               {sending ? "Sending…" : trip ? "Send booking request" : "Send my question"}
             </button>
           </div>
@@ -460,13 +460,13 @@ export function BookingForm({
           <p aria-live="polite">{message}</p>
           <div className="message-actions">
             {contacts.whatsapp && (
-              <a className="btn btn-gold" href={whatsappUrl(contacts.whatsapp, message)} target="_blank" rel="noopener">
+              <a className="pill pill-light" href={whatsappUrl(contacts.whatsapp, message)} target="_blank" rel="noopener">
                 Send on WhatsApp
               </a>
             )}
             {contacts.email && (
               <a
-                className="btn btn-line"
+                className="pill pill-ghost"
                 href={`mailto:${contacts.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`}
               >
                 Send by email

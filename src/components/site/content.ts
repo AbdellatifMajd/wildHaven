@@ -7,6 +7,7 @@
 export const BRAND = "Wild Heaven";
 
 export const NAV = [
+  { href: "/#activities", label: "Activities" },
   { href: "/excursions", label: "Day excursions" },
   { href: "/treks", label: "Treks and tours" },
 ] as const;
@@ -80,3 +81,39 @@ export const TREK_GROUPS = [
 ] as const;
 
 export const WHATSAPP_HELLO = "Hello, I would like to ask about a trip from Ouirgane.";
+
+/** Photo strip under the home "about" block (the middle one is shown larger). */
+export const HOME_STRIP = [
+  photo("hiking-ascent-mount-toubkal-05.jpg", "Walkers on a stony path above a valley"),
+  photo("walking-ouirgane-day-trip-with-mules.jpg", "Walkers and children riding mules on a mountain track", "60% 70%"),
+  photo("azzaden-valley-in-the-atlas-mountains.jpg", "Villages and a track in the Azzaden Valley"),
+  photo("marigha-salt-mines-ouirgane-valley.jpg", "Salt pans and red earth at Marigha", "50% 70%"),
+  photo("hiking-ascent-mount-toubkal-03.jpg", "A group sharing a tagine indoors"),
+] as const;
+
+/**
+ * "What is included" rows of the home page. Every line is taken from the trips'
+ * own "included" texts and itineraries (see the data migration): keep them true.
+ */
+export const INCLUDED = [
+  {
+    title: "A mountain guide",
+    text: "Every trip includes a mountain guide, on day excursions and on treks.",
+    photo: photo("hiking-ascent-to-mount-of-toubkal.jpg", "Walkers on the rocky summit ridge", "35% 40%"),
+  },
+  {
+    title: "Pick-up and return",
+    text: "Transfers from and back to your accommodation are included. Day excursions leave Marrakech at 09:00 and are back at 17:00.",
+    photo: photo("atlas-landscape-with-mule-ride-in-mountain.jpg", "The green Ouirgane Valley seen from above"),
+  },
+  {
+    title: "Mules and nights",
+    text: "On treks, mules carry the luggage and the food. You sleep in village homes, gites, refuges or tents.",
+    photo: photo("hiking-ascent-mount-toubkal-01.jpg", "A mountain refuge with tents below rocky peaks"),
+  },
+  {
+    title: "Meals",
+    text: "Lunch on every trip, and dinner and breakfast on treks. Vegetarian meals on request.",
+    photo: photo("berber-experience-cooking-class.jpg", "Tagines and small dishes laid on a round table"),
+  },
+] as const;

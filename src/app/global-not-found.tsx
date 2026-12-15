@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { SiteHeader } from "@/components/site/chrome";
 import { BRAND } from "@/components/site/content";
-import { LogoMark } from "@/components/site/parts";
 import "./(site)/site.css";
 
 // With two root layouts ((site) and (dashboard)), unmatched URLs render this page.
@@ -23,16 +23,14 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body>
-        <nav className="nav" aria-label="Main">
-          <Link className="brand" href="/">
-            <LogoMark />
-            <span>{BRAND}</span>
-          </Link>
-        </nav>
-        <main className="section">
-          <h1 className="h2">Page not found</h1>
-          <p className="intro">This page does not exist or has moved.</p>
-          <Link className="btn btn-green" href="/">
+        <SiteHeader />
+        <main className="section notfound">
+          <p className="eyebrow">Error 404</p>
+          <h1 className="title-center">
+            Page <em>not found</em>
+          </h1>
+          <p className="lede-center">This page does not exist or has moved.</p>
+          <Link className="pill pill-dark" href="/">
             Back to the home page
           </Link>
         </main>

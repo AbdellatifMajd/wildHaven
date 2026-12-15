@@ -26,37 +26,6 @@ export function ParallaxHero({ className, children }: { className: string; child
 }
 
 /**
- * Arch photo that rises into view once. The parent section is observed, because
- * a fully clipped element never counts as visible.
- */
-export function RevealArch({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el?.parentElement || calm() || !("IntersectionObserver" in window)) return;
-    if (el.getBoundingClientRect().top < innerHeight) return;
-    el.dataset.reveal = "wait";
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        el.dataset.reveal = "in";
-        watcher.disconnect();
-      },
-      { rootMargin: "0px 0px -20% 0px" },
-    );
-    watcher.observe(el.parentElement);
-    return () => watcher.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} className="arch" data-reveal="">
-      {children}
-    </div>
-  );
-}
-
-/**
  * Sticky site header that slides away while the visitor scrolls down and comes back
  * as soon as they scroll up, so "Book a trip" stays one gesture away on long pages.
  * With reduced motion it simply stays (CSS drops the transition).

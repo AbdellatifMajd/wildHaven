@@ -73,25 +73,24 @@ export function Pin({ text }: { text: string }) {
   );
 }
 
-export function Band() {
-  return <div className="band" aria-hidden="true" />;
-}
-
 export function Section({
+  eyebrow,
   title,
   intro,
   className,
   children,
 }: {
-  title: string;
+  eyebrow?: string;
+  title: React.ReactNode;
   intro?: string;
   className?: string;
   children?: React.ReactNode;
 }) {
   return (
     <section className={className ? `section ${className}` : "section"}>
-      <h2>{title}</h2>
-      {intro && <p className="intro">{intro}</p>}
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h2 className="title-center">{title}</h2>
+      {intro && <p className="lede-center">{intro}</p>}
       {children}
     </section>
   );

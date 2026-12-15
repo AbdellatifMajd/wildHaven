@@ -19,13 +19,19 @@ async function ExcursionsContent() {
   return (
     <>
       <PageHero
+        eyebrow="Activities · One day"
         title="Day excursions"
         lede={`${countWord(excursions.length)} days out that start in Ouirgane: salt mines, the Azzaden Valley, mules, bikes and a family kitchen.`}
         photo={PAGE_HEROES.excursions}
       />
       <main id="content">
         <Section
-          title="One day from Ouirgane"
+          eyebrow="Back the same evening"
+          title={
+            <>
+              One day from <em>Ouirgane</em>
+            </>
+          }
           intro="Pick-up in Marrakech is included, so you can come for the day and be back by evening."
         >
           <TripCards trips={excursions} />

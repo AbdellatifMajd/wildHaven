@@ -5,17 +5,18 @@ import { telHref, whatsappUrl } from "@/utils/phone";
 import { BRAND, CONDITIONS, NAV, WHATSAPP_HELLO, type SitePhoto } from "./content";
 import { ParallaxHero, StickyNav } from "./motion";
 import { NavLinks } from "./nav-links";
-import { Band, LogoMark, Photo } from "./parts";
+import { LogoMark, Photo } from "./parts";
 
+/** Links on the left, brand in the middle, "Book a trip" on the right (phones: links below). */
 export function SiteHeader() {
   return (
     <StickyNav>
-      <Link className="brand" href="/">
+      <NavLinks />
+      <Link className="brand" href="/" aria-label={`${BRAND}, home`}>
         <LogoMark />
         <span>{BRAND}</span>
       </Link>
-      <NavLinks />
-      <Link className="btn btn-green nav-cta" href="/book">
+      <Link className="pill pill-outline nav-cta" href="/book">
         Book a trip
       </Link>
     </StickyNav>
@@ -35,19 +36,29 @@ export function PhoneLinks({ phones }: { phones: readonly string[] }) {
 export function SiteFooter({ settings }: { settings: SiteSettingsData }) {
   const { place, phones, whatsapp, email } = settings;
   return (
-    <>
-      <div className="peaks" aria-hidden="true" />
-      <footer className="footer">
-        <div className="footer-top">
-          <div className="footer-title">
-            <LogoMark big />
-            <h2>Start in Ouirgane</h2>
-          </div>
-          <Link className="btn btn-gold" href="/book">
+    <footer className="footer">
+      <div className="footer-top">
+        <p className="eyebrow eyebrow-light">Ready when you are</p>
+        <h2>
+          Start in <em>Ouirgane</em>
+        </h2>
+        <div className="footer-actions">
+          <Link className="pill pill-light" href="/book">
             Book a trip
           </Link>
+          {whatsapp && (
+            <a className="pill pill-ghost" href={whatsappUrl(whatsapp, WHATSAPP_HELLO)} target="_blank" rel="noopener">
+              Write on WhatsApp
+            </a>
+          )}
         </div>
-        <div className="footer-links">
+      </div>
+      <div className="footer-bottom">
+        <Link className="brand brand-light" href="/">
+          <LogoMark />
+          <span>{BRAND}</span>
+        </Link>
+        <nav className="footer-links" aria-label="Footer">
           <Link href="/">Home</Link>
           {NAV.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -55,35 +66,30 @@ export function SiteFooter({ settings }: { settings: SiteSettingsData }) {
             </Link>
           ))}
           <Link href="/book">Book a trip</Link>
-        </div>
-        <p>
-          {BRAND}
-          {place && `, ${place}`}.
+        </nav>
+        <address className="footer-contact">
+          {place && <span>{place}</span>}
           {phones.length > 0 && (
-            <>
-              {" "}
-              Phone <PhoneLinks phones={phones} />.
-            </>
+            <span>
+              Phone <PhoneLinks phones={phones} />
+            </span>
           )}
           {whatsapp && (
-            <>
-              {" "}
+            <span>
               WhatsApp{" "}
               <a href={whatsappUrl(whatsapp, WHATSAPP_HELLO)} target="_blank" rel="noopener">
                 {whatsapp}
               </a>
-              .
-            </>
+            </span>
           )}
           {email && (
-            <>
-              {" "}
-              Email <a href={`mailto:${email}`}>{email}</a>.
-            </>
+            <span>
+              Email <a href={`mailto:${email}`}>{email}</a>
+            </span>
           )}
-        </p>
-      </footer>
-    </>
+        </address>
+      </div>
+    </footer>
   );
 }
 
@@ -91,46 +97,50 @@ export function PageHero({
   title,
   lede,
   photo,
+  eyebrow,
   compact = false,
 }: {
   title: string;
   lede: string;
   photo: SitePhoto;
+  eyebrow?: string;
   /** Short banner, for pages where the content (a form) must start above the fold. */
   compact?: boolean;
 }) {
   return (
-    <>
-      <ParallaxHero className={compact ? "hero hero-page hero-compact" : "hero hero-page"}>
-        <div className="hero-media">
-          <Photo
-            src={photo.src}
-            alt={photo.alt}
-            position={photo.position}
-            sizes="100vw"
-            eager
-            preload
-            className="hero-zoom"
-          />
-        </div>
-        <div className="hero-shade" />
-        <div className="hero-text">
-          <h1>{title}</h1>
-          <p>{lede}</p>
-        </div>
-      </ParallaxHero>
-      <Band />
-    </>
+    <ParallaxHero className={compact ? "hero hero-page hero-compact" : "hero hero-page"}>
+      <div className="hero-media">
+        <Photo
+          src={photo.src}
+          alt={photo.alt}
+          position={photo.position}
+          sizes="100vw"
+          eager
+          preload
+          className="hero-zoom"
+        />
+      </div>
+      <div className="hero-shade" />
+      <div className="hero-text">
+        {eyebrow && <p className="eyebrow eyebrow-light">{eyebrow}</p>}
+        <h1>{title}</h1>
+        <p className="hero-lede">{lede}</p>
+      </div>
+    </ParallaxHero>
   );
 }
 
 export function Conditions() {
   return (
-    <section className="section sand">
-      <h2>Before you come</h2>
+    <section className="section conditions">
+      <p className="eyebrow">Good to know</p>
+      <h2 className="title-center">
+        Before <em>you come</em>
+      </h2>
       <div className="cols">
-        {CONDITIONS.map((item) => (
+        {CONDITIONS.map((item, index) => (
           <div key={item.title} className="col">
+            <span className="col-index">{String(index + 1).padStart(2, "0")}</span>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
           </div>

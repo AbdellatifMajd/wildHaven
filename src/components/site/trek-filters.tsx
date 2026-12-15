@@ -11,7 +11,7 @@ export function TrekFilters({ groups }: { groups: readonly Group[] }) {
 
   return (
     <>
-      <div className="filters" role="group" aria-label="Filter by length">
+      <div className="tabs filters" role="group" aria-label="Filter by length">
         {buttons.map((button) => (
           <button
             key={button.key}
@@ -30,8 +30,8 @@ export function TrekFilters({ groups }: { groups: readonly Group[] }) {
           data-group={group.key}
           hidden={active !== "all" && active !== group.key}
         >
-          <h2>{group.title}</h2>
-          <p className="intro">{group.intro}</p>
+          <h2 className="group-title">{group.title}</h2>
+          <p className="group-intro">{group.intro}</p>
           {group.content}
         </section>
       ))}

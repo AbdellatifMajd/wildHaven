@@ -29,6 +29,7 @@ async function TreksContent() {
   return (
     <>
       <PageHero
+        eyebrow="Activities · Several days"
         title="Treks and tours"
         lede={`${countWord(treks.length)} journeys on foot, ${daysRange(treks)}, all beginning in Ouirgane.`}
         photo={PAGE_HEROES.treks}

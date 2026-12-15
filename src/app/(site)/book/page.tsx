@@ -36,6 +36,7 @@ export default function BookPage({ searchParams }: Props) {
   return (
     <>
       <PageHero
+        eyebrow="Booking"
         title="Book a trip"
         lede="Choose a few answers, then send us your request."
         photo={PAGE_HEROES.book}
