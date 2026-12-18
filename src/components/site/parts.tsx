@@ -68,8 +68,28 @@ export function Pin({ text }: { text: string }) {
         <path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z" />
         <circle cx="12" cy="10" r="2.5" />
       </svg>
-      <span>Starts: {text}</span>
+      <span>
+        <span className="pin-label">Starts</span> {text}
+      </span>
     </p>
+  );
+}
+
+/** Small arrow after a link label ("Details →"); moves right on hover. */
+export function Arrow() {
+  return (
+    <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 8h11M9 4l4 4-4 4" />
+    </svg>
+  );
+}
+
+export function Clock() {
+  return (
+    <svg className="clock" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
   );
 }
 

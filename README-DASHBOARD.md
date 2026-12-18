@@ -58,7 +58,15 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
   (honeypot) rempli et limitent chaque IP à 5 envois par formulaire toutes les 10 minutes
   (compteur en mémoire : suffisant pour un seul conteneur ; Caddy remplace
   `X-Forwarded-For`, l'IP n'est donc pas falsifiable).
-- **Référencement** : `src/app/robots.ts` et `src/app/sitemap.ts` (les 4 pages publiques).
+- **Référencement** : `src/app/robots.ts` et `src/app/sitemap.ts` (les 4 pages publiques et
+  une page par voyage publié, `/excursions/<slug>` et `/treks/<slug>`, lue à la requête).
+  `src/components/site/seo.ts` construit les métadonnées (canonique, Open Graph, Twitter) et
+  le JSON-LD (TravelAgency, TouristTrip sans prix, BreadcrumbList). Les champs SEO d'une
+  expérience (titre, description, image Open Graph) servent à sa page. Un voyage inconnu,
+  non publié ou du mauvais type reçoit un vrai 404 depuis `src/proxy.ts` (avec Cache
+  Components, la page a déjà envoyé un 200 quand elle lit la base). Les anciennes URL
+  `*.html` redirigent (308, `next.config.ts`) ; `www.` redirige vers le domaine (Caddyfile,
+  enregistrement DNS A `www` nécessaire).
   Sur l'hôte admin, Caddy répond un `robots.txt` qui interdit tout, plus `X-Robots-Tag`.
 - **Paramètres du site** (ADMIN) : email, téléphones, WhatsApp et lieu affichés sur le site
   (`SiteSettings`, une seule ligne, `GET`/`PUT /api/admin/settings`).

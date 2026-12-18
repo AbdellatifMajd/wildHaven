@@ -16,7 +16,6 @@ export const NAV = [
 export const LEVELS = ["", "Easy", "Gentle climbs", "A full mountain effort", "Demanding"] as const;
 
 export const EXCURSION_SCHEDULE = "Departure 09:00 from your accommodation in Marrakech, back at 17:00.";
-export const CHILDREN_DISCOUNT = "Under 6 free. Ages 6 to 12 half price.";
 export const NOT_INCLUDED = {
   excursion: "personal expenses",
   trek: "personal expenses, soft drinks",

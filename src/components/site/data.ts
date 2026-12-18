@@ -3,10 +3,8 @@ import { connection } from "next/server";
 import type { Experience } from "@prisma/client";
 import { CACHE_TAGS } from "@/lib/cache";
 import { experienceService } from "@/modules/experiences";
-import type { PricingTier } from "@/modules/experiences/experience.schema";
 import { settingsService } from "@/modules/settings";
 import { toImageList, toStringList } from "@/utils/images";
-import { toPricingTiers } from "@/utils/pricing";
 
 /**
  * Data of the public site. Server-only: imports Prisma.
@@ -16,6 +14,9 @@ import { toPricingTiers } from "@/utils/pricing";
  * container restart. Reads are cached in memory with `use cache` and refreshed by
  * the dashboard's API routes through `refreshPublicSite` (src/lib/cache.ts).
  * Components calling these functions must be inside a <Suspense> boundary.
+ *
+ * Prices are not shown on the public site (owner's choice): `Trip` leaves out
+ * `pricing`, `priceFrom` and `childrenDiscount`, so they never reach the browser.
  */
 
 export type Trip = {
@@ -28,16 +29,22 @@ export type Trip = {
   level: number;
   startPoint: string;
   itinerary: string[];
-  pricing: PricingTier[];
-  priceFrom: number;
-  childrenDiscount: boolean;
   included: string;
   photo: { src: string; alt: string; position: string } | null;
+  /** Every photo of the trip, in order (the first one is `photo`). */
+  images: string[];
   featured: boolean;
+  /** SEO fields from the dashboard (empty: the page falls back to the title, summary and first photo). */
+  metaTitle: string;
+  metaDescription: string;
+  ogImage: string;
+  /** ISO date of the last change (sitemap). */
+  updatedAt: string;
 };
 
 function toTrip(row: Experience): Trip {
-  const image = toImageList(row.images)[0] ?? row.ogImage;
+  const images = toImageList(row.images);
+  const image = images[0] ?? row.ogImage;
   return {
     id: row.id,
     slug: row.slug,
@@ -48,12 +55,14 @@ function toTrip(row: Experience): Trip {
     level: row.level,
     startPoint: row.startPoint ?? "",
     itinerary: toStringList(row.itinerary),
-    pricing: toPricingTiers(row.pricing),
-    priceFrom: row.priceFrom,
-    childrenDiscount: row.childrenDiscount,
     included: row.included ?? "",
     photo: image ? { src: image, alt: row.imageAlt ?? "", position: row.imagePosition } : null,
+    images,
     featured: row.featured,
+    metaTitle: row.metaTitle ?? "",
+    metaDescription: row.metaDescription ?? "",
+    ogImage: row.ogImage ?? "",
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
@@ -76,6 +85,12 @@ async function cachedSiteSettings() {
 export async function getTrips() {
   await connection();
   return cachedTrips();
+}
+
+/** The published trip shown at /excursions/<slug> or /treks/<slug>, or null (wrong kind, unknown or unpublished). */
+export async function getTrip(kind: Trip["kind"], slug: string) {
+  const trips = await getTrips();
+  return trips.find((trip) => trip.slug === slug && trip.kind === kind) ?? null;
 }
 
 export async function getSiteSettings() {

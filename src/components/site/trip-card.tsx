@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { CHILDREN_DISCOUNT, EXCURSION_SCHEDULE, NOT_INCLUDED } from "./content";
+import { EXCURSION_SCHEDULE, NOT_INCLUDED } from "./content";
 import type { Trip } from "./data";
-import { formatDays, formatPrice, groupLabel } from "./format";
+import { formatDays, tripPath } from "./format";
 import { ScrollToHash } from "./motion";
-import { Meter, Photo, Pin } from "./parts";
+import { Arrow, Clock, Meter, Photo, Pin } from "./parts";
 
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -19,7 +19,7 @@ function Fold({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-/** Excursion or trek card, with folds for the day-by-day plan, prices and inclusions. */
+/** Excursion or trek card: photo, key facts, summary, folds, then the booking button at the bottom. */
 export function TripCard({ trip }: { trip: Trip }) {
   const isExcursion = trip.kind === "excursion";
   return (
@@ -33,52 +33,53 @@ export function TripCard({ trip }: { trip: Trip }) {
             sizes="(min-width: 900px) 34vw, 100vw"
           />
         )}
+        <span className="photo-chip">{formatDays(trip.days)}</span>
       </div>
       <div className="card-body">
-        <h3>{trip.title}</h3>
-        <div className="card-meta">
-          <span className="duration">{formatDays(trip.days)}</span>
-          <Meter level={trip.level} />
-        </div>
-        <Pin text={trip.startPoint} />
-        <p>{trip.summary}</p>
-        {isExcursion && <p>{EXCURSION_SCHEDULE}</p>}
-        <div className="card-actions">
-          <span className="price">From {formatPrice(trip.priceFrom)} per person</span>
-          <Link href={`/book?trip=${trip.slug}`}>Book this trip</Link>
-        </div>
-        <div className="folds">
-          {trip.itinerary.length > 0 && (
-            <Fold title="Day by day">
-              <ol>
-                {trip.itinerary.map((day, index) => (
-                  <li key={index}>{day}</li>
-                ))}
-              </ol>
-            </Fold>
-          )}
-          {trip.pricing.length > 0 && (
-            <Fold title="Prices by group size">
-              <table>
-                <tbody>
-                  {trip.pricing.map((tier) => (
-                    <tr key={`${tier.minPeople}-${tier.maxPeople}`}>
-                      <th scope="row">{groupLabel(tier)}</th>
-                      <td>{formatPrice(tier.price)} each</td>
-                    </tr>
+        <h3>
+          <Link href={tripPath(trip)}>{trip.title}</Link>
+        </h3>
+        {(trip.level > 0 || trip.startPoint) && (
+          <div className="card-facts">
+            <Meter level={trip.level} />
+            <Pin text={trip.startPoint} />
+          </div>
+        )}
+        <p className="card-summary">{trip.summary}</p>
+        {isExcursion && (
+          <p className="card-note">
+            <Clock />
+            <span>{EXCURSION_SCHEDULE}</span>
+          </p>
+        )}
+        <div className="card-end">
+          <div className="folds">
+            {trip.itinerary.length > 0 && (
+              <Fold title="Day by day">
+                <ol>
+                  {trip.itinerary.map((day, index) => (
+                    <li key={index}>{day}</li>
                   ))}
-                </tbody>
-              </table>
-              {trip.childrenDiscount && <p>{CHILDREN_DISCOUNT}</p>}
-            </Fold>
-          )}
-          {trip.included && (
-            <Fold title="What is included">
-              <p>
-                {trip.included} Not included: {NOT_INCLUDED[trip.kind]}.
-              </p>
-            </Fold>
-          )}
+                </ol>
+              </Fold>
+            )}
+            {trip.included && (
+              <Fold title="What is included">
+                <p>
+                  {trip.included} Not included: {NOT_INCLUDED[trip.kind]}.
+                </p>
+              </Fold>
+            )}
+          </div>
+          <div className="card-buttons">
+            <Link className="pill pill-outline" href={tripPath(trip)}>
+              See the trip
+            </Link>
+            <Link className="pill pill-dark" href={`/book?trip=${trip.slug}`}>
+              Book this trip
+              <Arrow />
+            </Link>
+          </div>
         </div>
       </div>
     </article>

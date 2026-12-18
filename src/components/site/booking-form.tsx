@@ -6,9 +6,7 @@ import { createBookingSchema } from "@/modules/bookings/booking.schema";
 import { createContactMessageSchema } from "@/modules/contact-messages/contact-message.schema";
 import { telHref, whatsappUrl } from "@/utils/phone";
 import { HONEYPOT_FIELD } from "@/utils/honeypot";
-import type { PricingTier } from "@/modules/experiences/experience.schema";
-import { CHILDREN_DISCOUNT } from "./content";
-import { formatDays, formatPrice } from "./format";
+import { formatDays } from "./format";
 
 export type BookingTrip = {
   id: string;
@@ -16,9 +14,6 @@ export type BookingTrip = {
   title: string;
   days: number;
   kind: "excursion" | "trek";
-  pricing: readonly PricingTier[];
-  priceFrom: number;
-  childrenDiscount: boolean;
 };
 
 type Contacts = { email: string; phones: readonly string[]; whatsapp: string };
@@ -137,54 +132,6 @@ function Stepper({
       <button type="button" aria-label={`More ${label}`} onClick={() => onChange(clamp(value + 1))}>
         +
       </button>
-    </div>
-  );
-}
-
-/**
- * Price for the chosen trip and group, from its price tiers (the same table as the
- * trip card). Children rules are only named, since the form does not ask ages.
- */
-function PriceEstimate({ trip, adults, kids }: { trip: BookingTrip; adults: number; kids: number }) {
-  const people = adults + kids;
-  const tier = trip.pricing.find((item) => people >= item.minPeople && people <= item.maxPeople);
-  const largest = Math.max(0, ...trip.pricing.map((item) => item.maxPeople));
-  const childNote = kids > 0 && trip.childrenDiscount;
-
-  let line;
-  if (trip.pricing.length === 0) {
-    line = (
-      <>
-        From <strong>{formatPrice(trip.priceFrom)}</strong> per person.
-      </>
-    );
-  } else if (!tier) {
-    line =
-      people > largest
-        ? `For more than ${largest} people, we will send you a price.`
-        : `For ${people} ${people === 1 ? "person" : "people"}, we will send you a price.`;
-  } else if (people === 1) {
-    line = (
-      <>
-        <strong>{formatPrice(tier.price)}</strong> on your own.
-      </>
-    );
-  } else {
-    const payers = childNote ? adults : people;
-    line = (
-      <>
-        <strong>{formatPrice(tier.price)}</strong> per person for a group of {people}, so{" "}
-        <strong>{formatPrice(tier.price * payers)}</strong> {childNote ? `for ${payers === 1 ? "the adult" : `the ${payers} adults`}` : "in total"}.
-      </>
-    );
-  }
-
-  return (
-    <div className="estimate" aria-live="polite">
-      <p className="estimate-title">Price</p>
-      <p>{line}</p>
-      {childNote && <p>Children: {CHILDREN_DISCOUNT.charAt(0).toLowerCase() + CHILDREN_DISCOUNT.slice(1)}</p>}
-      <p className="small">This is an estimate. We confirm the price when we reply.</p>
     </div>
   );
 }
@@ -392,7 +339,6 @@ export function BookingForm({
               {errorFor("children")}
             </div>
           </div>
-          {trip && <PriceEstimate trip={trip} adults={values.adults} kids={values.children} />}
 
           <label htmlFor={fieldId("name")}>Your name</label>
           <input

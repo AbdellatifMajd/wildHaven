@@ -1,17 +1,19 @@
-import { Fragment } from "react";
+import { Fragment, Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import type { SiteSettingsData } from "@/modules/settings/settings.schema";
 import { telHref, whatsappUrl } from "@/utils/phone";
 import { BRAND, CONDITIONS, NAV, WHATSAPP_HELLO, type SitePhoto } from "./content";
 import { ParallaxHero, StickyNav } from "./motion";
-import { NavLinks } from "./nav-links";
+import { NavLinks, NavLinksFallback } from "./nav-links";
 import { LogoMark, Photo } from "./parts";
 
 /** Links on the left, brand in the middle, "Book a trip" on the right (phones: links below). */
 export function SiteHeader() {
   return (
     <StickyNav>
-      <NavLinks />
+      <Suspense fallback={<NavLinksFallback />}>
+        <NavLinks />
+      </Suspense>
       <Link className="brand" href="/" aria-label={`${BRAND}, home`}>
         <LogoMark />
         <span>{BRAND}</span>
@@ -101,7 +103,8 @@ export function PageHero({
   compact = false,
 }: {
   title: string;
-  lede: string;
+  /** Text under the title; may hold a <Suspense> part that streams in (e.g. a count from the database). */
+  lede: ReactNode;
   photo: SitePhoto;
   eyebrow?: string;
   /** Short banner, for pages where the content (a form) must start above the fold. */

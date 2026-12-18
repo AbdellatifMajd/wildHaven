@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Photo } from "./parts";
+import { tripPath } from "./format";
+import { Arrow, Meter, Photo, Pin } from "./parts";
 
 export type Activity = {
   slug: string;
@@ -10,11 +11,9 @@ export type Activity = {
   kind: "excursion" | "trek";
   /** "1 day", "4 days" */
   length: string;
-  /** Difficulty label, empty when not set. */
-  level: string;
+  /** Difficulty, 0 (not set) to 4: shown with the triangle meter. */
+  level: number;
   startPoint: string;
-  /** "MAD 500" */
-  price: string;
   photo: { src: string; alt: string; position: string } | null;
 };
 
@@ -26,8 +25,6 @@ const TABS = [
 
 type TabKey = (typeof TABS)[number]["key"];
 
-const detailsHref = (activity: Activity) =>
-  `${activity.kind === "excursion" ? "/excursions" : "/treks"}#${activity.slug}`;
 
 /** Every activity of the site, filtered by kind with tabs. */
 export function ActivityGrid({ activities }: { activities: readonly Activity[] }) {
@@ -49,7 +46,7 @@ export function ActivityGrid({ activities }: { activities: readonly Activity[] }
       <ul className="activities" aria-live="polite">
         {shown.map((activity) => (
           <li key={activity.slug} className="activity">
-            <Link className="activity-photo" href={detailsHref(activity)} tabIndex={-1} aria-hidden="true">
+            <Link className="activity-photo" href={tripPath(activity)} tabIndex={-1} aria-hidden="true">
               {activity.photo && (
                 <Photo
                   src={activity.photo.src}
@@ -59,21 +56,19 @@ export function ActivityGrid({ activities }: { activities: readonly Activity[] }
                 />
               )}
               <span className="activity-kind">{activity.kind === "excursion" ? "Day excursion" : "Trek"}</span>
+              <span className="photo-chip">{activity.length}</span>
             </Link>
             <div className="activity-body">
-              <p className="activity-meta">
-                {activity.length}
-                {activity.level && <> · {activity.level}</>}
-              </p>
               <h3>
-                <Link href={detailsHref(activity)}>{activity.title}</Link>
+                <Link href={tripPath(activity)}>{activity.title}</Link>
               </h3>
-              {activity.startPoint && <p className="activity-start">Starts: {activity.startPoint}</p>}
+              <Meter level={activity.level} />
+              <Pin text={activity.startPoint} />
               <div className="activity-foot">
-                <p className="activity-price">
-                  from <strong>{activity.price}</strong>
-                  <span>per person</span>
-                </p>
+                <Link className="activity-details" href={tripPath(activity)}>
+                  Details
+                  <Arrow />
+                </Link>
                 <Link className="pill pill-dark" href={`/book?trip=${activity.slug}`}>
                   Book
                 </Link>

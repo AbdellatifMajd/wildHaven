@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt";
 import { AUTH_COOKIE } from "@/lib/auth/cookie";
+import { experienceService } from "@/modules/experiences";
 
 /**
  * One app, two hosts:
@@ -43,6 +44,28 @@ const requestHost = (req: NextRequest) =>
 const redirectTo = (origin: string, req: NextRequest, pathname = req.nextUrl.pathname) =>
   NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, origin), 308);
 
+/** Trip pages of the public site: /excursions/<slug> and /treks/<slug>. */
+const TRIP_PAGE = /^\/(excursions|treks)\/([^/]+)\/?$/;
+
+/**
+ * With Cache Components a page sends its static shell (status 200) before it reads
+ * the database, so its own notFound() can only add `noindex`. Unknown, unpublished
+ * or wrong-kind trips get a real 404 here instead, before the page renders.
+ * If the database cannot be read, the page decides.
+ */
+async function isMissingTrip(path: string) {
+  const match = TRIP_PAGE.exec(path);
+  if (!match) return false;
+  try {
+    return !(await experienceService.isPublished(
+      decodeURIComponent(match[2]),
+      match[1] === "excursions" ? "EXCURSION" : "TOUR",
+    ));
+  } catch {
+    return false;
+  }
+}
+
 export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
@@ -58,6 +81,9 @@ export async function proxy(req: NextRequest) {
       if (isAdminApi(path)) return errorResponse(404, "NOT_FOUND", "Ressource introuvable");
     }
   }
+
+  // Any unmatched path renders app/global-not-found.tsx with a 404 status.
+  if (await isMissingTrip(path)) return NextResponse.rewrite(new URL("/404", req.url));
 
   if (!path.startsWith("/api/admin/")) return NextResponse.next();
 
@@ -76,5 +102,5 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // Everything except build assets and static files (photos, uploads, icons).
-  matcher: ["/((?!_next/static|_next/image|images/|uploads/|icon\\.svg|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)"],
+  matcher: ["/((?!_next/static|_next/image|images/|uploads/|icon\\.svg|apple-icon|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)"],
 };

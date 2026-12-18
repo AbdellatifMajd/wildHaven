@@ -69,7 +69,8 @@ load_env() {
 
 check_dns() {
   local domain ip
-  for domain in "$SITE_DOMAIN" "$ADMIN_DOMAIN"; do
+  # www.<site> only redirects to the site (deploy/Caddyfile) but needs its own certificate.
+  for domain in "$SITE_DOMAIN" "www.$SITE_DOMAIN" "$ADMIN_DOMAIN"; do
     ip="$(getent ahostsv4 "$domain" 2>/dev/null | awk 'NR==1 {print $1}')" || true
     if [[ -z "$ip" ]]; then
       warn "$domain does not resolve yet. HTTPS will start once its A record points to $SERVER_IP."

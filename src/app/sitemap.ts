@@ -1,13 +1,33 @@
 import type { MetadataRoute } from "next";
+import { getSiteSettings, getTrips, type Trip } from "@/components/site/data";
+import { tripPath } from "@/components/site/format";
+import { absoluteUrl } from "@/components/site/seo";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/** The most recent of the dates (undefined if there are none). */
+function newest(dates: readonly (string | Date | null)[]) {
+  const times = dates.flatMap((date) => (date ? [new Date(date).getTime()] : []));
+  return times.length > 0 ? new Date(Math.max(...times)) : undefined;
+}
 
-/** The public pages. Trips are sections of /excursions and /treks, not pages of their own. */
-export default function sitemap(): MetadataRoute.Sitemap {
+/**
+ * The public pages and one page per published trip. Read at request time
+ * (getTrips() calls connection()), never at build time: the Docker build has no database.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [trips, settings] = await Promise.all([getTrips(), getSiteSettings()]);
+  // Every page shows the contact details from the settings; list pages also show their trips.
+  const changed = (shown: readonly Trip[]) => newest([settings.updatedAt, ...shown.map((trip) => trip.updatedAt)]);
+  const ofKind = (kind: Trip["kind"]) => trips.filter((trip) => trip.kind === kind);
+
   return [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/excursions`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/treks`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/book`, changeFrequency: "monthly", priority: 0.6 },
+    { url: absoluteUrl("/"), lastModified: changed(trips) },
+    { url: absoluteUrl("/excursions"), lastModified: changed(ofKind("excursion")) },
+    { url: absoluteUrl("/treks"), lastModified: changed(ofKind("trek")) },
+    { url: absoluteUrl("/book"), lastModified: changed(trips) },
+    ...trips.map((trip) => ({
+      url: absoluteUrl(tripPath(trip)),
+      lastModified: changed([trip]),
+      images: trip.images.map(absoluteUrl),
+    })),
   ];
 }

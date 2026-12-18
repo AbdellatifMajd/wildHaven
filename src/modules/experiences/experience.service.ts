@@ -1,5 +1,6 @@
 import { notFound } from "@/lib/errors";
 import { slugify } from "@/lib/slugify";
+import type { ExperienceType } from "@prisma/client";
 import type { ExperienceRepository } from "./experience.repository";
 import type {
   CreateExperienceInput,
@@ -33,6 +34,12 @@ export class ExperienceService {
     const experience = await this.experiences.findBySlug(slug);
     if (!experience?.published) throw notFound("Expérience");
     return experience;
+  }
+
+  /** Whether a published experience of this type has this slug (404 check of the public trip pages). */
+  async isPublished(slug: string, type: ExperienceType) {
+    const experience = await this.experiences.findBySlug(slug);
+    return !!experience?.published && experience.type === type;
   }
 
   create(input: CreateExperienceInput) {

@@ -2,22 +2,30 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ActivityGrid, type Activity } from "@/components/site/activity-grid";
 import { Conditions } from "@/components/site/chrome";
-import { HOME_INTRO, HOME_SLIDES, HOME_STRIP, INCLUDED, LEVELS } from "@/components/site/content";
-import { getTrips, type Trip } from "@/components/site/data";
-import { countWord, formatDays, formatPrice } from "@/components/site/format";
+import { BRAND, HOME_INTRO, HOME_SLIDES, HOME_STRIP, INCLUDED } from "@/components/site/content";
+import { getSiteSettings, getTrips, type Trip } from "@/components/site/data";
+import { countWord, formatDays, tripPath } from "@/components/site/format";
+import { JsonLd } from "@/components/site/json-ld";
 import { ParallaxHero, ScrollToHash } from "@/components/site/motion";
 import { Photo } from "@/components/site/parts";
+import { organizationSchema, pageMetadata } from "@/components/site/seo";
 
-const detailsHref = (trip: Trip) => `${trip.kind === "excursion" ? "/excursions" : "/treks"}#${trip.slug}`;
+export const metadata = pageMetadata({
+  title: `${BRAND}: treks and tours from Ouirgane`,
+  absoluteTitle: true,
+  description:
+    "Day excursions, treks and tours in the High Atlas, starting from Ouirgane: Marigha salt mines, Azzaden Valley and Toubkal.",
+  path: "/",
+  image: HOME_SLIDES[0],
+});
 
 const toActivity = (trip: Trip): Activity => ({
   slug: trip.slug,
   title: trip.title,
   kind: trip.kind,
   length: formatDays(trip.days),
-  level: LEVELS[trip.level] ?? "",
+  level: trip.level,
   startPoint: trip.startPoint,
-  price: formatPrice(trip.priceFrom),
   photo: trip.photo,
 });
 
@@ -103,7 +111,7 @@ function Highlights({ trips }: { trips: readonly Trip[] }) {
       </h2>
       <div className="highlight-grid">
         {trips.map((trip) => (
-          <Link key={trip.id} className="highlight" href={detailsHref(trip)}>
+          <Link key={trip.id} className="highlight" href={tripPath(trip)}>
             {trip.photo && (
               <Photo
                 src={trip.photo.src}
@@ -114,9 +122,7 @@ function Highlights({ trips }: { trips: readonly Trip[] }) {
             )}
             <span className="highlight-shade" />
             <span className="highlight-text">
-              <span className="highlight-meta">
-                {formatDays(trip.days)} · from {formatPrice(trip.priceFrom)}
-              </span>
+              <span className="highlight-meta">{formatDays(trip.days)}</span>
               <span className="highlight-title">{trip.title}</span>
               <span className="highlight-summary">{trip.summary}</span>
               <span className="pill pill-light">See the day</span>
@@ -165,8 +171,7 @@ async function TripsContent() {
           Choose your <em>day out</em> or your <em>trek</em>
         </h2>
         <p className="lede-center">
-          {countWord(trips.length)} activities, all starting in Ouirgane. Prices are per person and depend on the size
-          of your group.
+          {countWord(trips.length)} activities, all starting in Ouirgane.
         </p>
         <ActivityGrid activities={trips.map(toActivity)} />
         <ScrollToHash />
@@ -175,9 +180,17 @@ async function TripsContent() {
   );
 }
 
+/** The business for search engines, with the contact details from the dashboard's settings. */
+async function OrganizationJsonLd() {
+  return <JsonLd data={organizationSchema(await getSiteSettings())} />;
+}
+
 export default function HomePage() {
   return (
     <>
+      <Suspense>
+        <OrganizationJsonLd />
+      </Suspense>
       <Hero />
       <main id="content">
         <About />

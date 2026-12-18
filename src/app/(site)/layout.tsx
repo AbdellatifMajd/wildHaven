@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { BRAND } from "@/components/site/content";
 import { getSiteSettings } from "@/components/site/data";
+import { SITE_URL } from "@/components/site/seo";
 import { WhatsappFloat } from "@/components/site/whatsapp-float";
 import "./site.css";
 
@@ -22,10 +23,11 @@ const playfair = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: { default: `${BRAND}: treks and tours from Ouirgane`, template: `%s | ${BRAND}` },
   description:
     "Day excursions, treks and tours in the High Atlas, starting from Ouirgane: Marigha salt mines, Azzaden Valley and Toubkal.",
+  // Pages replace this object with their own (src/components/site/seo.ts: pageMetadata).
   openGraph: { siteName: BRAND, type: "website", locale: "en_GB" },
 };
 

@@ -1,17 +1,4 @@
-import type { PricingTier } from "@/modules/experiences/experience.schema";
-
-const mad = new Intl.NumberFormat("en-GB", { style: "currency", currency: "MAD", maximumFractionDigits: 0 });
-
-/** "MAD 1,130" */
-export const formatPrice = (value: number) => mad.format(value);
-
 export const formatDays = (days: number) => (days === 1 ? "1 day" : `${days} days`);
-
-/** "1 person", "8 people", "2 to 15 people" */
-export function groupLabel({ minPeople, maxPeople }: Pick<PricingTier, "minPeople" | "maxPeople">) {
-  if (minPeople === maxPeople) return minPeople === 1 ? "1 person" : `${minPeople} people`;
-  return `${minPeople} to ${maxPeople} people`;
-}
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
@@ -26,3 +13,7 @@ export function daysRange(trips: readonly { days: number }[]) {
   const word = (n: number) => countWord(n).toLowerCase();
   return min === max ? `${word(min)} days long` : `from ${word(min)} days to ${word(max)}`;
 }
+
+/** Page of a trip: /excursions/<slug> or /treks/<slug>. */
+export const tripPath = (trip: { kind: "excursion" | "trek"; slug: string }) =>
+  `${trip.kind === "excursion" ? "/excursions" : "/treks"}/${trip.slug}`;

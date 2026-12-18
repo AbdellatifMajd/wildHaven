@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV } from "./content";
 
-export function NavLinks() {
-  const pathname = usePathname();
+function NavLinkList({ pathname }: { pathname?: string }) {
   return (
     <div className="nav-links">
       {NAV.map((item) => (
@@ -15,4 +14,17 @@ export function NavLinks() {
       ))}
     </div>
   );
+}
+
+export function NavLinks() {
+  return <NavLinkList pathname={usePathname()} />;
+}
+
+/**
+ * The same links without the current page marked. With Cache Components,
+ * usePathname() suspends on pages whose slug is only known at request time
+ * (/excursions/<slug>, /treks/<slug>): this is the <Suspense> fallback meanwhile.
+ */
+export function NavLinksFallback() {
+  return <NavLinkList />;
 }
