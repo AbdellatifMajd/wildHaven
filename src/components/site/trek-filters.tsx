@@ -5,13 +5,23 @@ import { useState, type ReactNode } from "react";
 type Group = { key: string; label: string; title: string; intro: string; content: ReactNode };
 
 /** Length filter buttons and the trek groups they show or hide. */
-export function TrekFilters({ groups }: { groups: readonly Group[] }) {
+export function TrekFilters({
+  groups,
+  allLabel,
+  filterLabel,
+}: {
+  groups: readonly Group[];
+  /** "All treks and tours" */
+  allLabel: string;
+  /** Name of the button group: "Filter by length" */
+  filterLabel: string;
+}) {
   const [active, setActive] = useState("all");
-  const buttons = [{ key: "all", label: "All treks and tours" }, ...groups];
+  const buttons = [{ key: "all", label: allLabel }, ...groups];
 
   return (
     <>
-      <div className="tabs filters" role="group" aria-label="Filter by length">
+      <div className="tabs filters" role="group" aria-label={filterLabel}>
         {buttons.map((button) => (
           <button
             key={button.key}

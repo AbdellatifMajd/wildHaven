@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getSiteSettings, getTrips, type Trip } from "@/components/site/data";
 import { tripPath } from "@/components/site/format";
-import { absoluteUrl } from "@/components/site/seo";
+import { DEFAULT_LOCALE, LOCALES, localePath } from "@/components/site/i18n";
+import { absoluteUrl, languageAlternates } from "@/components/site/seo";
 
 /** The most recent of the dates (undefined if there are none). */
 function newest(dates: readonly (string | Date | null)[]) {
@@ -10,24 +11,34 @@ function newest(dates: readonly (string | Date | null)[]) {
 }
 
 /**
- * The public pages and one page per published trip. Read at request time
+ * The public pages and one page per published trip, in English, French and Spanish:
+ * each URL lists its versions in the other languages (hreflang). Read at request time
  * (getTrips() calls connection()), never at build time: the Docker build has no database.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [trips, settings] = await Promise.all([getTrips(), getSiteSettings()]);
+  // Slugs, dates and photos are the same in every language.
+  const [trips, settings] = await Promise.all([getTrips(DEFAULT_LOCALE), getSiteSettings()]);
   // Every page shows the contact details from the settings; list pages also show their trips.
   const changed = (shown: readonly Trip[]) => newest([settings.updatedAt, ...shown.map((trip) => trip.updatedAt)]);
   const ofKind = (kind: Trip["kind"]) => trips.filter((trip) => trip.kind === kind);
 
-  return [
-    { url: absoluteUrl("/"), lastModified: changed(trips) },
-    { url: absoluteUrl("/excursions"), lastModified: changed(ofKind("excursion")) },
-    { url: absoluteUrl("/treks"), lastModified: changed(ofKind("trek")) },
-    { url: absoluteUrl("/book"), lastModified: changed(trips) },
+  // English paths: each becomes one entry per language.
+  const pages = [
+    { path: "/", lastModified: changed(trips) },
+    { path: "/treks", lastModified: changed(ofKind("trek")) },
+    { path: "/book", lastModified: changed(trips) },
     ...trips.map((trip) => ({
-      url: absoluteUrl(tripPath(trip)),
+      path: tripPath(trip, DEFAULT_LOCALE),
       lastModified: changed([trip]),
       images: trip.images.map(absoluteUrl),
     })),
   ];
+
+  return pages.flatMap(({ path, ...page }) =>
+    LOCALES.map((locale) => ({
+      url: absoluteUrl(localePath(locale, path)),
+      ...page,
+      alternates: { languages: languageAlternates(path, absoluteUrl) },
+    })),
+  );
 }

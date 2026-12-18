@@ -27,6 +27,31 @@ export const pricingTierSchema = z
     path: ["maxPeople"],
   });
 
+/** Languages of the public site with their own trip texts (English is the base text). */
+export const TRANSLATION_LOCALES = ["fr", "es"] as const;
+export type TranslationLocale = (typeof TRANSLATION_LOCALES)[number];
+
+/**
+ * Texts of a trip in one other language. Every field is optional: the public site
+ * shows the English text for a missing one. Same limits as the English fields.
+ */
+export const experienceTranslationSchema = z.object({
+  title: z.string().trim().min(3).max(191).optional(),
+  description: z.string().trim().min(10).optional(),
+  startPoint: z.string().trim().max(191).optional(),
+  itinerary: z.array(z.string().trim().min(1).max(2000)).max(60).optional(),
+  included: z.string().trim().max(2000).optional(),
+  imageAlt: z.string().trim().max(191).optional(),
+  metaTitle: z.string().trim().max(60).optional(),
+  metaDescription: z.string().trim().max(160).optional(),
+});
+
+/** `translations` column: `{ fr?: {...}, es?: {...} }`. */
+export const experienceTranslationsSchema = z.object({
+  fr: experienceTranslationSchema.optional(),
+  es: experienceTranslationSchema.optional(),
+});
+
 /** Without the price refinement: `.omit()` cannot be used on a refined schema. */
 export const baseExperienceSchema = z.object({
   title: z.string().trim().min(3),
@@ -62,6 +87,9 @@ export const baseExperienceSchema = z.object({
   metaTitle: z.string().trim().max(60).optional(),
   metaDescription: z.string().trim().max(160).optional(),
   ogImage: imagePathSchema.optional(),
+
+  /** French and Spanish texts of the public site (`{}` clears them). */
+  translations: experienceTranslationsSchema.optional(),
 });
 
 const hasPrice = (data: { priceFrom?: number; pricing?: unknown[] }) =>
@@ -97,6 +125,7 @@ export const createExperienceFormSchema = baseExperienceSchema
     priceFrom: intField(z.number().int().nonnegative()).optional(),
     itinerary: jsonField(baseExperienceSchema.shape.itinerary.unwrap()).optional(),
     pricing: jsonField(baseExperienceSchema.shape.pricing.unwrap()).optional(),
+    translations: jsonField(experienceTranslationsSchema).optional(),
     childrenDiscount: z.stringbool().optional(),
     featured: z.stringbool().optional(),
     published: z.stringbool().optional(),
@@ -111,6 +140,8 @@ export const experienceFiltersSchema = z.object({
 });
 
 export type PricingTier = z.infer<typeof pricingTierSchema>;
+export type ExperienceTranslation = z.infer<typeof experienceTranslationSchema>;
+export type ExperienceTranslations = z.infer<typeof experienceTranslationsSchema>;
 export type CreateExperienceInput = z.infer<typeof createExperienceSchema>;
 export type UpdateExperienceInput = z.infer<typeof updateExperienceSchema>;
 export type ExperienceFilters = z.infer<typeof experienceFiltersSchema>;

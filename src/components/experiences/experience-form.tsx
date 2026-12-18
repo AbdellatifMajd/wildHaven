@@ -35,18 +35,23 @@ import {
   toGallery,
   toOgImage,
   toUpdateChanges,
+  translationKey,
+  validateTranslations,
   type ExperienceFields,
   type ExperienceFormValues,
+  type TranslationField,
 } from "./experience-form-model";
 import { ExperienceGeneralPanel } from "./experience-general-panel";
 import { ExperienceProgramPanel } from "./experience-program-panel";
+import { ExperienceTranslationsPanel } from "./experience-translations-panel";
+import type { TranslationLocale } from "@/modules/experiences/experience.schema";
 
 const LIST_HREF = "/admin/experiences";
 
 type ExperienceFormProps = { mode: "create" } | { mode: "edit"; experience: ExperienceDTO };
 
 /**
- * One form split into General / Program / Images / SEO tabs.
+ * One form split into General / Program / Images / SEO / Translations tabs.
  * Create: multipart POST with the selected files.
  * Edit: JSON PATCH of the changed fields; saved images can be reordered or
  * removed but not added (the PATCH route does not accept files).
@@ -75,6 +80,14 @@ export function ExperienceForm(props: ExperienceFormProps) {
   const setField = <K extends keyof ExperienceFormValues>(field: K, value: ExperienceFormValues[K]) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => clearError(current, field));
+  };
+
+  const setTranslation = (locale: TranslationLocale, field: TranslationField, value: string) => {
+    setValues((current) => ({
+      ...current,
+      translations: { ...current.translations, [locale]: { ...current.translations[locale], [field]: value } },
+    }));
+    setErrors((current) => clearError(current, translationKey(locale, field)));
   };
 
   /** Shows the errors, opens the first invalid tab and focuses its first invalid field. */
@@ -115,19 +128,20 @@ export function ExperienceForm(props: ExperienceFormProps) {
 
     const { schema, candidate } = toCandidate(values);
     const result = validateWith<ExperienceFields>(schema, candidate, tc);
-    if (!result.success) {
-      showErrors(result.errors);
+    const translations = validateTranslations(values, tc);
+    if (!result.success || !translations.success) {
+      showErrors({ ...(result.success ? {} : result.errors), ...(translations.success ? {} : translations.errors) });
       toast.error(tc("toasts.fixErrors"));
       return;
     }
 
     try {
       if (!isEdit) {
-        await createExperience(toCreateFormData(result.data, gallery, ogImage)).unwrap();
+        await createExperience(toCreateFormData(result.data, translations.data, gallery, ogImage)).unwrap();
         toast.success(t("toasts.created"));
         resetAfterCreate();
       } else {
-        const changes = toUpdateChanges(experience, result.data, gallery);
+        const changes = toUpdateChanges(experience, result.data, translations.data, gallery);
         if (!hasChanges(changes)) {
           toast.info(tc("toasts.noChanges"));
           return;
@@ -257,6 +271,14 @@ export function ExperienceForm(props: ExperienceFormProps) {
           ),
           images: imagesPanel,
           seo: seoPanel,
+          translations: (
+            <ExperienceTranslationsPanel
+              fieldId={fieldId}
+              values={values}
+              errors={errors}
+              setTranslation={setTranslation}
+            />
+          ),
         }}
       />
       <FormActions

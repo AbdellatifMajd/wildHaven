@@ -125,7 +125,15 @@
     "ogFallback": "la première image de la galerie",
     "ogEditNotice": "L'API de modification ne permet pas de remplacer l'image Open Graph.",
     "submitCreate": "Créer l'expérience",
-    "submitEdit": "Enregistrer les modifications"
+    "submitEdit": "Enregistrer les modifications",
+    "translations": {
+      "notice": "Les autres onglets contiennent les textes anglais, la langue par défaut du site. Ici, leurs versions française (pages /fr) et espagnole (pages /es). Un champ vide affiche le texte anglais, rappelé en gris.",
+      "fr": "Français",
+      "frDescription": "Textes de la page de l'expérience sur /fr.",
+      "es": "Espagnol",
+      "esDescription": "Textes de la page de l'expérience sur /es.",
+      "itineraryHint": "Une ligne par jour, dans le même ordre que l'anglais."
+    }
   },
   "levels": {
     "0": "Non affiché",

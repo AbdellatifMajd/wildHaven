@@ -3,6 +3,7 @@ import type { SiteSettingsData } from "@/modules/settings/settings.schema";
 import { BRAND, HOME_SLIDES } from "./content";
 import type { Trip } from "./data";
 import { tripPath } from "./format";
+import { DEFAULT_LOCALE, getDictionary, LOCALES, localePath, type Locale } from "./i18n";
 
 /**
  * Search engine helpers of the public site: page metadata (canonical URL, Open
@@ -15,7 +16,16 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3
 /** "/treks" -> "https://wildheaven.ma/treks" (JSON-LD and the sitemap need full URLs). */
 export const absoluteUrl = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
-const LOCALE = "en_GB";
+/**
+ * hreflang links of a page: its URL in every language, English as x-default.
+ * `path` is the English path ("/treks"); relative URLs resolve against `metadataBase`.
+ */
+export function languageAlternates(path: string, toUrl: (url: string) => string = (url) => url) {
+  return Object.fromEntries([
+    ...LOCALES.map((locale) => [locale, toUrl(localePath(locale, path))]),
+    ["x-default", toUrl(localePath(DEFAULT_LOCALE, path))],
+  ]);
+}
 
 /** Cuts a text at a word boundary so search results show it whole (about 155 characters). */
 export function trimDescription(text: string, max = 155) {
@@ -27,10 +37,11 @@ export function trimDescription(text: string, max = 155) {
 }
 
 type PageSeo = {
+  locale: Locale;
   /** Page title without the brand (the layout's template adds "| Wild Heaven"). */
   title: string;
   description: string;
-  /** Canonical path, e.g. "/treks". Query strings are never part of it. */
+  /** English path, e.g. "/treks" (the canonical URL adds the language). Query strings are never part of it. */
   path: string;
   image: { src: string; alt?: string };
   /** Home page: the title already names the brand and is used as is. */
@@ -41,25 +52,38 @@ type PageSeo = {
  * Metadata of a public page. Next.js replaces a parent's `openGraph` object
  * instead of merging it, so every page sets site name, locale, type and URL here.
  */
-export function pageMetadata({ title, description, path, image, absoluteTitle = false }: PageSeo): Metadata {
+export function pageMetadata({ locale, title, description, path, image, absoluteTitle = false }: PageSeo): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} | ${BRAND}`;
   const images = [{ url: image.src, alt: image.alt || undefined }];
+  const url = localePath(locale, path);
+  const ogLocale = getDictionary(locale).ogLocale;
+  const otherOgLocales = LOCALES.filter((other) => other !== locale).map((other) => getDictionary(other).ogLocale);
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
-    openGraph: { siteName: BRAND, locale: LOCALE, type: "website", url: path, title: fullTitle, description, images },
+    alternates: { canonical: url, languages: languageAlternates(path) },
+    openGraph: {
+      siteName: BRAND,
+      locale: ogLocale,
+      alternateLocale: otherOgLocales,
+      type: "website",
+      url,
+      title: fullTitle,
+      description,
+      images,
+    },
     twitter: { card: "summary_large_image", title: fullTitle, description, images },
   };
 }
 
 /** Metadata of a trip page: the dashboard's SEO fields first, then the trip's own texts and photo. */
-export function tripMetadata(trip: Trip): Metadata {
+export function tripMetadata(trip: Trip, locale: Locale): Metadata {
   const image = trip.ogImage || trip.photo?.src || HOME_SLIDES[0].src;
   return pageMetadata({
+    locale,
     title: trip.metaTitle || trip.title,
     description: trimDescription(trip.metaDescription || trip.summary),
-    path: tripPath(trip),
+    path: tripPath(trip, DEFAULT_LOCALE),
     image: { src: image, alt: trip.photo && image === trip.photo.src ? trip.photo.alt : undefined },
   });
 }
@@ -98,15 +122,16 @@ export function breadcrumbSchema(items: readonly { name: string; path: string }[
   };
 }
 
-/** A trip, without offers: prices are not published on the site (owner's choice). */
-export function tripSchema(trip: Trip) {
+/** A trip in `locale`, without offers: prices are not published on the site (owner's choice). */
+export function tripSchema(trip: Trip, locale: Locale) {
   const images = trip.images.length > 0 ? trip.images : trip.photo ? [trip.photo.src] : [];
   return {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: trip.title,
     description: trip.summary,
-    url: absoluteUrl(tripPath(trip)),
+    inLanguage: locale,
+    url: absoluteUrl(tripPath(trip, locale)),
     ...(images.length > 0 && { image: images.map(absoluteUrl) }),
     ...(trip.itinerary.length > 0 && {
       itinerary: {

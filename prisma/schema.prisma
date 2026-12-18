@@ -63,6 +63,10 @@ model Experience {
   metaTitle        String?
   metaDescription  String?        @db.VarChar(160)
   ogImage          String?
+  /// French and Spanish texts of the public site: { fr?: {...}, es?: {...} } with
+  /// title, description, startPoint, itinerary, included, imageAlt, metaTitle,
+  /// metaDescription. A missing field shows the English one.
+  translations     Json?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   bookings         Booking[]

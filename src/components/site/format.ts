@@ -1,19 +1,16 @@
-export const formatDays = (days: number) => (days === 1 ? "1 day" : `${days} days`);
+import { localePath, type Dictionary, type Locale } from "./i18n";
 
-const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
-
-/** "Six", "Nine", "15": numbers in running text, as on the original site. */
-export const countWord = (n: number) => WORDS[n] ?? String(n);
-
-/** "from two days to eight" for the given trips (empty when there are none). */
-export function daysRange(trips: readonly { days: number }[]) {
+/** "from two days to eight" for the given trips, in the dictionary's language (empty when there are none). */
+export function daysRange(dict: Dictionary, trips: readonly { days: number }[]) {
   if (trips.length === 0) return "";
   const days = trips.map((trip) => trip.days);
-  const [min, max] = [Math.min(...days), Math.max(...days)];
-  const word = (n: number) => countWord(n).toLowerCase();
-  return min === max ? `${word(min)} days long` : `from ${word(min)} days to ${word(max)}`;
+  return dict.daysRange(Math.min(...days), Math.max(...days));
 }
 
-/** Page of a trip: /excursions/<slug> or /treks/<slug>. */
-export const tripPath = (trip: { kind: "excursion" | "trek"; slug: string }) =>
-  `${trip.kind === "excursion" ? "/excursions" : "/treks"}/${trip.slug}`;
+/** Page of a trip: /treks/<slug>, /fr/treks/<slug>, /es/treks/<slug> (/excursions/… for day excursions). */
+export const tripPath = (trip: { kind: "excursion" | "trek"; slug: string }, locale: Locale) =>
+  localePath(locale, `${trip.kind === "excursion" ? "/excursions" : "/treks"}/${trip.slug}`);
+
+/** Booking page, with a trip preselected: /book?trip=<slug>, /fr/book?trip=<slug>. */
+export const bookPath = (locale: Locale, slug?: string) =>
+  localePath(locale, slug ? `/book?trip=${encodeURIComponent(slug)}` : "/book");

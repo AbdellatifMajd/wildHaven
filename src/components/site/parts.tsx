@@ -1,5 +1,5 @@
+import { Fragment } from "react";
 import Image from "next/image";
-import { LEVELS } from "./content";
 
 /** Brand mark (moved from build.py). */
 export function LogoMark({ big = false }: { big?: boolean }) {
@@ -45,8 +45,21 @@ export function Photo({ src, alt, position = "50% 50%", sizes, eager, preload, c
   );
 }
 
-/** Difficulty meter: four triangles, `level` of them filled. */
-export function Meter({ level }: { level: number }) {
+/**
+ * A text of the dictionaries: `*words*` become the italic Playfair accent (<em>)
+ * and `\n` a line break. "Walk the High Atlas\nfrom *Ouirgane*"
+ */
+export function Rich({ text }: { text: string }) {
+  return text.split("\n").map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      {line.split("*").map((part, j) => (j % 2 === 1 ? <em key={j}>{part}</em> : <Fragment key={j}>{part}</Fragment>))}
+    </Fragment>
+  ));
+}
+
+/** Difficulty meter: four triangles, `level` of them filled, then `labels[level]` ("Easy"). */
+export function Meter({ level, labels }: { level: number; labels: readonly string[] }) {
   if (!level) return null;
   return (
     <span className="meter">
@@ -55,12 +68,13 @@ export function Meter({ level }: { level: number }) {
           <path key={i} className={i < level ? "on" : "off"} d={`M${i * 19} 15L${i * 19 + 8} 2L${i * 19 + 16} 15Z`} />
         ))}
       </svg>
-      {LEVELS[level]}
+      {labels[level]}
     </span>
   );
 }
 
-export function Pin({ text }: { text: string }) {
+/** "Starts Imlil": `label` is the dictionary's `starts`. */
+export function Pin({ text, label }: { text: string; label: string }) {
   if (!text) return null;
   return (
     <p className="pin">
@@ -69,7 +83,7 @@ export function Pin({ text }: { text: string }) {
         <circle cx="12" cy="10" r="2.5" />
       </svg>
       <span>
-        <span className="pin-label">Starts</span> {text}
+        <span className="pin-label">{label}</span> {text}
       </span>
     </p>
   );

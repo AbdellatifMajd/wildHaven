@@ -125,7 +125,15 @@
     "ogFallback": "the first gallery image",
     "ogEditNotice": "The update API cannot replace the Open Graph image.",
     "submitCreate": "Create experience",
-    "submitEdit": "Save changes"
+    "submitEdit": "Save changes",
+    "translations": {
+      "notice": "The other tabs hold the English texts, the site's default language. Here are their French (/fr pages) and Spanish (/es pages) versions. An empty field shows the English text, repeated in grey.",
+      "fr": "French",
+      "frDescription": "Texts of the experience page on /fr.",
+      "es": "Spanish",
+      "esDescription": "Texts of the experience page on /es.",
+      "itineraryHint": "One line per day, in the same order as the English."
+    }
   },
   "levels": {
     "0": "Not shown",

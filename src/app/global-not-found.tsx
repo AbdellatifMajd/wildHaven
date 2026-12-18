@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/site/chrome";
 import { BRAND } from "@/components/site/content";
 import "./(site)/site.css";
 
-// With two root layouts ((site) and (dashboard)), unmatched URLs render this page.
+// With two root layouts ((site)/[lang] and (dashboard)), unmatched URLs render this page.
+// It cannot know the visitor's language, so it is in English (the site's default).
 const inter = localFont({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--font-inter",
@@ -23,7 +24,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body>
-        <SiteHeader />
+        <SiteHeader locale="en" />
         <main className="section notfound">
           <p className="eyebrow">Error 404</p>
           <h1 className="title-center">

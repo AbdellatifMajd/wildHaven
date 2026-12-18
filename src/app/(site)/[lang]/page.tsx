@@ -2,34 +2,40 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ActivityGrid, type Activity } from "@/components/site/activity-grid";
 import { Conditions } from "@/components/site/chrome";
-import { BRAND, HOME_INTRO, HOME_SLIDES, HOME_STRIP, INCLUDED } from "@/components/site/content";
+import { HOME_SLIDES, HOME_STRIP, INCLUDED } from "@/components/site/content";
 import { getSiteSettings, getTrips, type Trip } from "@/components/site/data";
-import { countWord, formatDays, tripPath } from "@/components/site/format";
+import { bookPath, tripPath } from "@/components/site/format";
+import { getDictionary, photoOf, type Dictionary, type Locale } from "@/components/site/i18n";
+import { getI18n } from "@/components/site/i18n/server";
 import { JsonLd } from "@/components/site/json-ld";
 import { ParallaxHero, ScrollToHash } from "@/components/site/motion";
-import { Photo } from "@/components/site/parts";
+import { Photo, Rich } from "@/components/site/parts";
 import { organizationSchema, pageMetadata } from "@/components/site/seo";
 
-export const metadata = pageMetadata({
-  title: `${BRAND}: treks and tours from Ouirgane`,
-  absoluteTitle: true,
-  description:
-    "Day excursions, treks and tours in the High Atlas, starting from Ouirgane: Marigha salt mines, Azzaden Valley and Toubkal.",
-  path: "/",
-  image: HOME_SLIDES[0],
-});
+export async function generateMetadata() {
+  const { locale, dict } = await getI18n();
+  return pageMetadata({
+    locale,
+    title: dict.meta.homeTitle,
+    absoluteTitle: true,
+    description: dict.meta.description,
+    path: "/",
+    image: photoOf(dict, HOME_SLIDES[0]),
+  });
+}
 
-const toActivity = (trip: Trip): Activity => ({
+const toActivity = (trip: Trip, dict: Dictionary): Activity => ({
   slug: trip.slug,
   title: trip.title,
   kind: trip.kind,
-  length: formatDays(trip.days),
+  length: dict.days(trip.days),
   level: trip.level,
   startPoint: trip.startPoint,
   photo: trip.photo,
 });
 
-function Hero() {
+function Hero({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
   return (
     <ParallaxHero className="hero hero-home">
       <div className="hero-media">
@@ -37,7 +43,7 @@ function Hero() {
           <Photo
             key={slide.src}
             src={slide.src}
-            alt={slide.alt}
+            alt={dict.alts[slide.name]}
             position={slide.position}
             sizes="100vw"
             // Only the first slide is visible at load; the others fade in after 6 s and more.
@@ -49,18 +55,16 @@ function Hero() {
       </div>
       <div className="hero-shade" />
       <div className="hero-text">
-        <p className="eyebrow eyebrow-light">Ouirgane · High Atlas · Morocco</p>
+        <p className="eyebrow eyebrow-light">{dict.home.eyebrow}</p>
         <h1>
-          Walk the High Atlas
-          <br />
-          from <em>Ouirgane</em>
+          <Rich text={dict.home.title} />
         </h1>
         <div className="hero-actions">
           <a className="pill pill-light" href="#activities">
-            Choose an activity
+            {dict.home.chooseActivity}
           </a>
-          <Link className="pill pill-ghost" href="/book">
-            Book a trip
+          <Link className="pill pill-ghost" href={bookPath(locale)}>
+            {dict.nav.book}
           </Link>
         </div>
       </div>
@@ -68,20 +72,20 @@ function Hero() {
   );
 }
 
-function About() {
+function About({ dict }: { dict: Dictionary }) {
   return (
     <section className="section about">
-      <p className="eyebrow">Where we start</p>
+      <p className="eyebrow">{dict.home.aboutEyebrow}</p>
       <h2 className="title-center">
-        Treks, day trips and tours that all start in <em>one Berber village</em>
+        <Rich text={dict.home.aboutTitle} />
       </h2>
-      <p className="lede-center">{HOME_INTRO}</p>
+      <p className="lede-center">{dict.home.intro}</p>
       <div className="strip">
         {HOME_STRIP.map((item, index) => (
           <div key={item.src} className={index === 2 ? "strip-photo strip-main" : "strip-photo"}>
             <Photo
               src={item.src}
-              alt={item.alt}
+              alt={dict.alts[item.name]}
               position={item.position}
               sizes={index === 2 ? "(min-width: 900px) 30vw, 60vw" : "(min-width: 900px) 18vw, 40vw"}
             />
@@ -90,28 +94,26 @@ function About() {
       </div>
       <div className="about-text">
         <h3>
-          Salt mines, quiet valleys and <em>the roof of North Africa</em>
+          <Rich text={dict.home.aboutSubtitle} />
         </h3>
-        <p>
-          Walk across the Marigha salt mines, spend a day in the Azzaden Valley, or climb Toubkal: at 4,167 m, the
-          highest point in North Africa.
-        </p>
+        <p>{dict.home.aboutText}</p>
       </div>
     </section>
   );
 }
 
-function Highlights({ trips }: { trips: readonly Trip[] }) {
+function Highlights({ trips, locale }: { trips: readonly Trip[]; locale: Locale }) {
   if (trips.length === 0) return null;
+  const dict = getDictionary(locale);
   return (
     <section className="section highlights">
-      <p className="eyebrow">Highlights</p>
+      <p className="eyebrow">{dict.home.highlightsEyebrow}</p>
       <h2 className="title-center">
-        Start with <em>{trips.length === 1 ? "this day" : "these two days"}</em>
+        <Rich text={dict.home.highlightsTitle(trips.length)} />
       </h2>
       <div className="highlight-grid">
         {trips.map((trip) => (
-          <Link key={trip.id} className="highlight" href={tripPath(trip)}>
+          <Link key={trip.id} className="highlight" href={tripPath(trip, locale)}>
             {trip.photo && (
               <Photo
                 src={trip.photo.src}
@@ -122,10 +124,10 @@ function Highlights({ trips }: { trips: readonly Trip[] }) {
             )}
             <span className="highlight-shade" />
             <span className="highlight-text">
-              <span className="highlight-meta">{formatDays(trip.days)}</span>
+              <span className="highlight-meta">{dict.days(trip.days)}</span>
               <span className="highlight-title">{trip.title}</span>
               <span className="highlight-summary">{trip.summary}</span>
-              <span className="pill pill-light">See the day</span>
+              <span className="pill pill-light">{dict.home.seeTrip}</span>
             </span>
           </Link>
         ))}
@@ -134,21 +136,21 @@ function Highlights({ trips }: { trips: readonly Trip[] }) {
   );
 }
 
-function Included() {
+function Included({ dict }: { dict: Dictionary }) {
   return (
     <section className="section included">
-      <p className="eyebrow">Included</p>
+      <p className="eyebrow">{dict.home.includedEyebrow}</p>
       <h2 className="title-center">
-        What <em>every trip</em> includes
+        <Rich text={dict.home.includedTitle} />
       </h2>
       <ol className="numbered">
         {INCLUDED.map((item, index) => (
-          <li key={item.title} className="numbered-row">
+          <li key={item.key} className="numbered-row">
             <span className="numbered-index">{String(index + 1).padStart(2, "0")}</span>
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
+            <h3>{dict.included[item.key].title}</h3>
+            <p>{dict.included[item.key].text}</p>
             <div className="numbered-photo">
-              <Photo src={item.photo.src} alt={item.photo.alt} position={item.photo.position} sizes="260px" />
+              <Photo src={item.photo.src} alt={dict.alts[item.photo.name]} position={item.photo.position} sizes="260px" />
             </div>
           </li>
         ))}
@@ -158,22 +160,22 @@ function Included() {
 }
 
 /** Everything that depends on the database: highlights and the list of activities. */
-async function TripsContent() {
-  const trips = await getTrips();
-  const featured = trips.filter((trip) => trip.kind === "excursion" && trip.featured).slice(0, 2);
+async function TripsContent({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
+  const trips = await getTrips(locale);
+  // Trips marked "featured" in the dashboard (none today: the section is then hidden).
+  const featured = trips.filter((trip) => trip.featured).slice(0, 2);
 
   return (
     <>
-      <Highlights trips={featured} />
+      <Highlights trips={featured} locale={locale} />
       <section className="section activities-section" id="activities">
-        <p className="eyebrow">Activities</p>
+        <p className="eyebrow">{dict.home.activitiesEyebrow}</p>
         <h2 className="title-center">
-          Choose your <em>day out</em> or your <em>trek</em>
+          <Rich text={dict.home.activitiesTitle} />
         </h2>
-        <p className="lede-center">
-          {countWord(trips.length)} activities, all starting in Ouirgane.
-        </p>
-        <ActivityGrid activities={trips.map(toActivity)} />
+        <p className="lede-center">{dict.home.activitiesLede(trips.length)}</p>
+        <ActivityGrid activities={trips.map((trip) => toActivity(trip, dict))} locale={locale} />
         <ScrollToHash />
       </section>
     </>
@@ -185,20 +187,21 @@ async function OrganizationJsonLd() {
   return <JsonLd data={organizationSchema(await getSiteSettings())} />;
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { locale, dict } = await getI18n();
   return (
     <>
       <Suspense>
         <OrganizationJsonLd />
       </Suspense>
-      <Hero />
+      <Hero locale={locale} />
       <main id="content">
-        <About />
+        <About dict={dict} />
         <Suspense fallback={<section className="section loading" id="activities" />}>
-          <TripsContent />
+          <TripsContent locale={locale} />
         </Suspense>
-        <Included />
-        <Conditions />
+        <Included dict={dict} />
+        <Conditions locale={locale} />
       </main>
     </>
   );

@@ -1,15 +1,48 @@
-import type { FormTab } from "@/components/shared/form-tabs";
-import { baseExperienceSchema, type PricingTier } from "@/modules/experiences/experience.schema";
+import type { TFunction } from "i18next";
+import type { FieldTabs, FormTab } from "@/components/shared/form-tabs";
+import {
+  baseExperienceSchema,
+  experienceTranslationsSchema,
+  TRANSLATION_LOCALES,
+  type ExperienceTranslation,
+  type ExperienceTranslations,
+  type PricingTier,
+  type TranslationLocale,
+} from "@/modules/experiences/experience.schema";
 import type { ExperienceDTO, ExperienceType } from "@/types/entities";
 import type { GalleryItem, ImageValue } from "@/types/images";
 import { changedFields } from "@/utils/diff";
 import { toFormData } from "@/utils/form-data";
 import { toImageList, toStringList } from "@/utils/images";
 import { toPricingTiers } from "@/utils/pricing";
-import { optionalText } from "@/utils/validation";
+import { issueMessage, optionalText, type FieldErrors } from "@/utils/validation";
 
 /** One editable row of the "price by group size" table (strings as typed). */
 export type PricingRow = { key: string; minPeople: string; maxPeople: string; price: string };
+
+/** Translated texts of the public site (Translations tab), in the order of the panel. */
+export const TRANSLATION_FIELDS = [
+  "title",
+  "description",
+  "startPoint",
+  "itinerary",
+  "included",
+  "imageAlt",
+  "metaTitle",
+  "metaDescription",
+] as const satisfies readonly (keyof ExperienceTranslation)[];
+export type TranslationField = (typeof TRANSLATION_FIELDS)[number];
+
+/** One language of the Translations tab, as typed (itinerary: one day per line). */
+export type TranslationValues = Record<TranslationField, string>;
+
+/** Error key and element id suffix of a translated field: "translations.fr.title". */
+export const translationKey = (locale: TranslationLocale, field: TranslationField) =>
+  `translations.${locale}.${field}`;
+
+const TRANSLATION_KEYS = TRANSLATION_LOCALES.flatMap((locale) =>
+  TRANSLATION_FIELDS.map((field) => translationKey(locale, field)),
+);
 
 /** Raw form state (strings as typed by the user). */
 export type ExperienceFormValues = {
@@ -33,10 +66,12 @@ export type ExperienceFormValues = {
   slug: string;
   metaTitle: string;
   metaDescription: string;
+  /** French and Spanish texts (empty: the site shows the English one). */
+  translations: Record<TranslationLocale, TranslationValues>;
 };
 
 /** Field order, tab by tab: used to open the first invalid tab and focus its first invalid control. */
-export const EXPERIENCE_FIELDS = [
+const BASE_FIELDS = [
   "title",
   "type",
   "description",
@@ -60,7 +95,9 @@ export const EXPERIENCE_FIELDS = [
   "ogImage",
 ] as const;
 
-export const EXPERIENCE_FIELD_TABS: Record<(typeof EXPERIENCE_FIELDS)[number], FormTab> = {
+export const EXPERIENCE_FIELDS: readonly string[] = [...BASE_FIELDS, ...TRANSLATION_KEYS];
+
+const BASE_FIELD_TABS: Record<(typeof BASE_FIELDS)[number], FormTab> = {
   title: "general",
   type: "general",
   description: "general",
@@ -84,9 +121,17 @@ export const EXPERIENCE_FIELD_TABS: Record<(typeof EXPERIENCE_FIELDS)[number], F
   ogImage: "seo",
 };
 
-export const EXPERIENCE_TABS = ["general", "program", "images", "seo"] as const satisfies readonly FormTab[];
+export const EXPERIENCE_FIELD_TABS: FieldTabs = {
+  ...BASE_FIELD_TABS,
+  // A 422 from the API names the whole object: it still opens the right tab.
+  translations: "translations",
+  ...Object.fromEntries(TRANSLATION_KEYS.map((key) => [key, "translations" as const])),
+};
 
-const fieldsSchema = baseExperienceSchema.omit({ images: true, ogImage: true });
+export const EXPERIENCE_TABS = ["general", "program", "images", "seo", "translations"] as const satisfies readonly FormTab[];
+
+// Translations are validated on their own (validateTranslations), with one error per translated field.
+const fieldsSchema = baseExperienceSchema.omit({ images: true, ogImage: true, translations: true });
 
 /**
  * Text fields validated with the backend schema itself (files are validated by
@@ -129,7 +174,61 @@ export function toFormValues(experience?: ExperienceDTO): ExperienceFormValues {
     slug: experience?.slug ?? "",
     metaTitle: experience?.metaTitle ?? "",
     metaDescription: experience?.metaDescription ?? "",
+    translations: toTranslationValues(experience?.translations),
   };
+}
+
+/** Stored translations (any JSON) -> the Translations tab's strings. */
+function toTranslationValues(stored: unknown): Record<TranslationLocale, TranslationValues> {
+  const parsed = experienceTranslationsSchema.safeParse(stored ?? {});
+  const data: ExperienceTranslations = parsed.success ? parsed.data : {};
+  const valuesOf = (translation: ExperienceTranslation = {}): TranslationValues => ({
+    title: translation.title ?? "",
+    description: translation.description ?? "",
+    startPoint: translation.startPoint ?? "",
+    itinerary: (translation.itinerary ?? []).join("\n"),
+    included: translation.included ?? "",
+    imageAlt: translation.imageAlt ?? "",
+    metaTitle: translation.metaTitle ?? "",
+    metaDescription: translation.metaDescription ?? "",
+  });
+  return { fr: valuesOf(data.fr), es: valuesOf(data.es) };
+}
+
+/**
+ * The Translations tab as the API expects it: empty fields and empty languages are
+ * left out, so `{}` means "no translation" (the site then shows the English texts).
+ */
+export function toTranslationsCandidate(values: ExperienceFormValues) {
+  const result: Record<string, Record<string, string | string[]>> = {};
+  for (const locale of TRANSLATION_LOCALES) {
+    const typed = values.translations[locale];
+    const translation: Record<string, string | string[]> = {};
+    for (const field of TRANSLATION_FIELDS) {
+      if (field === "itinerary") {
+        const lines = toLines(typed.itinerary);
+        if (lines.length > 0) translation.itinerary = lines;
+      } else if (typed[field].trim()) {
+        translation[field] = typed[field];
+      }
+    }
+    if (Object.keys(translation).length > 0) result[locale] = translation;
+  }
+  return result;
+}
+
+type TranslationsResult = { success: true; data: ExperienceTranslations } | { success: false; errors: FieldErrors };
+
+/** Validates the Translations tab with the backend schema; errors are keyed "translations.fr.title". */
+export function validateTranslations(values: ExperienceFormValues, t: TFunction<"common">): TranslationsResult {
+  const result = experienceTranslationsSchema.safeParse(toTranslationsCandidate(values), { reportInput: true });
+  if (result.success) return { success: true, data: result.data };
+  const errors: FieldErrors = {};
+  for (const issue of result.error.issues) {
+    const [locale, field] = issue.path;
+    errors[`translations.${String(locale)}.${String(field)}`] ??= issueMessage(issue, t);
+  }
+  return { success: false, errors };
 }
 
 export const toGallery = (experience?: ExperienceDTO): GalleryItem[] =>
@@ -188,7 +287,12 @@ export function toCandidate(values: ExperienceFormValues) {
 }
 
 /** POST /api/admin/experiences: text fields + `images` (same key, in order) + optional `ogImage`. */
-export function toCreateFormData(data: ExperienceFields, gallery: readonly GalleryItem[], og: ImageValue | null) {
+export function toCreateFormData(
+  data: ExperienceFields,
+  translations: ExperienceTranslations,
+  gallery: readonly GalleryItem[],
+  og: ImageValue | null,
+) {
   return toFormData(
     {
       title: data.title,
@@ -210,6 +314,7 @@ export function toCreateFormData(data: ExperienceFields, gallery: readonly Galle
       slug: data.slug,
       metaTitle: data.metaTitle,
       metaDescription: data.metaDescription,
+      translations: Object.keys(translations).length > 0 ? JSON.stringify(translations) : undefined,
     },
     {
       images: gallery.flatMap((item) => (item.kind === "new" ? [item.file] : [])),
@@ -222,9 +327,15 @@ export function toCreateFormData(data: ExperienceFields, gallery: readonly Galle
  * PATCH /api/admin/experiences/:id (JSON): only the changed fields. An empty
  * slug keeps the current one; a cleared text field is sent as "" to clear it.
  * Removing every tier sends `pricing: []` with the typed `priceFrom`.
- * Images are existing paths only, in the new order.
+ * Images are existing paths only, in the new order. Translations are sent whole
+ * when any of them changed (`{}` clears them).
  */
-export function toUpdateChanges(experience: ExperienceDTO, data: ExperienceFields, gallery: readonly GalleryItem[]) {
+export function toUpdateChanges(
+  experience: ExperienceDTO,
+  data: ExperienceFields,
+  translations: ExperienceTranslations,
+  gallery: readonly GalleryItem[],
+) {
   const tiers = data.pricing ?? [];
   const baseline = {
     title: experience.title,
@@ -276,7 +387,9 @@ export function toUpdateChanges(experience: ExperienceDTO, data: ExperienceField
   const changes = changedFields(baseline, current);
   // `changedFields` compares arrays item by item: compare tiers by value.
   if (JSON.stringify(baseline.pricing) === JSON.stringify(current.pricing)) delete changes.pricing;
-  return changes;
+  // Same normalisation on both sides (empty fields left out), then compared by value.
+  const savedTranslations = toTranslationsCandidate(toFormValues(experience));
+  return JSON.stringify(savedTranslations) === JSON.stringify(translations) ? changes : { ...changes, translations };
 }
 
 /** Bytes of the new files sent with the request. */

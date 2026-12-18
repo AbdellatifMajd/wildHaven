@@ -3,28 +3,36 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV } from "./content";
+import { getDictionary, localePath, splitLocale, type Locale } from "./i18n";
 
-function NavLinkList({ pathname }: { pathname?: string }) {
+function NavLinkList({ locale, pathname }: { locale: Locale; pathname?: string }) {
+  const dict = getDictionary(locale);
+  // "/fr/treks" and "/treks" are both the "Treks" page.
+  const current = pathname === undefined ? undefined : splitLocale(pathname).path;
   return (
     <div className="nav-links">
       {NAV.map((item) => (
-        <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
-          {item.label}
+        <Link
+          key={item.href}
+          href={localePath(locale, item.href)}
+          aria-current={current === item.href ? "page" : undefined}
+        >
+          {dict.nav[item.key]}
         </Link>
       ))}
     </div>
   );
 }
 
-export function NavLinks() {
-  return <NavLinkList pathname={usePathname()} />;
+export function NavLinks({ locale }: { locale: Locale }) {
+  return <NavLinkList locale={locale} pathname={usePathname()} />;
 }
 
 /**
  * The same links without the current page marked. With Cache Components,
  * usePathname() suspends on pages whose slug is only known at request time
- * (/excursions/<slug>, /treks/<slug>): this is the <Suspense> fallback meanwhile.
+ * (/treks/<slug>): this is the <Suspense> fallback meanwhile.
  */
-export function NavLinksFallback() {
-  return <NavLinkList />;
+export function NavLinksFallback({ locale }: { locale: Locale }) {
+  return <NavLinkList locale={locale} />;
 }

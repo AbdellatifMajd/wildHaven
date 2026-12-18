@@ -30,7 +30,7 @@ export function ParallaxHero({ className, children }: { className: string; child
  * as soon as they scroll up, so "Book a trip" stays one gesture away on long pages.
  * With reduced motion it simply stays (CSS drops the transition).
  */
-export function StickyNav({ children }: { children: ReactNode }) {
+export function StickyNav({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export function StickyNav({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <nav ref={ref} className="nav" aria-label="Main" data-hidden="false">
+    <nav ref={ref} className="nav" aria-label={label} data-hidden="false">
       {children}
     </nav>
   );

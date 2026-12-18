@@ -138,7 +138,8 @@
     "images": "Images",
     "seo": "SEO",
     "hasErrors": "contains errors",
-    "program": "Program"
+    "program": "Program",
+    "translations": "Translations"
   },
   "uploader": {
     "dropSingle": "Drag and drop an image here",

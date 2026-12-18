@@ -37,19 +37,32 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
 
 ## Site public et sous-domaine
 
-- **Deux layouts racines** : `src/app/(site)` (site public, anglais, `site.css` repris de
-  l'ancien site, polices auto-hébergées) et `src/app/(dashboard)` (dashboard, Tailwind).
+- **Deux layouts racines** : `src/app/(site)/[lang]` (site public en anglais, français et
+  espagnol, `site.css` repris de l'ancien site, polices auto-hébergées) et `src/app/(dashboard)` (dashboard, Tailwind).
   Les styles ne se mélangent pas. `src/app/global-not-found.tsx` sert les 404.
 - **Hôtes** (`src/proxy.ts`) : sur `ADMIN_URL`, `/` redirige vers `/admin` et les pages
   du site renvoient vers le domaine principal. Sur le domaine principal, `/admin` et
   `/login` redirigent vers `ADMIN_URL`, et `/api/admin/*` et `/api/auth/*` répondent 404.
   Le cookie de session est posé sur l'hôte admin uniquement. Derrière un reverse proxy,
   l'en-tête `Host` (ou `X-Forwarded-Host`) d'origine doit être transmis.
+- **Langues** : anglais sans préfixe (`/treks`), français sous `/fr` et espagnol sous `/es`
+  (`/fr/treks`). `src/proxy.ts` réécrit les chemins sans préfixe vers `/en/…` et redirige
+  `/en/…` (308) vers l'URL sans préfixe : seuls `en`, `fr` et `es` atteignent `[lang]`
+  (`dynamicParams` n'existe pas avec Cache Components). Textes fixes :
+  `src/components/site/i18n/{en,fr,es}.ts` (l'anglais est la référence : une clé manquante
+  casse le build). Dans un titre, `*mot*` = accent italique, `\n` = retour à la ligne
+  (`<Rich>`). Sélecteur EN · FR · ES dans l'en-tête. Le message de réservation (WhatsApp,
+  email) est rédigé dans la langue du visiteur. La page 404 globale reste en anglais.
+- **Textes des voyages traduits** : colonne `translations` (JSON
+  `{ fr?: {...}, es?: {...} }` : titre, description, départ, jour par jour, inclus, texte
+  alternatif, titre et description SEO), onglet « Traductions » du formulaire
+  d'expérience. Un champ vide affiche le texte anglais. Sans SEO traduit, une page traduite
+  utilise son titre et son résumé traduits.
 - **Données** : les pages lisent la base via `src/components/site/data.ts` (`use cache`,
   tags `experiences` et `settings`). Les routes admin qui modifient une expérience ou les
   paramètres appellent `refreshPublicSite` (`src/lib/cache.ts`) : le changement est
-  visible au chargement suivant. Les textes fixes (guide, conditions, diaporama) sont dans
-  `src/components/site/content.ts`.
+  visible au chargement suivant. La structure des textes fixes (photos, sections) est dans
+  `src/components/site/content.ts`, les mots dans `src/components/site/i18n/`.
 - **Réservation** : avec un voyage choisi, le formulaire crée une réservation
   (`POST /api/bookings`, visible dans Réservations) ; « pas encore sûr » crée un message
   (`POST /api/contact`). WhatsApp et l'email restent proposés.
@@ -58,9 +71,9 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
   (honeypot) rempli et limitent chaque IP à 5 envois par formulaire toutes les 10 minutes
   (compteur en mémoire : suffisant pour un seul conteneur ; Caddy remplace
   `X-Forwarded-For`, l'IP n'est donc pas falsifiable).
-- **Référencement** : `src/app/robots.ts` et `src/app/sitemap.ts` (les 4 pages publiques et
-  une page par voyage publié, `/excursions/<slug>` et `/treks/<slug>`, lue à la requête).
-  `src/components/site/seo.ts` construit les métadonnées (canonique, Open Graph, Twitter) et
+- **Référencement** : `src/app/robots.ts` et `src/app/sitemap.ts` (les pages publiques et
+  une page par voyage publié, dans les 3 langues avec leurs liens `hreflang`, lue à la requête).
+  `src/components/site/seo.ts` construit les métadonnées (canonique, `hreflang`, Open Graph, Twitter) et
   le JSON-LD (TravelAgency, TouristTrip sans prix, BreadcrumbList). Les champs SEO d'une
   expérience (titre, description, image Open Graph) servent à sa page. Un voyage inconnu,
   non publié ou du mauvais type reçoit un vrai 404 depuis `src/proxy.ts` (avec Cache
@@ -81,16 +94,26 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
   coordonnées de `data/site.json`. Les prix en livres sont convertis à
   **1 £ = 12,5 MAD**, arrondis à 10 MAD (ex. 90 £ → 1 130 MAD). Un slug déjà présent en
   base n'est pas modifié. Les photos sont dans `public/images/photos/`.
+- `…_treks_from_trekking_page` (18/12/2026, décision du propriétaire) : le site ne
+  montre plus que les 9 treks de la page « Trekking Atlas Mountains »
+  d'imlil-treks-toubkal.com, avec ses titres, son ordre et ses points de départ, sans
+  prix (`pricing` vide, `priceFrom` = 0) et sans niveau quand la page n'en donne pas.
+  Les treks sont mis à jour sur place (mêmes id, les réservations restent liées). Les
+  excursions sont supprimées, sauf celles qui ont des réservations, seulement
+  dépubliées. `/excursions` et `/excursions/*` redirigent vers `/treks`.
+- `…_trip_translations` : colonne `translations` et textes français et espagnols des
+  9 treks (traduction fidèle des textes anglais, sans fait nouveau). À relire par le
+  propriétaire.
 - `priceFrom` est calculé par le service : le plus bas des tarifs s'il y en a.
 
 ### Points à confirmer avec le propriétaire avant la mise en ligne
 
-Repris de l'ancien site : transferts depuis Ouirgane pour les cinq treks qui partent
-ailleurs ; prix (convertis en dirhams ici) ; téléphones et email (ce sont ceux d'Imlil
+Repris de l'ancien site : prix (convertis en dirhams ici) ; téléphones et email (ce sont ceux d'Imlil
 Treks) ; dîners du circuit bien-être de 8 jours ; visites de la mosquée de Tin Mal
 (séisme de 2023) ; droit d'utiliser les photos (visages de clients) ; deux photos qui
 semblent être des images de banque (`atlas-mountains-valley-trek.jpg`,
-`atlas-morocco-well-being.jpg`).
+`atlas-morocco-well-being.jpg`) ; relecture des traductions françaises et espagnoles
+(site et voyages) par une personne de langue maternelle.
 
 ## Mise en production (Docker)
 

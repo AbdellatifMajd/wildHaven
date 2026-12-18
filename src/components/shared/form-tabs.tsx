@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /** Every tab, in display order. A form shows `DEFAULT_TABS` unless it passes `tabs`. */
-export const FORM_TABS = ["general", "program", "images", "seo"] as const;
+export const FORM_TABS = ["general", "program", "images", "seo", "translations"] as const;
 export type FormTab = (typeof FORM_TABS)[number];
 export const DEFAULT_TABS: readonly FormTab[] = ["general", "images", "seo"];
 
@@ -35,7 +35,7 @@ type FormTabsProps = {
 };
 
 /**
- * Tabs (General / [Program] / Images / SEO) of one single form. Every panel stays mounted and is
+ * Tabs (General / [Program] / Images / SEO / [Translations]) of one single form. Every panel stays mounted and is
  * hidden with CSS, so switching tabs never resets fields, the editor, the selected
  * files or the image order. Navigation is never blocked by an invalid field.
  */

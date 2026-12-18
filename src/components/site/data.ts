@@ -3,8 +3,10 @@ import { connection } from "next/server";
 import type { Experience } from "@prisma/client";
 import { CACHE_TAGS } from "@/lib/cache";
 import { experienceService } from "@/modules/experiences";
+import { experienceTranslationsSchema, type ExperienceTranslations } from "@/modules/experiences/experience.schema";
 import { settingsService } from "@/modules/settings";
 import { toImageList, toStringList } from "@/utils/images";
+import type { Locale } from "./i18n";
 
 /**
  * Data of the public site. Server-only: imports Prisma.
@@ -17,6 +19,10 @@ import { toImageList, toStringList } from "@/utils/images";
  *
  * Prices are not shown on the public site (owner's choice): `Trip` leaves out
  * `pricing`, `priceFrom` and `childrenDiscount`, so they never reach the browser.
+ *
+ * Texts are in English in the main columns, in French and Spanish in `translations`:
+ * the cache keeps every language and `getTrips(locale)` picks one, field by field
+ * (a missing translation shows the English text).
  */
 
 export type Trip = {
@@ -42,6 +48,9 @@ export type Trip = {
   updatedAt: string;
 };
 
+/** A trip in English, with its French and Spanish texts (what the cache stores). */
+type TripSource = { trip: Trip; translations: ExperienceTranslations };
+
 function toTrip(row: Experience): Trip {
   const images = toImageList(row.images);
   const image = images[0] ?? row.ogImage;
@@ -66,12 +75,40 @@ function toTrip(row: Experience): Trip {
   };
 }
 
-async function cachedTrips(): Promise<Trip[]> {
+const toSource = (row: Experience): TripSource => {
+  // A malformed value (edited by hand in the database) only loses the translations.
+  const translations = experienceTranslationsSchema.safeParse(row.translations ?? {});
+  return { trip: toTrip(row), translations: translations.success ? translations.data : {} };
+};
+
+/** The trip in `locale`: each translated field that is filled in replaces the English one. */
+function localize({ trip, translations }: TripSource, locale: Locale): Trip {
+  const t = locale === "en" ? undefined : translations[locale];
+  if (!t) return trip;
+  const text = (value: string | undefined, english: string) => (value?.trim() ? value : english);
+  return {
+    ...trip,
+    title: text(t.title, trip.title),
+    summary: text(t.description, trip.summary),
+    startPoint: text(t.startPoint, trip.startPoint),
+    itinerary: t.itinerary?.length ? t.itinerary : trip.itinerary,
+    included: text(t.included, trip.included),
+    photo: trip.photo && { ...trip.photo, alt: text(t.imageAlt, trip.photo.alt) },
+    // Without its own SEO texts, a translated page uses its translated title and summary,
+    // never the English SEO texts.
+    metaTitle: text(t.metaTitle, t.title?.trim() ? "" : trip.metaTitle),
+    metaDescription: text(t.metaDescription, t.description?.trim() ? "" : trip.metaDescription),
+  };
+}
+
+async function cachedTrips(): Promise<TripSource[]> {
   "use cache";
   cacheLife("max");
   cacheTag(CACHE_TAGS.experiences);
   const rows = await experienceService.listPublished();
-  return rows.map(toTrip);
+  // The site shows only treks (owner's decision, 2026-12-18): /excursions redirects to /treks
+  // (next.config.ts), so an excursion published from the dashboard would have no page.
+  return rows.filter((row) => row.type === "TOUR").map(toSource);
 }
 
 async function cachedSiteSettings() {
@@ -81,15 +118,15 @@ async function cachedSiteSettings() {
   return settingsService.get();
 }
 
-/** Published trips, in display order. */
-export async function getTrips() {
+/** Published trips, in display order, with their texts in `locale`. */
+export async function getTrips(locale: Locale) {
   await connection();
-  return cachedTrips();
+  return (await cachedTrips()).map((source) => localize(source, locale));
 }
 
-/** The published trip shown at /excursions/<slug> or /treks/<slug>, or null (wrong kind, unknown or unpublished). */
-export async function getTrip(kind: Trip["kind"], slug: string) {
-  const trips = await getTrips();
+/** The published trip shown at /treks/<slug> (in `locale`), or null (wrong kind, unknown or unpublished). */
+export async function getTrip(kind: Trip["kind"], slug: string, locale: Locale) {
+  const trips = await getTrips(locale);
   return trips.find((trip) => trip.slug === slug && trip.kind === kind) ?? null;
 }
 

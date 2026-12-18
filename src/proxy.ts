@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt";
 import { AUTH_COOKIE } from "@/lib/auth/cookie";
+import { DEFAULT_LOCALE, isLocale } from "@/components/site/i18n/config";
 import { experienceService } from "@/modules/experiences";
 
 /**
@@ -9,6 +10,9 @@ import { experienceService } from "@/modules/experiences";
  * - the dashboard on ADMIN_URL (e.g. https://admin.wildheaven.ma): /admin/*, /login
  *   and the admin/auth APIs. Its `/` redirects to /admin.
  * Without ADMIN_URL (local development), every path is served on every host.
+ *
+ * Public pages live in app/(site)/[lang]: /fr/… and /es/… are served as they are,
+ * English has no prefix (/treks is rewritten to /en/treks) and /en/… redirects to it.
  */
 const originOf = (value: string | undefined) => {
   try {
@@ -44,8 +48,22 @@ const requestHost = (req: NextRequest) =>
 const redirectTo = (origin: string, req: NextRequest, pathname = req.nextUrl.pathname) =>
   NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, origin), 308);
 
-/** Trip pages of the public site: /excursions/<slug> and /treks/<slug>. */
-const TRIP_PAGE = /^\/(excursions|treks)\/([^/]+)\/?$/;
+/** Pages of the public site: everything but the dashboard, the APIs and Next.js's own paths (dev tools, HMR). */
+const isSitePage = (path: string) =>
+  !isDashboardPage(path) &&
+  path !== "/api" &&
+  !path.startsWith("/api/") &&
+  !path.startsWith("/_next/") &&
+  !path.startsWith("/__next");
+
+/** "fr" for /fr/treks, null for /treks or /fresh. */
+function localePrefix(path: string) {
+  const segment = /^\/([a-z]{2})(?=\/|$)/.exec(path)?.[1];
+  return isLocale(segment) ? segment : null;
+}
+
+/** Trip pages of the public site, without the language prefix: /treks/<slug> (/excursions/* redirects to /treks, next.config.ts). */
+const TRIP_PAGE = /^\/treks\/([^/]+)\/?$/;
 
 /**
  * With Cache Components a page sends its static shell (status 200) before it reads
@@ -57,10 +75,7 @@ async function isMissingTrip(path: string) {
   const match = TRIP_PAGE.exec(path);
   if (!match) return false;
   try {
-    return !(await experienceService.isPublished(
-      decodeURIComponent(match[2]),
-      match[1] === "excursions" ? "EXCURSION" : "TOUR",
-    ));
+    return !(await experienceService.isPublished(decodeURIComponent(match[1]), "TOUR"));
   } catch {
     return false;
   }
@@ -82,8 +97,18 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  // Any unmatched path renders app/global-not-found.tsx with a 404 status.
-  if (await isMissingTrip(path)) return NextResponse.rewrite(new URL("/404", req.url));
+  if (isSitePage(path)) {
+    const prefix = localePrefix(path);
+    // English has a single URL: /en/treks -> /treks.
+    if (prefix === DEFAULT_LOCALE) return redirectTo(SITE_ORIGIN ?? req.nextUrl.origin, req, path.slice(3) || "/");
+    const locale = prefix ?? DEFAULT_LOCALE;
+    const pagePath = prefix ? path.slice(3) || "/" : path;
+    // /<locale>/404 matches no page: it renders app/global-not-found.tsx with a 404 status.
+    if (await isMissingTrip(pagePath)) return NextResponse.rewrite(new URL(`/${locale}/404`, req.url));
+    if (prefix) return NextResponse.next();
+    // Only en, fr and es reach app/(site)/[lang]: any other first segment is an English path (or a 404).
+    return NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}${path === "/" ? "" : path}${req.nextUrl.search}`, req.url));
+  }
 
   if (!path.startsWith("/api/admin/")) return NextResponse.next();
 

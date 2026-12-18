@@ -57,12 +57,30 @@ h1 em,h2 em,h3 em{font-family:var(--serif);font-style:italic;font-weight:400;tex
 .brand{display:flex;align-items:center;gap:10px;justify-self:center;color:var(--green);text-decoration:none;font:600 15px var(--sans);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
 .logo-mark{width:34px;height:34px;flex:none}
 .logo-big{width:64px;height:64px;color:var(--gold-light)}
-.nav-cta{justify-self:end;min-height:40px;padding:0 20px;font-size:14px}
+.nav-end{justify-self:end;display:flex;align-items:center;gap:14px}
+.nav-cta{min-height:40px;padding:0 20px;font-size:14px;white-space:nowrap}
+.cta-short{display:none}
+/* Language links: EN · FR · ES, the current one underlined in gold like the nav links. */
+.lang{display:flex;margin:0;padding:0;list-style:none;font-size:12.5px;font-weight:600;letter-spacing:.08em}
+.lang a{display:block;padding:9px 6px;color:var(--grey);text-decoration:none;border-bottom:1.5px solid transparent}
+.lang a:hover{color:var(--ink);border-color:var(--line)}
+.lang a[aria-current]{color:var(--green);border-color:var(--gold)}
 @media (max-width:860px){
-  .nav{grid-template-columns:1fr auto;grid-template-areas:"brand cta" "links links";padding-top:10px;padding-bottom:0}
+  .nav{grid-template-columns:1fr auto;grid-template-areas:"brand cta" "links lang";padding-top:10px;padding-bottom:0}
   .brand{grid-area:brand;justify-self:start;font-size:14px;letter-spacing:.16em}
-  .nav-cta{grid-area:cta}
+  /* The languages move to the links row, the button stays next to the brand. */
+  .nav-end{display:contents}
+  .nav-cta{grid-area:cta;justify-self:end}
+  .lang{grid-area:lang;justify-self:end}
   .nav-links{grid-area:links;width:100%;overflow-x:auto;white-space:nowrap;gap:22px;font-size:13.5px}
+}
+/* Phones: "Réserver un voyage" and "Reservar un viaje" do not fit next to the brand. */
+@media (max-width:560px){
+  .nav{column-gap:12px}
+  .cta-long{display:none}
+  .cta-short{display:inline}
+  .nav-links{gap:16px}
+  .lang a{padding-inline:4px}
 }
 
 /* ---------- heroes ---------- */

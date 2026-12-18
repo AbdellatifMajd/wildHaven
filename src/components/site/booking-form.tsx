@@ -6,7 +6,7 @@ import { createBookingSchema } from "@/modules/bookings/booking.schema";
 import { createContactMessageSchema } from "@/modules/contact-messages/contact-message.schema";
 import { telHref, whatsappUrl } from "@/utils/phone";
 import { HONEYPOT_FIELD } from "@/utils/honeypot";
-import { formatDays } from "./format";
+import { getDictionary, type Dictionary, type Locale } from "./i18n";
 
 export type BookingTrip = {
   id: string;
@@ -37,16 +37,11 @@ const MAX_PEOPLE = 15;
 /** Order used to focus the first invalid field. */
 const FIELDS: readonly Field[] = ["trip", "date", "adults", "children", "name", "email", "phone", "note"];
 
-const MESSAGES: Record<Field, string> = {
-  trip: "Please choose a trip.",
-  date: "Please choose a date, today or later.",
-  adults: `Please choose between 1 and ${MAX_PEOPLE} adults.`,
-  children: `Please choose between 0 and ${MAX_PEOPLE} children.`,
-  name: "Please write your name.",
-  email: "Please write a valid email address.",
-  phone: "Please write a phone number we can call (6 to 20 characters).",
-  note: "Your message is too long (1,000 characters at most).",
-};
+/** Error message of each field, in the dictionary's language. */
+function fieldMessages(dict: Dictionary): Record<Field, string> {
+  const { errors } = dict.booking;
+  return { ...errors, adults: errors.adults(MAX_PEOPLE), children: errors.children(MAX_PEOPLE) };
+}
 
 /** Field names of the booking and contact APIs → form fields. */
 const API_FIELDS: Record<string, Field> = {
@@ -61,33 +56,26 @@ const API_FIELDS: Record<string, Field> = {
   message: "note",
 };
 
-function toErrors(fields: readonly PropertyKey[]): Errors {
+function toErrors(fields: readonly PropertyKey[], messages: Record<Field, string>): Errors {
   const errors: Errors = {};
   for (const key of fields) {
     const field = API_FIELDS[String(key)];
-    if (field) errors[field] ??= MESSAGES[field];
+    if (field) errors[field] ??= messages[field];
   }
   return errors;
 }
 
-const longDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
-
-function buildMessage(values: Values, tripTitle?: string) {
-  const total = values.adults + values.children;
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  const who =
-    values.children > 0
-      ? `${total} people (${plural(values.adults, "adult", "adults")} and ${plural(values.children, "child", "children")})`
-      : plural(total, "person", "people");
-  const name = values.name.trim();
-  const note = values.note.trim();
-  return (
-    `Hello, we are ${who} and we are interested in ${tripTitle ? `"${tripTitle}"` : "a trip"} from Ouirgane. ` +
-    (values.date ? `We would like to come on ${longDate.format(new Date(values.date))}.` : "We have not fixed our dates yet.") +
-    " Can you help us plan it?" +
-    (name ? ` My name is ${name}.` : "") +
-    (note ? `\n\n${note}` : "")
-  );
+/** The message shown under the form and sent on WhatsApp or by email, in the page's language. */
+function buildMessage(dict: Dictionary, values: Values, tripTitle?: string) {
+  const longDate = new Intl.DateTimeFormat(dict.dateLocale, { dateStyle: "long", timeZone: "UTC" });
+  return dict.booking.message({
+    adults: values.adults,
+    children: values.children,
+    trip: tripTitle,
+    date: values.date ? longDate.format(new Date(values.date)) : undefined,
+    name: values.name.trim(),
+    note: values.note.trim(),
+  });
 }
 
 /** Today as yyyy-mm-dd in the visitor's time zone (empty while prerendering). */
@@ -101,21 +89,24 @@ function Stepper({
   id,
   value,
   min,
-  label,
+  fewer,
+  more,
   onChange,
   invalid,
 }: {
   id: string;
   value: number;
   min: number;
-  label: string;
+  /** Labels of the − and + buttons: "Fewer adults", "More adults". */
+  fewer: string;
+  more: string;
   onChange: (value: number) => void;
   invalid: boolean;
 }) {
   const clamp = (n: number) => Math.min(MAX_PEOPLE, Math.max(min, n));
   return (
     <div className="stepper">
-      <button type="button" aria-label={`Fewer ${label}`} onClick={() => onChange(clamp(value - 1))}>
+      <button type="button" aria-label={fewer} onClick={() => onChange(clamp(value - 1))}>
         −
       </button>
       <input
@@ -129,7 +120,7 @@ function Stepper({
         aria-describedby={invalid ? `${id}-error` : undefined}
         onChange={(event) => onChange(clamp(Number.parseInt(event.target.value, 10) || min))}
       />
-      <button type="button" aria-label={`More ${label}`} onClick={() => onChange(clamp(value + 1))}>
+      <button type="button" aria-label={more} onClick={() => onChange(clamp(value + 1))}>
         +
       </button>
     </div>
@@ -142,11 +133,17 @@ export function BookingForm({
   trips,
   contacts,
   initialTrip = "",
+  locale,
 }: {
+  /** Titles in the page's language. */
   trips: readonly BookingTrip[];
   contacts: Contacts;
   initialTrip?: string;
+  locale: Locale;
 }) {
+  const dict = getDictionary(locale);
+  const text = dict.booking;
+  const messages = fieldMessages(dict);
   const uid = useId();
   const fieldId = (field: Field) => `${uid}-${field}`;
   const today = useSyncExternalStore(noSubscription, localToday, () => "");
@@ -168,8 +165,8 @@ export function BookingForm({
   const [sent, setSent] = useState<Sent | null>(null);
 
   const trip = trips.find((item) => item.slug === values.trip);
-  const message = buildMessage(values, trip?.title);
-  const subject = trip ? `Booking request: ${trip.title}` : "Booking request";
+  const message = buildMessage(dict, values, trip?.title);
+  const subject = text.subject(trip?.title);
 
   const set = <K extends Field>(field: K, value: Values[K]) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -219,7 +216,7 @@ export function BookingForm({
         };
 
     if (!request.parsed.success) {
-      showErrors(toErrors(request.parsed.error.issues.map((issue) => issue.path[0] ?? "")));
+      showErrors(toErrors(request.parsed.error.issues.map((issue) => issue.path[0] ?? ""), messages));
       return;
     }
 
@@ -240,16 +237,16 @@ export function BookingForm({
       }
       const details = (body as { error?: { details?: Record<string, unknown> } } | null)?.error?.details;
       if (response.status === 422 && details) {
-        showErrors(toErrors(Object.keys(details)));
+        showErrors(toErrors(Object.keys(details), messages));
         return;
       }
       if (response.status === 429) {
-        setFailure("You sent several requests in a short time. Please wait a few minutes, or send it on WhatsApp or by email.");
+        setFailure(text.tooMany);
         return;
       }
-      setFailure("Sorry, we could not send your request. Please try again, or send it on WhatsApp or by email.");
+      setFailure(text.failed);
     } catch {
-      setFailure("Sorry, we could not send your request. Please check your connection and try again.");
+      setFailure(text.offline);
     } finally {
       setSending(false);
     }
@@ -272,7 +269,7 @@ export function BookingForm({
   const treks = trips.filter((item) => item.kind === "trek");
   const option = (item: BookingTrip) => (
     <option key={item.slug} value={item.slug}>
-      {item.title} ({formatDays(item.days)})
+      {item.title} ({dict.days(item.days)})
     </option>
   );
 
@@ -281,28 +278,29 @@ export function BookingForm({
       {sent ? (
         <div className="sent" role="status">
           <h2 ref={doneRef} tabIndex={-1}>
-            Thank you{values.name.trim() ? `, ${values.name.trim()}` : ""}
+            {text.thanks(values.name.trim())}
           </h2>
           {sent.kind === "booking" ? (
             <p>
-              We have your booking request. Your reference is <strong>{sent.reference}</strong>. We will contact you
-              by email or phone to confirm it.
+              {text.sentBooking[0]}
+              <strong>{sent.reference}</strong>
+              {text.sentBooking[1]}
             </p>
           ) : (
-            <p>We have your message. We will reply by email to help you plan your trip.</p>
+            <p>{text.sentQuestion}</p>
           )}
         </div>
       ) : (
         <form id="booking" noValidate onSubmit={handleSubmit}>
-          <label htmlFor={fieldId("trip")}>Which trip?</label>
+          <label htmlFor={fieldId("trip")}>{text.trip}</label>
           <select {...fieldProps("trip")} value={values.trip} onChange={(event) => set("trip", event.target.value)}>
-            <option value="">I am not sure yet</option>
-            {excursions.length > 0 && <optgroup label="Day excursions">{excursions.map(option)}</optgroup>}
-            {treks.length > 0 && <optgroup label="Treks and tours">{treks.map(option)}</optgroup>}
+            <option value="">{text.notSure}</option>
+            {excursions.length > 0 && <optgroup label={dict.trip.excursionList}>{excursions.map(option)}</optgroup>}
+            {treks.length > 0 && <optgroup label={dict.trip.trekList}>{treks.map(option)}</optgroup>}
           </select>
           {errorFor("trip")}
 
-          <label htmlFor={fieldId("date")}>When?</label>
+          <label htmlFor={fieldId("date")}>{text.date}</label>
           <input
             {...fieldProps("date")}
             type="date"
@@ -310,29 +308,31 @@ export function BookingForm({
             value={values.date}
             onChange={(event) => set("date", event.target.value)}
           />
-          {!trip && <p className="hint">Not fixed yet? You can leave it empty.</p>}
+          {!trip && <p className="hint">{text.dateHint}</p>}
           {errorFor("date")}
 
           <div className="pair">
             <div>
-              <label htmlFor={fieldId("adults")}>Adults</label>
+              <label htmlFor={fieldId("adults")}>{text.adults}</label>
               <Stepper
                 id={fieldId("adults")}
                 value={values.adults}
                 min={1}
-                label="adults"
+                fewer={text.fewerAdults}
+                more={text.moreAdults}
                 invalid={Boolean(errors.adults)}
                 onChange={(value) => set("adults", value)}
               />
               {errorFor("adults")}
             </div>
             <div>
-              <label htmlFor={fieldId("children")}>Children</label>
+              <label htmlFor={fieldId("children")}>{text.children}</label>
               <Stepper
                 id={fieldId("children")}
                 value={values.children}
                 min={0}
-                label="children"
+                fewer={text.fewerChildren}
+                more={text.moreChildren}
                 invalid={Boolean(errors.children)}
                 onChange={(value) => set("children", value)}
               />
@@ -340,7 +340,7 @@ export function BookingForm({
             </div>
           </div>
 
-          <label htmlFor={fieldId("name")}>Your name</label>
+          <label htmlFor={fieldId("name")}>{text.name}</label>
           <input
             {...fieldProps("name")}
             type="text"
@@ -350,7 +350,7 @@ export function BookingForm({
           />
           {errorFor("name")}
 
-          <label htmlFor={fieldId("email")}>Email</label>
+          <label htmlFor={fieldId("email")}>{text.email}</label>
           <input
             {...fieldProps("email")}
             type="email"
@@ -360,7 +360,10 @@ export function BookingForm({
           />
           {errorFor("email")}
 
-          <label htmlFor={fieldId("phone")}>Phone{trip ? "" : " (optional)"}</label>
+          <label htmlFor={fieldId("phone")}>
+            {text.phone}
+            {trip ? "" : text.optional}
+          </label>
           <input
             {...fieldProps("phone")}
             type="tel"
@@ -370,7 +373,7 @@ export function BookingForm({
           />
           {errorFor("phone")}
 
-          <label htmlFor={fieldId("note")}>Anything else? (optional)</label>
+          <label htmlFor={fieldId("note")}>{text.note}</label>
           <textarea
             {...fieldProps("note")}
             rows={4}
@@ -382,7 +385,7 @@ export function BookingForm({
 
           {/* Honeypot: hidden from people and screen readers, filled by simple bots. */}
           <div className="hp" aria-hidden="true">
-            <label htmlFor={`${uid}-hp`}>Leave this field empty</label>
+            <label htmlFor={`${uid}-hp`}>{text.honeypot}</label>
             <input id={`${uid}-hp`} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
           </div>
 
@@ -393,7 +396,7 @@ export function BookingForm({
           )}
           <div>
             <button className="pill pill-dark pill-lg" type="submit" disabled={sending}>
-              {sending ? "Sending…" : trip ? "Send booking request" : "Send my question"}
+              {sending ? text.sending : trip ? text.sendBooking : text.sendQuestion}
             </button>
           </div>
         </form>
@@ -402,12 +405,12 @@ export function BookingForm({
       {/* Once sent, the WhatsApp / email alternatives would only create a duplicate request. */}
       {!sent && (
         <div className="message">
-          <h2>Your message</h2>
+          <h2>{text.yourMessage}</h2>
           <p aria-live="polite">{message}</p>
           <div className="message-actions">
             {contacts.whatsapp && (
               <a className="pill pill-light" href={whatsappUrl(contacts.whatsapp, message)} target="_blank" rel="noopener">
-                Send on WhatsApp
+                {text.sendWhatsapp}
               </a>
             )}
             {contacts.email && (
@@ -415,19 +418,24 @@ export function BookingForm({
                 className="pill pill-ghost"
                 href={`mailto:${contacts.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`}
               >
-                Send by email
+                {text.sendEmail}
               </a>
             )}
           </div>
           {(contacts.email || contacts.phones.length > 0) && (
             <p className="small">
-              Prefer to talk? {contacts.email && <>Write to <a href={`mailto:${contacts.email}`}>{contacts.email}</a>. </>}
+              {text.preferTalk}{" "}
+              {contacts.email && (
+                <>
+                  {text.writeTo} <a href={`mailto:${contacts.email}`}>{contacts.email}</a>.{" "}
+                </>
+              )}
               {contacts.phones.length > 0 && (
                 <>
-                  Call{" "}
+                  {text.call}{" "}
                   {contacts.phones.map((phone, index) => (
                     <span key={phone}>
-                      {index > 0 && " or "}
+                      {index > 0 && dict.or}
                       <a href={telHref(phone)}>{phone}</a>
                     </span>
                   ))}

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { EXCURSION_SCHEDULE, NOT_INCLUDED } from "./content";
 import type { Trip } from "./data";
-import { formatDays, tripPath } from "./format";
+import { bookPath, tripPath } from "./format";
+import { getDictionary, type Locale } from "./i18n";
 import { ScrollToHash } from "./motion";
 import { Arrow, Clock, Meter, Photo, Pin } from "./parts";
 
@@ -20,8 +20,9 @@ function Fold({ title, children }: { title: string; children: React.ReactNode })
 }
 
 /** Excursion or trek card: photo, key facts, summary, folds, then the booking button at the bottom. */
-export function TripCard({ trip }: { trip: Trip }) {
+export function TripCard({ trip, locale }: { trip: Trip; locale: Locale }) {
   const isExcursion = trip.kind === "excursion";
+  const dict = getDictionary(locale);
   return (
     <article className="card" id={trip.slug}>
       <div className="photo">
@@ -33,29 +34,29 @@ export function TripCard({ trip }: { trip: Trip }) {
             sizes="(min-width: 900px) 34vw, 100vw"
           />
         )}
-        <span className="photo-chip">{formatDays(trip.days)}</span>
+        <span className="photo-chip">{dict.days(trip.days)}</span>
       </div>
       <div className="card-body">
         <h3>
-          <Link href={tripPath(trip)}>{trip.title}</Link>
+          <Link href={tripPath(trip, locale)}>{trip.title}</Link>
         </h3>
         {(trip.level > 0 || trip.startPoint) && (
           <div className="card-facts">
-            <Meter level={trip.level} />
-            <Pin text={trip.startPoint} />
+            <Meter level={trip.level} labels={dict.levels} />
+            <Pin text={trip.startPoint} label={dict.starts} />
           </div>
         )}
         <p className="card-summary">{trip.summary}</p>
         {isExcursion && (
           <p className="card-note">
             <Clock />
-            <span>{EXCURSION_SCHEDULE}</span>
+            <span>{dict.excursionSchedule}</span>
           </p>
         )}
         <div className="card-end">
           <div className="folds">
             {trip.itinerary.length > 0 && (
-              <Fold title="Day by day">
+              <Fold title={dict.trip.dayByDay}>
                 <ol>
                   {trip.itinerary.map((day, index) => (
                     <li key={index}>{day}</li>
@@ -64,19 +65,19 @@ export function TripCard({ trip }: { trip: Trip }) {
               </Fold>
             )}
             {trip.included && (
-              <Fold title="What is included">
+              <Fold title={dict.trip.whatIsIncluded}>
                 <p>
-                  {trip.included} Not included: {NOT_INCLUDED[trip.kind]}.
+                  {trip.included} {dict.trip.notIncludedInline(dict.notIncluded[trip.kind])}
                 </p>
               </Fold>
             )}
           </div>
           <div className="card-buttons">
-            <Link className="pill pill-outline" href={tripPath(trip)}>
-              See the trip
+            <Link className="pill pill-outline" href={tripPath(trip, locale)}>
+              {dict.trip.see}
             </Link>
-            <Link className="pill pill-dark" href={`/book?trip=${trip.slug}`}>
-              Book this trip
+            <Link className="pill pill-dark" href={bookPath(locale, trip.slug)}>
+              {dict.trip.book}
               <Arrow />
             </Link>
           </div>
@@ -86,11 +87,11 @@ export function TripCard({ trip }: { trip: Trip }) {
   );
 }
 
-export function TripCards({ trips }: { trips: readonly Trip[] }) {
+export function TripCards({ trips, locale }: { trips: readonly Trip[]; locale: Locale }) {
   return (
     <div className="cards">
       {trips.map((trip) => (
-        <TripCard key={trip.id} trip={trip} />
+        <TripCard key={trip.id} trip={trip} locale={locale} />
       ))}
       <ScrollToHash />
     </div>
