@@ -113,10 +113,9 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
       <PageHeader title={t("title")} description={t("description")} />
       <form id={formId} noValidate onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4 pt-4">
         <FormSection title={t("sections.contact")} description={t("sections.contactDescription")}>
-          <FormField id={fieldId("email")} label={t("fields.email")} required error={errors.email}>
+          <FormField id={fieldId("email")} label={t("fields.email")} error={errors.email}>
             <Input
               {...fieldA11y(fieldId("email"), { error: errors.email })}
-              aria-required
               type="email"
               autoComplete="off"
               value={values.email}

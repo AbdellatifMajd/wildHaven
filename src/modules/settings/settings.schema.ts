@@ -8,7 +8,7 @@ export const phoneSchema = z
 
 export const siteSettingsSchema = z.object({
   place: z.string().trim().min(2).max(191),
-  email: z.email().trim().toLowerCase(),
+  email: z.union([z.literal(""), z.email().trim().toLowerCase()]),
   phones: z.array(phoneSchema).max(5),
   /** Empty: WhatsApp is hidden on the site. */
   whatsapp: z.union([phoneSchema, z.literal("")]),
