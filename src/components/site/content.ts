@@ -5,7 +5,7 @@
  * Owner's rule: do not invent trips, prices or facts.
  */
 
-export const BRAND = "Wild Heaven";
+export const BRAND = "Wild Haven";
 
 /** Photos of the old site used by the fixed pages (alt texts: `alts` in the dictionaries). */
 export const PHOTO_FILES = [

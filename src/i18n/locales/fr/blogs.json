@@ -3,7 +3,7 @@
   "description": "Articles du journal. Pas encore affichés sur le site public.",
   "addButton": "Nouvel article",
   "newTitle": "Nouvel article",
-  "newDescription": "Rédigez un article pour le journal de Wild Heaven.",
+  "newDescription": "Rédigez un article pour le journal de Wild Haven.",
   "editTitle": "Modifier l'article",
   "editDescription": "Mise à jour de « {{title}} ».",
   "status": {

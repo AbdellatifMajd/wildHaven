@@ -6,7 +6,7 @@ import { AppProviders } from "@/components/providers/app-providers";
 import { AdminShellSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s · Wild Heaven Admin" },
+  title: { default: "Admin", template: "%s · Wild Haven Admin" },
   robots: { index: false, follow: false },
 };
 

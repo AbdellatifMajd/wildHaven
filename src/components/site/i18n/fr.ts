@@ -16,7 +16,7 @@ export const fr: Dictionary = {
   skip: "Aller au contenu",
 
   meta: {
-    homeTitle: "Wild Heaven : treks dans le Haut Atlas",
+    homeTitle: "Wild Haven : treks dans le Haut Atlas",
     description:
       "Treks de deux à huit jours dans le Haut Atlas : la vallée d'Azzaden, Imlil, le lac d'Ifni, la vallée d'Amizmiz et le sommet du Toubkal à 4 167 m.",
     treksTitle: "Treks et circuits dans le Haut Atlas",
@@ -32,7 +32,7 @@ export const fr: Dictionary = {
     activities: "Activités",
     treks: "Treks et circuits",
     home: "Accueil",
-    homeLabel: "Wild Heaven, accueil",
+    homeLabel: "Wild Haven, accueil",
     book: "Réserver un voyage",
     bookShort: "Réserver",
     language: "Langue",

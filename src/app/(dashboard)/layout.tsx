@@ -12,8 +12,8 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Wild Heaven", template: "%s · Wild Heaven" },
-  description: "Wild Heaven — administration.",
+  title: { default: "Wild Haven", template: "%s · Wild Haven" },
+  description: "Wild Haven — administration.",
   robots: { index: false, follow: false },
 };
 

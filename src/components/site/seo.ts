@@ -38,7 +38,7 @@ export function trimDescription(text: string, max = 155) {
 
 type PageSeo = {
   locale: Locale;
-  /** Page title without the brand (the layout's template adds "| Wild Heaven"). */
+  /** Page title without the brand (the layout's template adds "| Wild Haven"). */
   title: string;
   description: string;
   /** English path, e.g. "/treks" (the canonical URL adds the language). Query strings are never part of it. */

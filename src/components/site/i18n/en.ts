@@ -21,7 +21,7 @@ export const en = {
   skip: "Skip to content",
 
   meta: {
-    homeTitle: "Wild Heaven: treks in the High Atlas",
+    homeTitle: "Wild Haven: treks in the High Atlas",
     description:
       "Treks of two to eight days in the High Atlas: the Azzaden Valley, Imlil, Lake Ifni, the Amizmiz valley and the summit of Toubkal at 4,167 m.",
     treksTitle: "Treks and tours in the High Atlas",
@@ -37,7 +37,7 @@ export const en = {
     activities: "Activities",
     treks: "Treks and tours",
     home: "Home",
-    homeLabel: "Wild Heaven, home",
+    homeLabel: "Wild Haven, home",
     book: "Book a trip",
     /** Header button on phones, where the full label does not fit. */
     bookShort: "Book",
