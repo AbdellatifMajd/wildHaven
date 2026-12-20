@@ -1,0 +1,1 @@
+ALTER TABLE `SiteSettings` ADD COLUMN `whatsapp2` VARCHAR(20) NULL;

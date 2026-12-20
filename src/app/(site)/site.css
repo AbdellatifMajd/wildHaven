@@ -359,3 +359,25 @@ body:has(.wa-float) .footer-bottom{padding-bottom:110px}
   .trip-fact:first-child{border-top:0}
   .trip-days li{grid-template-columns:1fr;gap:6px}
 }
+
+/* WhatsApp contact picker */
+button.wa-float { cursor: pointer; font-family: inherit; }
+.wa-choices {
+  position: fixed; inset: auto 16px 84px auto; margin: 0; padding: 12px;
+  width: min(260px, calc(100vw - 32px)); box-sizing: border-box;
+  background: white; color: var(--ink); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: 0 10px 30px rgba(14,28,8,.18);
+}
+.wa-choices:not(:popover-open) { display: none; }
+.wa-choices strong { display: block; padding: 4px 10px 8px; }
+.wa-choices a {
+  display: block; padding: 12px 10px; color: var(--green); border-radius: 8px;
+  font-variant-numeric: tabular-nums; text-decoration: none;
+}
+.wa-choices a:hover, .wa-choices a:focus-visible { background: var(--paper); text-decoration: underline; }
+.footer-actions, .message-actions { flex-wrap: wrap; }
+.footer-contact a[href^="https://wa.me/"] { white-space: nowrap; }
+@supports not selector(:popover-open) {
+  button.wa-float { display: none; }
+  .wa-choices { display: none; }
+}

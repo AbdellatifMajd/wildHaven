@@ -49,7 +49,7 @@ async function ContactChrome({ locale }: { locale: Locale }) {
   return (
     <>
       <SiteFooter settings={settings} locale={locale} />
-      <WhatsappFloat number={settings.whatsapp} locale={locale} />
+      <WhatsappFloat number={settings.whatsapp} second={settings.whatsapp2} locale={locale} />
     </>
   );
 }

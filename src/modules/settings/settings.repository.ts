@@ -16,12 +16,17 @@ export class PrismaSettingsRepository implements SettingsRepository {
     return this.db.siteSettings.findUnique({ where: { id: ID } });
   }
 
-  save({ whatsapp, ...data }: SiteSettingsInput) {
-    const row = { ...data, whatsapp: whatsapp || null };
-    return this.db.siteSettings.upsert({
-      where: { id: ID },
-      create: { id: ID, ...row },
-      update: row,
-    });
-  }
+  save({ whatsapp, whatsapp2, ...data }: SiteSettingsInput) {
+  const row = {
+    ...data,
+    whatsapp: whatsapp || null,
+    whatsapp2: whatsapp2 || null,
+  };
+
+  return this.db.siteSettings.upsert({
+    where: { id: ID },
+    create: { id: ID, ...row },
+    update: row,
+  });
+}
 }

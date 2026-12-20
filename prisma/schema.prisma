@@ -170,5 +170,7 @@ model SiteSettings {
   phones    Json
   /// WhatsApp number as displayed, e.g. "+212 677 826 045". Empty hides WhatsApp.
   whatsapp  String?  @db.VarChar(20)
+  whatsapp2 String?  @db.VarChar(20)
+
   updatedAt DateTime @updatedAt
 }

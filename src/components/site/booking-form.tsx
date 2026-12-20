@@ -4,7 +4,7 @@ import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "r
 import { flushSync } from "react-dom";
 import { createBookingSchema } from "@/modules/bookings/booking.schema";
 import { createContactMessageSchema } from "@/modules/contact-messages/contact-message.schema";
-import { telHref, whatsappUrl } from "@/utils/phone";
+import { telHref, whatsappNumbers, whatsappUrl } from "@/utils/phone";
 import { HONEYPOT_FIELD } from "@/utils/honeypot";
 import { getDictionary, type Dictionary, type Locale } from "./i18n";
 
@@ -16,7 +16,7 @@ export type BookingTrip = {
   kind: "excursion" | "trek";
 };
 
-type Contacts = { email: string; phones: readonly string[]; whatsapp: string };
+type Contacts = { email: string; phones: readonly string[]; whatsapp: string; whatsapp2: string };
 
 type Values = {
   trip: string;
@@ -408,11 +408,11 @@ export function BookingForm({
           <h2>{text.yourMessage}</h2>
           <p aria-live="polite">{message}</p>
           <div className="message-actions">
-            {contacts.whatsapp && (
-              <a className="pill pill-light" href={whatsappUrl(contacts.whatsapp, message)} target="_blank" rel="noopener">
-                {text.sendWhatsapp}
+            {whatsappNumbers(contacts.whatsapp, contacts.whatsapp2).map((number, _, numbers) => (
+              <a key={number} className="pill pill-light" href={whatsappUrl(number, message)} target="_blank" rel="noopener">
+                {text.sendWhatsapp}{numbers.length > 1 && " · " + number}
               </a>
-            )}
+            ))}
             {contacts.email && (
               <a
                 className="pill pill-ghost"

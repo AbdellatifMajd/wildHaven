@@ -25,7 +25,7 @@ type SearchParams = PageProps<"/[lang]/book">["searchParams"];
 async function BookingContent({ searchParams, locale }: { searchParams: SearchParams; locale: Locale }) {
   const [trips, settings, { trip }] = await Promise.all([getTrips(locale), getSiteSettings(), searchParams]);
   const options: BookingTrip[] = trips.map(({ id, slug, title, days, kind }) => ({ id, slug, title, days, kind }));
-  const contacts = { email: settings.email, phones: settings.phones, whatsapp: settings.whatsapp };
+  const contacts = { email: settings.email, phones: settings.phones, whatsapp: settings.whatsapp, whatsapp2: settings.whatsapp2 };
   const initialTrip = typeof trip === "string" ? trip : "";
   // `key`: a new preselected trip (client navigation from a card) starts a fresh form.
   return <BookingForm key={initialTrip} trips={options} contacts={contacts} initialTrip={initialTrip} locale={locale} />;

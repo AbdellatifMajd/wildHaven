@@ -7,6 +7,7 @@ const toData = (row: SiteSettings | null): SiteSettingsData => ({
   email: row?.email ?? "",
   phones: Array.isArray(row?.phones) ? row.phones.filter((p): p is string => typeof p === "string") : [],
   whatsapp: row?.whatsapp ?? "",
+  whatsapp2: row?.whatsapp2 ?? "",
   updatedAt: row?.updatedAt ?? null,
 });
 

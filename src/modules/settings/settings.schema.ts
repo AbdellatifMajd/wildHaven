@@ -12,6 +12,7 @@ export const siteSettingsSchema = z.object({
   phones: z.array(phoneSchema).max(5),
   /** Empty: WhatsApp is hidden on the site. */
   whatsapp: z.union([phoneSchema, z.literal("")]),
+  whatsapp2: z.union([phoneSchema, z.literal("")]),
 });
 
 export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;

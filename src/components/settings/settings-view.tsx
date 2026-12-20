@@ -8,26 +8,45 @@ import { FormActions } from "@/components/shared/form-actions";
 import { FormField, focusFirstError } from "@/components/shared/form-field";
 import { FormSection } from "@/components/shared/form-section";
 import { PageHeader } from "@/components/shared/page-header";
-import { FormSkeleton, PageHeaderSkeleton } from "@/components/shared/skeletons";
+import {
+  FormSkeleton,
+  PageHeaderSkeleton,
+} from "@/components/shared/skeletons";
 import { ErrorState } from "@/components/shared/states";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { HOME_PATH } from "@/components/layout/nav-config";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { siteSettingsSchema } from "@/modules/settings/settings.schema";
-import { useGetSettingsQuery, useUpdateSettingsMutation, type SiteSettingsDTO } from "@/store/api/settings-api";
+import {
+  useGetSettingsQuery,
+  useUpdateSettingsMutation,
+  type SiteSettingsDTO,
+} from "@/store/api/settings-api";
 import { firstFieldErrors, getApiError } from "@/utils/api-error";
-import { clearError, fieldA11y, validateWith, type FieldErrors } from "@/utils/validation";
+import {
+  clearError,
+  fieldA11y,
+  validateWith,
+  type FieldErrors,
+} from "@/utils/validation";
 
-const FIELDS = ["place", "email", "phones", "whatsapp"] as const;
+const FIELDS = ["place", "email", "phones", "whatsapp", "whatsapp2"] as const;
 
-type Values = { place: string; email: string; phones: string; whatsapp: string };
+type Values = {
+  place: string;
+  email: string;
+  phones: string;
+  whatsapp: string;
+  whatsapp2: string;
+};
 
 const toValues = (settings: SiteSettingsDTO): Values => ({
   place: settings.place,
   email: settings.email,
   phones: settings.phones.join("\n"),
   whatsapp: settings.whatsapp,
+  whatsapp2: settings.whatsapp2 ?? "",
 });
 
 /** Contact details shown on the public site (footer, booking page, WhatsApp button). ADMIN only. */
@@ -89,6 +108,7 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
           .map((line) => line.trim())
           .filter(Boolean),
         whatsapp: values.whatsapp.trim(),
+        whatsapp2: values.whatsapp2.trim(),
       },
       tc,
     );
@@ -103,7 +123,8 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
       toast.success(t("toasts.saved"));
     } catch (error) {
       const info = getApiError(error);
-      if (info.code === "VALIDATION_ERROR") showErrors(firstFieldErrors(info.fieldErrors));
+      if (info.code === "VALIDATION_ERROR")
+        showErrors(firstFieldErrors(info.fieldErrors));
       toast.error(errorMessage(error));
     }
   };
@@ -111,18 +132,55 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <form id={formId} noValidate onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4 pt-4">
-        <FormSection title={t("sections.contact")} description={t("sections.contactDescription")}>
-          <FormField id={fieldId("email")} label={t("fields.email")} error={errors.email}>
-            <Input
-              {...fieldA11y(fieldId("email"), { error: errors.email })}
-              type="email"
-              autoComplete="off"
-              value={values.email}
-              onChange={(event) => setField("email", event.target.value)}
-              className="sm:max-w-md"
-            />
-          </FormField>
+      <form
+        id={formId}
+        noValidate
+        onSubmit={handleSubmit}
+        className="flex flex-1 flex-col gap-4 pt-4"
+      >
+        <FormSection
+          title={t("sections.contact")}
+          description={t("sections.contactDescription")}
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              id={fieldId("whatsapp")}
+              label={`${t("fields.whatsapp")} 1`}
+              hint={t("fields.whatsappHint")}
+              error={errors.whatsapp}
+            >
+              <Input
+                {...fieldA11y(fieldId("whatsapp"), {
+                  error: errors.whatsapp,
+                  hint: true,
+                })}
+                inputMode="tel"
+                value={values.whatsapp}
+                onChange={(event) => setField("whatsapp", event.target.value)}
+                placeholder="+212 6XX XXX XXX"
+                className="tabular-nums"
+              />
+            </FormField>
+
+            <FormField
+              id={fieldId("whatsapp2")}
+              label={`${t("fields.whatsapp")} 2`}
+              hint={t("fields.whatsappHint")}
+              error={errors.whatsapp2}
+            >
+              <Input
+                {...fieldA11y(fieldId("whatsapp2"), {
+                  error: errors.whatsapp2,
+                  hint: true,
+                })}
+                inputMode="tel"
+                value={values.whatsapp2}
+                onChange={(event) => setField("whatsapp2", event.target.value)}
+                placeholder="+212 6XX XXX XXX"
+                className="tabular-nums"
+              />
+            </FormField>
+          </div>
           <FormField
             id={fieldId("phones")}
             label={t("fields.phones")}
@@ -130,7 +188,10 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
             error={errors.phones}
           >
             <Textarea
-              {...fieldA11y(fieldId("phones"), { error: errors.phones, hint: true })}
+              {...fieldA11y(fieldId("phones"), {
+                error: errors.phones,
+                hint: true,
+              })}
               rows={3}
               value={values.phones}
               onChange={(event) => setField("phones", event.target.value)}
@@ -144,7 +205,10 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
             error={errors.whatsapp}
           >
             <Input
-              {...fieldA11y(fieldId("whatsapp"), { error: errors.whatsapp, hint: true })}
+              {...fieldA11y(fieldId("whatsapp"), {
+                error: errors.whatsapp,
+                hint: true,
+              })}
               inputMode="tel"
               value={values.whatsapp}
               onChange={(event) => setField("whatsapp", event.target.value)}
@@ -160,7 +224,10 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
             error={errors.place}
           >
             <Input
-              {...fieldA11y(fieldId("place"), { error: errors.place, hint: true })}
+              {...fieldA11y(fieldId("place"), {
+                error: errors.place,
+                hint: true,
+              })}
               aria-required
               value={values.place}
               onChange={(event) => setField("place", event.target.value)}
@@ -168,7 +235,11 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
             />
           </FormField>
         </FormSection>
-        <FormActions cancelHref={HOME_PATH} submitLabel={tc("actions.save")} isSubmitting={isLoading} />
+        <FormActions
+          cancelHref={HOME_PATH}
+          submitLabel={tc("actions.save")}
+          isSubmitting={isLoading}
+        />
       </form>
     </>
   );

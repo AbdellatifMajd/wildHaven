@@ -1,7 +1,7 @@
 import { Fragment, Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import type { SiteSettingsData } from "@/modules/settings/settings.schema";
-import { telHref, whatsappUrl } from "@/utils/phone";
+import { telHref, whatsappNumbers, whatsappUrl } from "@/utils/phone";
 import { BRAND, CONDITIONS, NAV } from "./content";
 import { bookPath } from "./format";
 import { getDictionary, localePath, type Locale } from "./i18n";
@@ -46,7 +46,8 @@ export function PhoneLinks({ phones, or }: { phones: readonly string[]; or: stri
 }
 
 export function SiteFooter({ settings, locale }: { settings: SiteSettingsData; locale: Locale }) {
-  const { place, phones, whatsapp, email } = settings;
+  const { place, phones, email } = settings;
+  const numbers = whatsappNumbers(settings.whatsapp, settings.whatsapp2);
   const dict = getDictionary(locale);
   return (
     <footer className="footer">
@@ -59,11 +60,11 @@ export function SiteFooter({ settings, locale }: { settings: SiteSettingsData; l
           <Link className="pill pill-light" href={bookPath(locale)}>
             {dict.nav.book}
           </Link>
-          {whatsapp && (
-            <a className="pill pill-ghost" href={whatsappUrl(whatsapp, dict.whatsappHello)} target="_blank" rel="noopener">
-              {dict.footer.whatsapp}
+          {numbers.map((number) => (
+            <a key={number} className="pill pill-ghost" href={whatsappUrl(number, dict.whatsappHello)} target="_blank" rel="noopener">
+              {dict.footer.whatsapp}{numbers.length > 1 && " · " + number}
             </a>
-          )}
+          ))}
         </div>
       </div>
       <div className="footer-bottom">
@@ -87,12 +88,17 @@ export function SiteFooter({ settings, locale }: { settings: SiteSettingsData; l
               {dict.footer.phone} <PhoneLinks phones={phones} or={dict.or} />
             </span>
           )}
-          {whatsapp && (
+          {numbers.length > 0 && (
             <span>
               WhatsApp{" "}
-              <a href={whatsappUrl(whatsapp, dict.whatsappHello)} target="_blank" rel="noopener">
-                {whatsapp}
-              </a>
+              {numbers.map((number, index) => (
+                <Fragment key={number}>
+                  {index > 0 && dict.or}
+                  <a href={whatsappUrl(number, dict.whatsappHello)} target="_blank" rel="noopener">
+                    {number}
+                  </a>
+                </Fragment>
+              ))}
             </span>
           )}
           {email && (
