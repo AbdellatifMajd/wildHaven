@@ -14,7 +14,6 @@ export const PHOTO_FILES = [
   "ouirgane-hiking.jpg",
   "hiking-ascent-mount-toubkal-01.jpg",
   "hiking-ascent-mount-toubkal-02.jpg",
-  "hiking-ascent-mount-toubkal-03.jpg",
   "hiking-ascent-mount-toubkal-04.jpg",
   "hiking-ascent-mount-toubkal-05.jpg",
   "hiking-ascent-to-mount-of-toubkal.jpg",
@@ -46,7 +45,6 @@ export const HOME_STRIP = [
   photo("ouirgane-hiking.jpg"),
   photo("hiking-in-amizmiz-valley.jpg"),
   photo("trek-morocco-high-atlas.jpg"),
-  photo("hiking-ascent-mount-toubkal-03.jpg"),
 ] as const;
 
 export const PAGE_HEROES = {
