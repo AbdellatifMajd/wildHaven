@@ -6,16 +6,12 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useFormatters } from "@/hooks/use-formatters";
+import { useImageFiles } from "@/hooks/use-image-files";
 import { imageName, imageSrc, type ImageValue } from "@/types/images";
-import {
-  checkImageFile,
-  createPreview,
-  MAX_IMAGE_BYTES,
-  MAX_REQUEST_FILES_BYTES,
-  revokePreview,
-} from "@/utils/images";
+import { revokePreview } from "@/utils/images";
 import { AppImage } from "./app-image";
 import { ImageDropzone } from "./image-dropzone";
+import { ImageFileButton } from "./image-file-button";
 
 type ImageUploaderProps = {
   id: string;
@@ -45,6 +41,7 @@ export function ImageUploader({
 }: ImageUploaderProps) {
   const { t } = useTranslation();
   const format = useFormatters();
+  const readFiles = useImageFiles();
   const [fileError, setFileError] = useState<string | null>(null);
 
   const replace = (next: ImageValue | null) => {
@@ -52,20 +49,10 @@ export function ImageUploader({
     onChange(next);
   };
 
-  const handleFiles = ([file]: File[]) => {
-    const problem = checkImageFile(file);
-    if (problem) {
-      setFileError(
-        t(`uploader.errors.${problem}`, { name: file.name, max: format.fileSize(MAX_IMAGE_BYTES) }),
-      );
-      return;
-    }
-    if (file.size + reservedBytes > MAX_REQUEST_FILES_BYTES) {
-      setFileError(t("uploader.errors.total", { max: format.fileSize(MAX_REQUEST_FILES_BYTES) }));
-      return;
-    }
-    setFileError(null);
-    replace({ kind: "new", file, previewUrl: createPreview(file) });
+  const handleFiles = (files: File[]) => {
+    const { images, errors } = readFiles(files.slice(0, 1), reservedBytes);
+    setFileError(errors[0] ?? null);
+    if (images[0]) replace(images[0]);
   };
 
   return (
@@ -75,16 +62,18 @@ export function ImageUploader({
           <div className="relative aspect-[1.91/1] w-full max-w-md overflow-hidden rounded-md border bg-muted">
             <AppImage src={imageSrc(value)} alt={alt} sizes="448px" />
             {!locked && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                onClick={() => replace(null)}
-                aria-label={t("uploader.removeNamed", { name: imageName(value) })}
-                className="absolute top-2 right-2"
-              >
-                <X aria-hidden="true" />
-              </Button>
+              <div className="absolute top-2 right-2 flex gap-1">
+                <ImageFileButton label={t("uploader.replaceNamed", { name: imageName(value) })} onFile={(file) => handleFiles([file])} />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  onClick={() => replace(null)}
+                  aria-label={t("uploader.removeNamed", { name: imageName(value) })}
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
             )}
           </div>
           <figcaption className="flex items-center gap-2 text-xs text-muted-foreground">

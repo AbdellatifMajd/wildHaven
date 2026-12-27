@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /** Every tab, in display order. A form shows `DEFAULT_TABS` unless it passes `tabs`. */
-export const FORM_TABS = ["general", "program", "images", "seo", "translations"] as const;
+export const FORM_TABS = ["general", "program", "map", "images", "seo", "translations"] as const;
 export type FormTab = (typeof FORM_TABS)[number];
 export const DEFAULT_TABS: readonly FormTab[] = ["general", "images", "seo"];
 
@@ -35,7 +35,7 @@ type FormTabsProps = {
 };
 
 /**
- * Tabs (General / [Program] / Images / SEO / [Translations]) of one single form. Every panel stays mounted and is
+ * Tabs (General / [Program] / [Map] / Images / SEO / [Translations]) of one single form. Every panel stays mounted and is
  * hidden with CSS, so switching tabs never resets fields, the editor, the selected
  * files or the image order. Navigation is never blocked by an invalid field.
  */
@@ -52,10 +52,11 @@ export function FormTabs({ value, onValueChange, errors, fieldTabs, tabs = DEFAU
     <Tabs value={value} onValueChange={handleChange} className="pb-4">
       <TabsList
         aria-label={t("formTabs.label")}
-        className="sticky top-0 z-10 -mx-(--page-px) bg-background px-(--page-px)"
+        // On a phone the tabs scroll sideways; the line under them is a shadow, as a border would be cut off.
+        className="sticky top-0 z-10 -mx-(--page-px) overflow-x-auto border-b-0 bg-background px-(--page-px) pb-px inset-shadow-[0_-1px_var(--border)] [scrollbar-width:none]"
       >
         {tabs.map((tab) => (
-          <TabsTrigger key={tab} value={tab}>
+          <TabsTrigger key={tab} value={tab} className="whitespace-nowrap focus-visible:ring-inset">
             {t(`formTabs.${tab}`)}
             {invalidTabs.has(tab) && (
               <>

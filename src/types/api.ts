@@ -21,6 +21,7 @@ export type ApiErrorCode =
   | "CONFLICT"
   | "IN_USE"
   | "NOT_FOUND"
+  | "TOO_LARGE"
   | "SERVER_ERROR";
 
 /** Normalised error used by the UI, whatever the transport failure. */

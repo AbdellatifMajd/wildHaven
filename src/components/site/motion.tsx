@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Hero whose photo follows the pointer a little (fine pointers only, never with reduced motion). */
 export function ParallaxHero({ className, children }: { className: string; children: ReactNode }) {

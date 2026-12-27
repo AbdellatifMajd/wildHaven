@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt";
 import { AUTH_COOKIE } from "@/lib/auth/cookie";
-import { DEFAULT_LOCALE, isLocale } from "@/components/site/i18n/config";
+import { DEFAULT_LOCALE, isLocale, localePath } from "@/components/site/i18n/config";
 import { experienceService } from "@/modules/experiences";
 
 /**
@@ -45,8 +45,8 @@ const errorResponse = (status: number, code: string, message: string) =>
 const requestHost = (req: NextRequest) =>
   (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
 
-const redirectTo = (origin: string, req: NextRequest, pathname = req.nextUrl.pathname) =>
-  NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, origin), 308);
+const redirectTo = (origin: string, req: NextRequest, pathname = req.nextUrl.pathname, status = 308) =>
+  NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, origin), status);
 
 /** Pages of the public site: everything but the dashboard, the APIs and Next.js's own paths (dev tools, HMR). */
 const isSitePage = (path: string) =>
@@ -62,8 +62,9 @@ function localePrefix(path: string) {
   return isLocale(segment) ? segment : null;
 }
 
-/** Trip pages of the public site, without the language prefix: /treks/<slug> (/excursions/* redirects to /treks, next.config.ts). */
-const TRIP_PAGE = /^\/treks\/([^/]+)\/?$/;
+/** Trip pages of the public site, without the language prefix: /treks/<slug>, /excursions/<slug>. */
+const TRIP_PAGE = /^\/(treks|excursions)\/([^/]+)\/?$/;
+const EXCURSIONS_PAGE = /^\/excursions\/?$/;
 
 /**
  * With Cache Components a page sends its static shell (status 200) before it reads
@@ -75,7 +76,18 @@ async function isMissingTrip(path: string) {
   const match = TRIP_PAGE.exec(path);
   if (!match) return false;
   try {
-    return !(await experienceService.isPublished(decodeURIComponent(match[1]), "TOUR"));
+    const type = match[1] === "excursions" ? "EXCURSION" : "TOUR";
+    return !(await experienceService.isPublished(decodeURIComponent(match[2]), type));
+  } catch {
+    return false;
+  }
+}
+
+/** Without any published excursion, their page would be empty: visitors go to the treks instead. */
+async function hasNoExcursions(path: string) {
+  if (!EXCURSIONS_PAGE.test(path)) return false;
+  try {
+    return (await experienceService.listPublished("EXCURSION")).length === 0;
   } catch {
     return false;
   }
@@ -105,6 +117,10 @@ export async function proxy(req: NextRequest) {
     const pagePath = prefix ? path.slice(3) || "/" : path;
     // /<locale>/404 matches no page: it renders app/global-not-found.tsx with a 404 status.
     if (await isMissingTrip(pagePath)) return NextResponse.rewrite(new URL(`/${locale}/404`, req.url));
+    // Temporary: the page comes back with the first published excursion.
+    if (await hasNoExcursions(pagePath)) {
+      return redirectTo(SITE_ORIGIN ?? req.nextUrl.origin, req, localePath(locale, "/treks"), 307);
+    }
     if (prefix) return NextResponse.next();
     // Only en, fr and es reach app/(site)/[lang]: any other first segment is an English path (or a 404).
     return NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}${path === "/" ? "" : path}${req.nextUrl.search}`, req.url));

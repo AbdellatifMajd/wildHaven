@@ -4,13 +4,14 @@ import { ActivityGrid, type Activity } from "@/components/site/activity-grid";
 import { Conditions } from "@/components/site/chrome";
 import { HOME_SLIDES, HOME_STRIP, INCLUDED } from "@/components/site/content";
 import { getSiteSettings, getTrips, type Trip } from "@/components/site/data";
-import { bookPath, tripPath } from "@/components/site/format";
+import { bookPath, tripLength, tripPath } from "@/components/site/format";
 import { getDictionary, photoOf, type Dictionary, type Locale } from "@/components/site/i18n";
 import { getI18n } from "@/components/site/i18n/server";
 import { JsonLd } from "@/components/site/json-ld";
 import { ParallaxHero, ScrollToHash } from "@/components/site/motion";
 import { Photo, Rich } from "@/components/site/parts";
 import { organizationSchema, pageMetadata } from "@/components/site/seo";
+import { DEFAULT_MEALS_IMAGE } from "@/modules/settings/settings.schema";
 
 export async function generateMetadata() {
   const { locale, dict } = await getI18n();
@@ -28,7 +29,7 @@ const toActivity = (trip: Trip, dict: Dictionary): Activity => ({
   slug: trip.slug,
   title: trip.title,
   kind: trip.kind,
-  length: dict.days(trip.days),
+  length: tripLength(dict, trip),
   level: trip.level,
   startPoint: trip.startPoint,
   photo: trip.photo,
@@ -124,7 +125,7 @@ function Highlights({ trips, locale }: { trips: readonly Trip[]; locale: Locale 
             )}
             <span className="highlight-shade" />
             <span className="highlight-text">
-              <span className="highlight-meta">{dict.days(trip.days)}</span>
+              <span className="highlight-meta">{tripLength(dict, trip)}</span>
               <span className="highlight-title">{trip.title}</span>
               <span className="highlight-summary">{trip.summary}</span>
               <span className="pill pill-light">{dict.home.seeTrip}</span>
@@ -133,6 +134,19 @@ function Highlights({ trips, locale }: { trips: readonly Trip[]; locale: Locale 
         ))}
       </div>
     </section>
+  );
+}
+
+/** Photo of the "Meals" row, chosen in the dashboard's settings (none: the text takes its place). */
+async function MealsPhoto({ dict }: { dict: Dictionary }) {
+  const { mealsImage, mealsImageAlt } = await getSiteSettings();
+  if (!mealsImage) return null;
+  const isDefault = mealsImage === DEFAULT_MEALS_IMAGE;
+  const alt = isDefault ? dict.alts["berber-experience-cooking-class.jpg"] : mealsImageAlt || dict.included.meals.title;
+  return (
+    <div className="numbered-photo">
+      <Photo src={mealsImage} alt={alt} sizes="260px" />
+    </div>
   );
 }
 
@@ -149,9 +163,15 @@ function Included({ dict }: { dict: Dictionary }) {
             <span className="numbered-index">{String(index + 1).padStart(2, "0")}</span>
             <h3>{dict.included[item.key].title}</h3>
             <p>{dict.included[item.key].text}</p>
-            <div className="numbered-photo">
-              <Photo src={item.photo.src} alt={dict.alts[item.photo.name]} position={item.photo.position} sizes="260px" />
-            </div>
+            {item.photo ? (
+              <div className="numbered-photo">
+                <Photo src={item.photo.src} alt={dict.alts[item.photo.name]} position={item.photo.position} sizes="260px" />
+              </div>
+            ) : (
+              <Suspense fallback={<div className="numbered-photo" />}>
+                <MealsPhoto dict={dict} />
+              </Suspense>
+            )}
           </li>
         ))}
       </ol>
@@ -165,6 +185,7 @@ async function TripsContent({ locale }: { locale: Locale }) {
   const trips = await getTrips(locale);
   // Trips marked "featured" in the dashboard (none today: the section is then hidden).
   const featured = trips.filter((trip) => trip.featured).slice(0, 2);
+  const excursions = trips.filter((trip) => trip.kind === "excursion").length;
 
   return (
     <>
@@ -172,9 +193,9 @@ async function TripsContent({ locale }: { locale: Locale }) {
       <section className="section activities-section" id="activities">
         <p className="eyebrow">{dict.home.activitiesEyebrow}</p>
         <h2 className="title-center">
-          <Rich text={dict.home.activitiesTitle} />
+          <Rich text={dict.home.activitiesTitle(excursions > 0)} />
         </h2>
-        <p className="lede-center">{dict.home.activitiesLede(trips.length)}</p>
+        <p className="lede-center">{dict.home.activitiesLede(trips.length - excursions, excursions)}</p>
         <ActivityGrid activities={trips.map((trip) => toActivity(trip, dict))} locale={locale} />
         <ScrollToHash />
       </section>

@@ -60,10 +60,17 @@ export function ExperienceCard({ experience, editHref, actions }: ExperienceCard
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <p className="truncate text-13 text-muted-foreground">
-            {t("card.from")}{" "}
-            <span className="font-semibold text-foreground tabular-nums">
-              {format.price(experience.priceFrom)}
-            </span>
+            {/* 0 means that no price was given, never that the trip is free. */}
+            {experience.priceFrom > 0 ? (
+              <>
+                {t("card.from")}{" "}
+                <span className="font-semibold text-foreground tabular-nums">
+                  {format.price(experience.priceFrom)}
+                </span>
+              </>
+            ) : (
+              t("card.noPrice")
+            )}
           </p>
           <StatusBadge tone={publicationTone(experience.published)}>
             {t(experience.published ? "status.published" : "status.draft")}

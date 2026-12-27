@@ -1,8 +1,8 @@
-import type { SiteSettingsInput } from "@/modules/settings/settings.schema";
+import type { SiteSettingsData, SiteSettingsInput } from "@/modules/settings/settings.schema";
 import { baseApi, onSuccess, unwrapData } from "./base-api";
 
 /** `whatsapp` is "" when WhatsApp is hidden on the site. */
-export type SiteSettingsDTO = SiteSettingsInput & { updatedAt: string | null };
+export type SiteSettingsDTO = Omit<SiteSettingsData, "updatedAt"> & { updatedAt: string | null };
 
 const TAG = { type: "Settings", id: "SITE" } as const;
 
@@ -13,7 +13,8 @@ export const settingsApi = baseApi.injectEndpoints({
       transformResponse: unwrapData<SiteSettingsDTO>,
       providesTags: [TAG],
     }),
-    updateSettings: build.mutation<SiteSettingsDTO, SiteSettingsInput>({
+    /** JSON, or multipart/form-data with a new "Meals" photo (see the route). */
+    updateSettings: build.mutation<SiteSettingsDTO, SiteSettingsInput | FormData>({
       query: (body) => ({ url: "/admin/settings", method: "PUT", body }),
       transformResponse: unwrapData<SiteSettingsDTO>,
       invalidatesTags: onSuccess([TAG]),

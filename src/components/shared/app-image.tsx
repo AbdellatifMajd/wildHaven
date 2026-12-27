@@ -8,6 +8,8 @@ type AppImageProps = {
   /** Text shown (and announced) when there is no image. */
   fallbackLabel?: string;
   sizes?: string;
+  /** CSS object-position: the point kept visible when the image is cropped. */
+  position?: string;
   className?: string;
 };
 
@@ -17,7 +19,7 @@ type AppImageProps = {
  * (`unoptimized`) instead of through the Image Optimization API. Local
  * `blob:` previews are never optimised either.
  */
-export function AppImage({ src, alt, fallbackLabel, sizes = "320px", className }: AppImageProps) {
+export function AppImage({ src, alt, fallbackLabel, sizes = "320px", position, className }: AppImageProps) {
   if (!src) {
     return (
       <div
@@ -33,6 +35,14 @@ export function AppImage({ src, alt, fallbackLabel, sizes = "320px", className }
   }
 
   return (
-    <Image src={src} alt={alt} fill unoptimized sizes={sizes} className={cn("object-cover", className)} />
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      unoptimized
+      sizes={sizes}
+      className={cn("object-cover", className)}
+      style={{ objectPosition: position }}
+    />
   );
 }

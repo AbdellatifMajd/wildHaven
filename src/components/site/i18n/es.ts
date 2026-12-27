@@ -18,6 +18,9 @@ export const es: Dictionary = {
     description:
       "Treks de dos a ocho días en el Alto Atlas: el valle de Azzaden, Imlil, el lago Ifni, el valle de Amizmiz y la cumbre del Toubkal, a 4167 m.",
     treksTitle: "Treks y circuitos en el Alto Atlas",
+    excursionsTitle: "Excursiones alrededor de Ouirgane",
+    excursionsDescription:
+      "Excursiones sin pernoctar alrededor de Ouirgane, en las montañas del Alto Atlas, al sur de Marrakech.",
     bookTitle: "Reserva un trek en el Alto Atlas",
     bookDescription:
       "Elige un trek o un circuito en el Alto Atlas y envíanos tu solicitud. Todos los treks incluyen traslados desde Marrakech, un guía de montaña y el almuerzo.",
@@ -41,24 +44,24 @@ export const es: Dictionary = {
     "ouirgane-trekking.jpg": "Una fila de excursionistas cruzando un valle rocoso",
     "ouirgane-hiking.jpg": "Un lago entre laderas boscosas",
     "hiking-ascent-mount-toubkal-01.jpg": "Un refugio de montaña con tiendas bajo picos rocosos",
-    "hiking-ascent-mount-toubkal-02.jpg": "Un grupo almorzando en una mesa al aire libre",
-    "hiking-ascent-mount-toubkal-03.jpg": "Un grupo compartiendo un tajín bajo techo",
     "hiking-ascent-mount-toubkal-04.jpg": "Un amplio valle rocoso con árboles otoñales bajo un cielo azul",
     "hiking-ascent-mount-toubkal-05.jpg": "Excursionistas en un sendero pedregoso sobre un valle",
     "hiking-ascent-to-mount-of-toubkal.jpg": "Excursionistas en la cresta rocosa de la cumbre",
     "hiking-in-amizmiz-valley.jpg": "Campos verdes en terrazas en un valle",
     "trek-morocco-high-atlas.jpg": "Un excursionista entre rocas y nieve en un valle alto",
     "mount-toubkal-trek.jpg": "Tres excursionistas descansando sobre las cordilleras",
+    "berber-experience-cooking-class.jpg": "Tajines y pequeños platos sobre una mesa redonda",
+    "atlas-landscape-with-mule-ride-in-mountain.jpg": "El verde valle de Ouirgane visto desde arriba",
   },
 
   days: (n) => (n === 1 ? "1 día" : `${n} días`),
+  options: (n) => plural(n, "opción", "opciones"),
   count,
   daysRange: (min, max) => (min === max ? `de ${word(min)} días` : `de ${word(min)} a ${word(max)} días`),
   or: " o ",
 
   levels: ["", "Fácil", "Subidas suaves", "Un esfuerzo de montaña completo", "Exigente"],
   starts: "Salida",
-  excursionSchedule: "Salida a las 9:00 desde tu alojamiento en Marrakech, regreso a las 17:00.",
   notIncluded: { excursion: "gastos personales", trek: "gastos personales, refrescos" },
   whatsappHello: "Hola, me gustaría información sobre un viaje desde Ouirgane.",
   whatsappLabel: "Escríbenos por WhatsApp",
@@ -75,13 +78,16 @@ export const es: Dictionary = {
     aboutText:
       "Recorre el valle de Azzaden hasta Imlil, acampa junto al lago Ifni o sube al Toubkal: con 4167 m, el punto más alto del norte de África.",
     highlightsEyebrow: "Destacados",
-    highlightsTitle: (n) => (n === 1 ? "Empieza por *este trek*" : "Empieza por *estos dos treks*"),
+    highlightsTitle: (n) => (n === 1 ? "Empieza por *este viaje*" : "Empieza por *estos dos viajes*"),
     seeTrip: "Ver el viaje",
     activitiesEyebrow: "Actividades",
-    activitiesTitle: "Elige tu *trek*",
-    activitiesLede: (n) => `${count(n)} treks y circuitos en el Alto Atlas.`,
+    activitiesTitle: (hasExcursions) => (hasExcursions ? "Elige tu *actividad*" : "Elige tu *trek*"),
+    activitiesLede: (treks, excursions) => {
+      const extra = excursions === 1 ? " y una excursión" : ` y ${word(excursions)} excursiones`;
+      return `${count(treks)} treks y circuitos${excursions > 0 ? extra : ""} en el Alto Atlas.`;
+    },
     includedEyebrow: "Incluido",
-    includedTitle: "Lo que incluye *cada viaje*",
+    includedTitle: "Lo que incluye *cada trek*",
   },
 
   included: {
@@ -135,6 +141,13 @@ export const es: Dictionary = {
     all: "Todos los treks y circuitos",
   },
 
+  excursions: {
+    title: "Excursiones",
+    eyebrow: "Actividades · Sin pernoctar",
+    lede: "Salidas sin pernoctar, alrededor de Ouirgane y en el Alto Atlas.",
+    listTitle: "Ida y vuelta *el mismo día*",
+  },
+
   trekGroups: {
     short: {
       label: "2 a 3 días",
@@ -148,33 +161,40 @@ export const es: Dictionary = {
   activities: {
     groupLabel: "Mostrar actividades",
     all: "Todas",
-    excursions: "Excursiones de un día",
+    excursions: "Excursiones",
     treks: "Treks y circuitos",
-    excursion: "Excursión de un día",
+    excursion: "Excursión",
     trek: "Trek",
     details: "Detalles",
     book: "Reservar",
   },
 
   trip: {
-    excursionList: "Excursiones de un día",
+    excursionList: "Excursiones",
     trekList: "Treks y circuitos",
-    excursionEyebrow: "Excursión de un día",
+    excursionEyebrow: "Excursión",
     trekEyebrow: "Treks y circuitos",
     breadcrumb: "Ruta de navegación",
     factsLabel: "Datos del viaje",
     length: "Duración",
     level: "Nivel",
     start: "Salida",
-    times: "Horario",
     book: "Reservar este viaje",
-    allExcursions: "Todas las excursiones de un día",
+    allExcursions: "Todas las excursiones",
     allTreks: "Todos los treks y circuitos",
     see: "Ver el viaje",
     planEyebrow: "Día a día",
     planTitle: "El programa, *día a día*",
     dayByDay: "Día a día",
     day: (n) => `Día ${n}`,
+    stepByStep: "Paso a paso",
+    stepsTitle: "El programa, *paso a paso*",
+    formulasEyebrow: "Opciones",
+    formulasTitle: "Elige *tu opción*",
+    formulasText: "Elige la que prefieras: se añade a tu solicitud de reserva.",
+    extras: "Opcional, bajo petición",
+    detailsEyebrow: "En detalle",
+    detailsTitle: "Más sobre *este viaje*",
     includedEyebrow: "Incluido",
     includedTitle: "Qué está *incluido*",
     whatIsIncluded: "Qué está incluido",
@@ -184,6 +204,37 @@ export const es: Dictionary = {
     photosEyebrow: "Fotos",
     photosTitle: "Más *fotos*",
     photoAlt: (title, n, total) => `${title}: foto ${n} de ${total}`,
+  },
+
+  journey: {
+    eyebrow: "Mapa",
+    title: "Explora *tu recorrido*",
+    dayFilter: "Elegir un día",
+    allDays: "Todo el recorrido",
+    loading: "Cargando el mapa…",
+    recentre: "Centrar el mapa",
+    showOnMap: "Ver en el mapa",
+    startLink: "Punto de salida en Google Maps",
+    illustrative: "Itinerario orientativo",
+    illustrativeNote: "Solo se dibujan los lugares y los trazados confirmados.",
+    orientation: "Solo para orientarse: no uses este mapa para navegar en la montaña.",
+    noBasemap: "El mapa de fondo no está disponible en este momento. Los lugares y los trazados siguen visibles.",
+    noMap: "El mapa interactivo no se puede mostrar en este dispositivo. El croquis muestra los lugares y los trazados.",
+    sketch: "Croquis de los lugares y los trazados",
+    roles: { start: "Salida", end: "Llegada" },
+    modes: { car: "En coche", walk: "A pie", horse: "A caballo" },
+    pin: (numbers, name) => `Etapa ${numbers}: ${name}`,
+    controls: {
+      title: "Mapa del viaje",
+      zoomIn: "Acercar",
+      zoomOut: "Alejar",
+      enterFullscreen: "Pantalla completa",
+      exitFullscreen: "Salir de pantalla completa",
+      attribution: "Créditos del mapa",
+      ctrlScroll: "Usa Ctrl + rueda para acercar el mapa",
+      cmdScroll: "Usa ⌘ + rueda para acercar el mapa",
+      twoFingers: "Usa dos dedos para mover el mapa",
+    },
   },
 
   book: {
@@ -202,6 +253,7 @@ export const es: Dictionary = {
   booking: {
     errors: {
       trip: "Elige un viaje.",
+      formula: "Elige una opción.",
       date: "Elige una fecha, hoy o más adelante.",
       adults: (max) => `Elige entre 1 y ${max} adultos.`,
       children: (max) => `Elige entre 0 y ${max} niños.`,
@@ -213,14 +265,14 @@ export const es: Dictionary = {
     tooMany: "Has enviado varias solicitudes en poco tiempo. Espera unos minutos, o envíala por WhatsApp o por correo.",
     failed: "Lo sentimos, no hemos podido enviar tu solicitud. Inténtalo de nuevo, o envíala por WhatsApp o por correo.",
     offline: "Lo sentimos, no hemos podido enviar tu solicitud. Comprueba tu conexión e inténtalo de nuevo.",
-    message: ({ adults, children, trip, date, name, note }: BookingMessage) => {
+    message: ({ adults, children, trip, formula, date, name, note }: BookingMessage) => {
       const total = adults + children;
       const solo = total === 1;
       const who =
         children > 0
           ? `${total} personas (${plural(adults, "adulto", "adultos")} y ${plural(children, "niño", "niños")})`
           : `${total} personas`;
-      const what = trip ? `el viaje «${trip}»` : "un viaje";
+      const what = trip ? `el viaje «${trip}»${formula ? ` (opción: ${formula})` : ""}` : "un viaje";
       return (
         (solo ? "Hola, viajo por mi cuenta" : `Hola, somos ${who}`) +
         ` y ${solo ? "me" : "nos"} interesa ${what} desde Ouirgane. ` +
@@ -241,6 +293,8 @@ export const es: Dictionary = {
     sentQuestion: "Hemos recibido tu mensaje. Te responderemos por correo para ayudarte a organizar tu viaje.",
     trip: "¿Qué viaje?",
     notSure: "Todavía no lo sé",
+    formula: "¿Qué opción?",
+    chooseFormula: "Elige una opción",
     date: "¿Cuándo?",
     dateHint: "¿Aún sin fecha? Puedes dejarlo vacío.",
     adults: "Adultos",

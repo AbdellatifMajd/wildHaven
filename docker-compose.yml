@@ -45,6 +45,7 @@ services:
       target: runner
       args:
         NEXT_PUBLIC_SITE_URL: ${SITE_URL:?run ./deploy.sh}
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
     image: wildheaven-app:latest
     restart: unless-stopped
     environment:
@@ -52,6 +53,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?run ./deploy.sh}
       NEXT_PUBLIC_SITE_URL: ${SITE_URL}
       ADMIN_URL: ${ADMIN_URL:?run ./deploy.sh}
+      GEOCODER_URL: ${GEOCODER_URL:-}
     volumes:
       - uploads:/app/storage/uploads
     depends_on:

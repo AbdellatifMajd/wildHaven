@@ -25,9 +25,15 @@ type ExperienceTranslationsPanelProps = {
 const TEXTAREA_ROWS: Partial<Record<TranslationField, number>> = {
   description: 4,
   itinerary: 8,
-  included: 3,
+  formulas: 3,
+  included: 4,
+  extras: 3,
+  notIncluded: 3,
+  details: 8,
   metaDescription: 2,
 };
+/** Fields whose lines follow the English ones, in the same order. */
+const LINE_BY_LINE: readonly TranslationField[] = ["itinerary", "formulas"];
 
 /**
  * "Translations" tab: the French and Spanish texts of the public site (/fr and /es pages).
@@ -54,8 +60,9 @@ export function ExperienceTranslationsPanel({ fieldId, values, errors, setTransl
               const key = translationKey(locale, field);
               const id = fieldId(key);
               const rows = TEXTAREA_ROWS[field];
+              const hasHint = LINE_BY_LINE.includes(field);
               const common = {
-                ...fieldA11y(id, { error: errors[key], hint: field === "itinerary" }),
+                ...fieldA11y(id, { error: errors[key], hint: hasHint }),
                 lang: locale,
                 value: values.translations[locale][field],
                 // The English text, shown while the field is empty (and on the site too).
@@ -66,7 +73,7 @@ export function ExperienceTranslationsPanel({ fieldId, values, errors, setTransl
                   key={key}
                   id={id}
                   label={label(field)}
-                  hint={field === "itinerary" ? t("form.translations.itineraryHint") : undefined}
+                  hint={hasHint ? t("form.translations.lineByLineHint") : undefined}
                   error={errors[key]}
                 >
                   {rows ? (

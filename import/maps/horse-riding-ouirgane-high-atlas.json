@@ -1,0 +1,71 @@
+{
+  "status": "REVIEW",
+  "visible": false,
+  "stops": [
+    {
+      "id": "ouirgane",
+      "role": "start",
+      "day": 1,
+      "name": "Ouirgane: meeting point",
+      "description": "You meet your local guide, the riding team and the horses.",
+      "translations": {
+        "fr": {
+          "name": "Ouirgane : point de rendez-vous",
+          "description": "Vous rencontrez votre guide local, l'équipe et les chevaux."
+        },
+        "es": {
+          "name": "Ouirgane: punto de encuentro",
+          "description": "Te encuentras con tu guía local, el equipo y los caballos."
+        }
+      },
+      "position": [-8.0789, 31.17573],
+      "verified": true,
+      "source": "OpenStreetMap node 2212191257 (ODbL), consulté le 2026-12-22 ; centre du village, lieu exact du rendez-vous à confirmer",
+      "image": "gallery:1"
+    },
+    {
+      "id": "countryside",
+      "role": "stop",
+      "day": 1,
+      "name": "Villages, olive groves and orchards",
+      "description": "The route is chosen for the day: weather, state of the trails and riding ability.",
+      "translations": {
+        "fr": {
+          "name": "Villages, oliveraies et vergers",
+          "description": "L'itinéraire est choisi le jour même : météo, état des pistes et niveau des cavaliers."
+        },
+        "es": {
+          "name": "Pueblos, olivares y huertos",
+          "description": "La ruta se elige ese mismo día: tiempo, estado de los senderos y nivel de los jinetes."
+        }
+      },
+      "verified": false,
+      "source": "Parcours variable selon la formule : aucun tracé fourni par le client, aucune boucle inventée",
+      "leg": {
+        "mode": "horse",
+        "verified": false
+      }
+    },
+    {
+      "id": "return",
+      "role": "end",
+      "day": 1,
+      "name": "Back at the starting point",
+      "translations": {
+        "fr": {
+          "name": "Retour au point de départ"
+        },
+        "es": {
+          "name": "Regreso al punto de salida"
+        }
+      },
+      "position": [-8.0789, 31.17573],
+      "verified": true,
+      "source": "OpenStreetMap node 2212191257 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "horse",
+        "verified": false
+      }
+    }
+  ]
+}

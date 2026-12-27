@@ -32,6 +32,7 @@
   },
   "card": {
     "from": "À partir de",
+    "noPrice": "Prix non renseigné",
     "noImage": "Aucune image",
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
@@ -71,6 +72,8 @@
       "pricingDescription": "Prix par personne en dirhams. Le site affiche le prix le plus bas : « à partir de ».",
       "gallery": "Galerie d'images",
       "galleryDescription": "Photos de l'expérience, dans l'ordre d'affichage.",
+      "cover": "Photo de couverture",
+      "coverDescription": "La première photo de la galerie : elle illustre les listes, la bannière de la page et, par défaut, les partages.",
       "publication": "Publication",
       "publicationDescription": "Une expérience non publiée reste invisible sur le site.",
       "length": "Durée",
@@ -88,7 +91,7 @@
       "description": "Description",
       "descriptionPlaceholder": "Décrivez le programme, les points forts, le niveau…",
       "priceFrom": "Prix à partir de (MAD)",
-      "priceFromHint": "Montant entier en dirhams.",
+      "priceFromHint": "Montant entier en dirhams. 0 : prix non renseigné.",
       "published": "Publier sur le site",
       "publishedHint": "La page devient visible dès l'enregistrement.",
       "descriptionHint": "Résumé affiché sur la fiche du site.",
@@ -111,19 +114,30 @@
       "startPoint": "Point de départ",
       "startPointHint": "Affiché « Starts: … » sur le site.",
       "startPointPlaceholder": "Ex. Ouirgane",
+      "formulas": "Formules au choix",
+      "formulasHint": "Une ligne par formule (ex. « 2-hour ride »). Le visiteur en choisit une et elle est jointe à sa demande. Vide : aucun choix.",
       "itinerary": "Jour par jour",
-      "itineraryHint": "Une ligne par jour. Laissez vide pour une excursion d'un jour.",
+      "itineraryHint": "Une ligne par jour. Pour une sortie d'un jour : une ligne par étape, sous la forme « Titre : texte ».",
       "included": "Ce qui est inclus",
-      "includedHint": "Le site ajoute ce qui n'est pas inclus.",
+      "includedHint": "Une phrase, ou une ligne par élément.",
+      "extras": "En option",
+      "extrasHint": "Services proposés sur demande, un par ligne.",
+      "notIncluded": "Ce qui n'est pas inclus",
+      "notIncludedHint": "Un élément par ligne. Vide : le site affiche son texte habituel.",
+      "details": "Autres rubriques",
+      "detailsHint": "Une ligne vide sépare les rubriques. La première ligne est le titre ; les suivantes forment un paragraphe ou une liste.",
       "imageAlt": "Texte alternatif de la première image",
       "imageAltHint": "Décrit la photo pour les lecteurs d'écran.",
-      "imagePosition": "Cadrage",
-      "imagePositionHint": "Point gardé visible quand la photo est recadrée (horizontal vertical)."
+      "imagePosition": "Point de cadrage",
+      "imagePositionHint": "Cliquez sur la photo entière : ce point reste visible quand elle est recadrée."
     },
-    "galleryEditNotice": "L'API de modification accepte uniquement les images déjà enregistrées : vous pouvez les réordonner ou les retirer, mais pas en ajouter.",
     "removedFilesNotice": "Les images retirées ne sont plus affichées, mais leurs fichiers restent sur le serveur.",
     "ogFallback": "la première image de la galerie",
-    "ogEditNotice": "L'API de modification ne permet pas de remplacer l'image Open Graph.",
+    "focalPoint": {
+      "label": "Point de cadrage : {{x}} % horizontal, {{y}} % vertical. Flèches du clavier pour le déplacer.",
+      "card": "Aperçu dans les listes",
+      "banner": "Aperçu en bannière"
+    },
     "submitCreate": "Créer l'expérience",
     "submitEdit": "Enregistrer les modifications",
     "translations": {
@@ -132,7 +146,7 @@
       "frDescription": "Textes de la page de l'expérience sur /fr.",
       "es": "Espagnol",
       "esDescription": "Textes de la page de l'expérience sur /es.",
-      "itineraryHint": "Une ligne par jour, dans le même ordre que l'anglais."
+      "lineByLineHint": "Une ligne pour chaque ligne du texte anglais, dans le même ordre."
     }
   },
   "levels": {
@@ -142,5 +156,141 @@
     "3": "Vraie journée de montagne",
     "4": "Exigeant"
   },
-  "viewOnSite": "Voir sur le site"
+  "viewOnSite": "Voir sur le site",
+  "map": {
+    "title": "Carte et itinéraire",
+    "description": "Lieux et tracés de la rubrique « Explore your journey », sous le programme. Le texte du programme reste dans l'onglet Programme.",
+    "recentre": "Recentrer",
+    "invalid": "La carte contient des erreurs.",
+    "problem": "Étape {{number}} : {{message}}",
+    "statuses": {
+      "DRAFT": "Brouillon",
+      "REVIEW": "À relire",
+      "VERIFIED": "Vérifiée"
+    },
+    "roles": {
+      "start": "Départ",
+      "stop": "Étape",
+      "end": "Arrivée"
+    },
+    "modes": {
+      "car": "En voiture",
+      "walk": "À pied",
+      "horse": "À cheval"
+    },
+    "google": {
+      "title": "Carte Google My Maps",
+      "description": "Si un lien est rempli, le site affiche cette carte à la place de celle dessinée plus bas.",
+      "label": "Lien de la carte",
+      "hint": "Dans Google My Maps : Partager, puis copiez le lien. La carte doit être visible par tous. Vide : la carte ci-dessous est utilisée.",
+      "invalid": "Collez un lien Google My Maps (google.com/maps/d/…mid=…)."
+    },
+    "publication": {
+      "title": "Publication de la carte",
+      "description": "Indépendante de la publication de l'expérience.",
+      "status": "État",
+      "visible": "Afficher la carte sur le site",
+      "visibleHint": "Un brouillon n'est jamais affiché. Les visiteurs ne voient que les lieux et les tracés vérifiés."
+    },
+    "preview": {
+      "toggle": "Aperçu visiteur",
+      "summary": "Les visiteurs verront {{places}} lieu(x) et {{routes}} tracé(s).",
+      "illustrative": "La mention « Itinéraire indicatif » sera affichée : une partie du parcours n'est pas vérifiée."
+    },
+    "canvas": {
+      "hint": "Glissez un repère pour le déplacer. Cliquez sur la carte pour placer une étape qui n'a pas encore de position. Repère blanc ou tracé pâle : à vérifier.",
+      "basemap": "Le fond de carte est indisponible : les repères et les tracés restent modifiables.",
+      "map": "La carte ne peut pas s'afficher dans ce navigateur : saisissez les coordonnées et importez les tracés."
+    },
+    "stops": {
+      "title": "Étapes",
+      "description": "Dans l'ordre du parcours. Choisissez une étape pour la modifier.",
+      "unnamed": "Sans nom",
+      "day": "Jour {{day}}",
+      "placeVerified": "lieu vérifié",
+      "placeToCheck": "lieu à vérifier",
+      "placeMissing": "sans position",
+      "routeVerified": "tracé vérifié",
+      "routeToCheck": "tracé à vérifier",
+      "routeMissing": "sans tracé",
+      "moveUp": "Monter {{name}}",
+      "moveDown": "Descendre {{name}}",
+      "remove": "Supprimer {{name}}",
+      "add": "Ajouter une étape",
+      "addAfter": "Ajouter une étape après celle-ci"
+    },
+    "search": {
+      "label": "Chercher un lieu",
+      "hint": "Recherche OpenStreetMap (Nominatim), © contributeurs OpenStreetMap. Une recherche à la fois, sur demande.",
+      "placeholder": "Ex. Tizi Oussem",
+      "action": "Chercher",
+      "results": "Lieux trouvés",
+      "empty": "Aucun lieu trouvé. Placez le repère sur la carte ou saisissez ses coordonnées.",
+      "failed": "La recherche ne répond pas. Placez le repère sur la carte ou saisissez ses coordonnées."
+    },
+    "fields": {
+      "title": "Étape {{number}}",
+      "titleDescription": "Textes en anglais (EN), puis en français et en espagnol. Un champ vide affiche l'anglais.",
+      "language": "Langue des textes",
+      "name": "Nom du lieu",
+      "description": "Description",
+      "role": "Rôle",
+      "day": "Journée",
+      "altitude": "Altitude (m)",
+      "coordinates": "Coordonnées (latitude, longitude)",
+      "coordinatesHint": "Collez-les depuis Google Maps, par exemple.",
+      "coordinatesError": "Deux nombres attendus, ex. 31.13682, -7.92076.",
+      "verified": "Lieu vérifié",
+      "verifiedHint": "À cocher une fois la position contrôlée. Un lieu non vérifié reste dans la liste, sans repère.",
+      "photo": "Photo",
+      "photoHint": "Une photo de l'onglet Images.",
+      "noPhoto": "Aucune photo",
+      "photoNumber": "Photo {{number}}",
+      "otherPhoto": "Photo du site",
+      "source": "Source et notes",
+      "sourceHint": "Pour l'équipe : jamais affiché sur le site."
+    },
+    "leg": {
+      "title": "Trajet jusqu'à cette étape",
+      "description": "De « {{from}} » à « {{to}} ».",
+      "mode": "Moyen de transport",
+      "noRoute": "Aucun tracé : la carte ne relie pas les deux étapes.",
+      "points_one": "Tracé de {{count}} point.",
+      "points_other": "Tracé de {{count}} points.",
+      "import": "Importer un GPX ou un GeoJSON",
+      "importHint": "Le fichier peut couvrir toute la journée : seule la partie entre les deux étapes est gardée.",
+      "draw": "Dessiner le tracé",
+      "edit": "Modifier le tracé",
+      "finish": "Terminer le tracé",
+      "clear": "Effacer le tracé",
+      "editHint": "Cliquez sur la carte pour ajouter un point, glissez-le pour le déplacer, double-cliquez dessus pour le supprimer.",
+      "fileSource": "Fichier {{name}}",
+      "verified": "Tracé vérifié",
+      "verifiedHint": "À cocher si le tracé suit vraiment le chemin et correspond à l'activité. Sinon, il n'est pas affiché.",
+      "distanceKm": "Distance (km)",
+      "durationMin": "Durée (min)",
+      "ascentM": "Montée (m)",
+      "descentM": "Descente (m)"
+    },
+    "errors": {
+      "nameMissing": "le nom est obligatoire.",
+      "outside": "les coordonnées sont hors du Maroc (latitude puis longitude).",
+      "positionMissing": "un lieu vérifié doit avoir une position.",
+      "startFirst": "le départ doit être la première étape.",
+      "endLast": "l'arrivée doit être la dernière étape.",
+      "dayOrder": "les journées doivent se suivre.",
+      "dayTooLate": "cette journée dépasse la durée de l'expérience.",
+      "routeMissing": "un tracé vérifié doit contenir un tracé.",
+      "routeStraight": "un tracé vérifié ne peut pas être une ligne droite : suivez le chemin.",
+      "routeGap": "le tracé ne rejoint pas les deux étapes (2 km d'écart au maximum).",
+      "invalid": "une valeur est invalide."
+    },
+    "fileErrors": {
+      "size": "Fichier trop lourd (10 Mo au maximum).",
+      "format": "Fichier illisible : un GPX ou un GeoJSON est attendu.",
+      "empty": "Ce fichier ne contient aucun tracé.",
+      "outside": "Ce tracé sort du Maroc, ou ses coordonnées sont inversées.",
+      "gap": "Ce tracé contient un saut de plus de 2 km : exportez un tracé continu."
+    }
+  }
 }

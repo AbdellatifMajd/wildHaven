@@ -1,3 +1,4 @@
+import type { Place } from "@/lib/geocoder";
 import type { UpdateExperienceInput } from "@/modules/experiences/experience.schema";
 import type { ExperienceDTO } from "@/types/entities";
 import { baseApi, onSuccess, unwrapData } from "./base-api";
@@ -20,16 +21,21 @@ export const experiencesApi = baseApi.injectEndpoints({
       transformResponse: unwrapData<ExperienceDTO>,
       providesTags: (_result, _error, id) => [{ type: "Experience", id }],
     }),
-    /** multipart/form-data: text fields + `images` (repeated) + optional `ogImage`. */
+    /** multipart/form-data (see src/modules/experiences/experience.form.ts). */
     createExperience: build.mutation<ExperienceDTO, FormData>({
       query: (body) => ({ url: "/admin/experiences", method: "POST", body }),
       transformResponse: unwrapData<ExperienceDTO>,
       invalidatesTags: onSuccess([LIST]),
     }),
-    /** JSON only: the PATCH route cannot receive files. */
-    updateExperience: build.mutation<ExperienceDTO, { id: string; changes: UpdateExperienceInput }>({
+    /** Only what changed: JSON, or multipart/form-data when new images are sent. */
+    updateExperience: build.mutation<ExperienceDTO, { id: string; changes: UpdateExperienceInput | FormData }>({
       query: ({ id, changes }) => ({ url: path(id), method: "PATCH", body: changes }),
       transformResponse: unwrapData<ExperienceDTO>,
+      // The answer is the saved experience: a form opened again right away starts from it.
+      onQueryStarted: async ({ id }, { dispatch, queryFulfilled }) => {
+        const { data } = await queryFulfilled.catch(() => ({ data: undefined }));
+        if (data) await dispatch(experiencesApi.util.upsertQueryData("getExperience", id, data));
+      },
       // Bookings and testimonials embed the experience title.
       invalidatesTags: (_result, error, { id }) =>
         error
@@ -48,6 +54,11 @@ export const experiencesApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, error, id) =>
         error ? [] : [{ type: "Experience", id }, LIST, { type: "Testimonial", id: "LIST" }],
     }),
+    /** Places found by name in OpenStreetMap, for the map editor. */
+    searchPlaces: build.query<Place[], string>({
+      query: (q) => ({ url: "/admin/places", params: { q } }),
+      transformResponse: unwrapData<Place[]>,
+    }),
   }),
 });
 
@@ -57,4 +68,5 @@ export const {
   useCreateExperienceMutation,
   useUpdateExperienceMutation,
   useDeleteExperienceMutation,
+  useLazySearchPlacesQuery,
 } = experiencesApi;

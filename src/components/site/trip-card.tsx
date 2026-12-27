@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { toLines } from "@/utils/text";
 import type { Trip } from "./data";
-import { bookPath, tripPath } from "./format";
-import { getDictionary, type Locale } from "./i18n";
+import { bookPath, tripLength, tripPath, tripSteps } from "./format";
+import { getDictionary, type Dictionary, type Locale } from "./i18n";
 import { ScrollToHash } from "./motion";
-import { Arrow, Clock, Meter, Photo, Pin } from "./parts";
+import { Arrow, Lines, Meter, Photo, Pin } from "./parts";
 
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -19,9 +20,38 @@ function Fold({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
+/** The plan: a line per day, or per step of a one-day trip. */
+function Plan({ trip, dict }: { trip: Trip; dict: Dictionary }) {
+  const steps = tripSteps(trip);
+  const lines = steps.length > 0 ? steps.map((step) => step.title || step.text) : trip.itinerary;
+  if (lines.length === 0) return null;
+  return (
+    <Fold title={steps.length > 0 ? dict.trip.stepByStep : dict.trip.dayByDay}>
+      <ol>
+        {lines.map((line, index) => (
+          <li key={index}>{line}</li>
+        ))}
+      </ol>
+    </Fold>
+  );
+}
+
+/** What is included, then what is not. */
+function Included({ trip, dict }: { trip: Trip; dict: Dictionary }) {
+  if (!trip.included) return null;
+  const excluded = trip.notIncluded ? toLines(trip.notIncluded).join(" · ") : dict.notIncluded[trip.kind];
+  const notIncluded = dict.trip.notIncludedInline(excluded);
+  const isList = toLines(trip.included).length > 1;
+  return (
+    <Fold title={dict.trip.whatIsIncluded}>
+      <Lines text={isList ? trip.included : `${trip.included} ${notIncluded}`} />
+      {isList && <p>{notIncluded}</p>}
+    </Fold>
+  );
+}
+
 /** Excursion or trek card: photo, key facts, summary, folds, then the booking button at the bottom. */
 export function TripCard({ trip, locale }: { trip: Trip; locale: Locale }) {
-  const isExcursion = trip.kind === "excursion";
   const dict = getDictionary(locale);
   return (
     <article className="card" id={trip.slug}>
@@ -34,7 +64,7 @@ export function TripCard({ trip, locale }: { trip: Trip; locale: Locale }) {
             sizes="(min-width: 900px) 34vw, 100vw"
           />
         )}
-        <span className="photo-chip">{dict.days(trip.days)}</span>
+        <span className="photo-chip">{tripLength(dict, trip)}</span>
       </div>
       <div className="card-body">
         <h3>
@@ -47,30 +77,10 @@ export function TripCard({ trip, locale }: { trip: Trip; locale: Locale }) {
           </div>
         )}
         <p className="card-summary">{trip.summary}</p>
-        {isExcursion && (
-          <p className="card-note">
-            <Clock />
-            <span>{dict.excursionSchedule}</span>
-          </p>
-        )}
         <div className="card-end">
           <div className="folds">
-            {trip.itinerary.length > 0 && (
-              <Fold title={dict.trip.dayByDay}>
-                <ol>
-                  {trip.itinerary.map((day, index) => (
-                    <li key={index}>{day}</li>
-                  ))}
-                </ol>
-              </Fold>
-            )}
-            {trip.included && (
-              <Fold title={dict.trip.whatIsIncluded}>
-                <p>
-                  {trip.included} {dict.trip.notIncludedInline(dict.notIncluded[trip.kind])}
-                </p>
-              </Fold>
-            )}
+            <Plan trip={trip} dict={dict} />
+            <Included trip={trip} dict={dict} />
           </div>
           <div className="card-buttons">
             <Link className="pill pill-outline" href={tripPath(trip, locale)}>

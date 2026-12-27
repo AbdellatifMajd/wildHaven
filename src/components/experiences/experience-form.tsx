@@ -7,10 +7,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { FormActions } from "@/components/shared/form-actions";
 import { FormField, focusFirstError } from "@/components/shared/form-field";
-import { FormSection } from "@/components/shared/form-section";
-import { Input } from "@/components/ui/input";
 import { firstTabWithError, FormTabs, type FormTab } from "@/components/shared/form-tabs";
-import { ImageGalleryUploader } from "@/components/shared/image-gallery-uploader";
 import { ImageUploader } from "@/components/shared/image-uploader";
 import { SeoSection, type SeoValues } from "@/components/shared/seo-section";
 import { useErrorMessage } from "@/hooks/use-error-message";
@@ -19,42 +16,55 @@ import {
   useUpdateExperienceMutation,
 } from "@/store/api/experiences-api";
 import type { ExperienceDTO } from "@/types/entities";
-import { imageSrc, type GalleryItem, type ImageValue } from "@/types/images";
+import { imageSrc, newImageBytes } from "@/types/images";
 import { firstFieldErrors, getApiError } from "@/utils/api-error";
 import { hasChanges } from "@/utils/diff";
 import { revokePreview } from "@/utils/images";
-import { clearError, fieldA11y, validateWith, type FieldErrors } from "@/utils/validation";
+import { clearError, validateWith, type FieldErrors } from "@/utils/validation";
 import {
   EXPERIENCE_FIELD_TABS,
   EXPERIENCE_FIELDS,
   EXPERIENCE_TABS,
-  newGalleryBytes,
   toCandidate,
   toCreateFormData,
-  toFormValues,
-  toGallery,
-  toOgImage,
+  toDraft,
+  toUpdateBody,
   toUpdateChanges,
   translationKey,
   validateTranslations,
+  type ExperienceDraft,
   type ExperienceFields,
   type ExperienceFormValues,
   type TranslationField,
 } from "./experience-form-model";
 import { ExperienceGeneralPanel } from "./experience-general-panel";
+import { ExperienceImagesPanel } from "./experience-images-panel";
 import { ExperienceProgramPanel } from "./experience-program-panel";
 import { ExperienceTranslationsPanel } from "./experience-translations-panel";
+import { ExperienceMapPanel } from "./map/experience-map-panel";
+import { GoogleMapField } from "./map/google-map-field";
+import { mapProblems } from "./map/map-model";
 import type { TranslationLocale } from "@/modules/experiences/experience.schema";
 
 const LIST_HREF = "/admin/experiences";
 
 type ExperienceFormProps = { mode: "create" } | { mode: "edit"; experience: ExperienceDTO };
 
+/** What was saved, the form as it was opened on it, and the form as it is now. */
+type Session = { saved?: ExperienceDTO; opened: ExperienceDraft; draft: ExperienceDraft };
+
+const openSession = (saved?: ExperienceDTO): Session => {
+  const draft = toDraft(saved);
+  return { saved, opened: draft, draft };
+};
+
 /**
- * One form split into General / Program / Images / SEO / Translations tabs.
- * Create: multipart POST with the selected files.
- * Edit: JSON PATCH of the changed fields; saved images can be reordered or
- * removed but not added (the PATCH route does not accept files).
+ * One form split into General / Program / Map / Images / SEO / Translations tabs.
+ * Create: multipart POST with the selected files. Edit: PATCH of the changed fields, with
+ * the new files when there are some.
+ *
+ * Pages stay mounted (hidden) after navigation: the form opens a new session after each
+ * save and cancel, so that it can be used again at once, on what is really saved.
  */
 export function ExperienceForm(props: ExperienceFormProps) {
   const { t } = useTranslation("experiences");
@@ -68,26 +78,40 @@ export function ExperienceForm(props: ExperienceFormProps) {
   const fieldId = (field: string) => `${formId}-${field}`;
 
   const [tab, setTab] = useState<FormTab>("general");
-  const [values, setValues] = useState<ExperienceFormValues>(() => toFormValues(experience));
-  const [gallery, setGallery] = useState<GalleryItem[]>(() => toGallery(experience));
-  const [ogImage, setOgImage] = useState<ImageValue | null>(() => toOgImage(experience));
+  const [session, setSession] = useState(() => openSession(experience));
   const [errors, setErrors] = useState<FieldErrors>({});
+  const { saved, opened, draft } = session;
+  const { values, map, gallery, ogImage } = draft;
 
   const [createExperience, createState] = useCreateExperienceMutation();
   const [updateExperience, updateState] = useUpdateExperienceMutation();
   const isSubmitting = createState.isLoading || updateState.isLoading;
 
-  const setField = <K extends keyof ExperienceFormValues>(field: K, value: ExperienceFormValues[K]) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    setErrors((current) => clearError(current, field));
+  // Changed elsewhere since (published from the list, another admin) and nothing typed here: start from it.
+  if (experience && saved && experience.updatedAt > saved.updatedAt && draft === opened) {
+    setSession(openSession(experience));
+  }
+
+  const update = (change: (draft: ExperienceDraft) => Partial<ExperienceDraft>, field?: string) => {
+    setSession((current) => ({ ...current, draft: { ...current.draft, ...change(current.draft) } }));
+    if (field) setErrors((current) => clearError(current, field));
   };
 
-  const setTranslation = (locale: TranslationLocale, field: TranslationField, value: string) => {
-    setValues((current) => ({
-      ...current,
-      translations: { ...current.translations, [locale]: { ...current.translations[locale], [field]: value } },
-    }));
-    setErrors((current) => clearError(current, translationKey(locale, field)));
+  const setField = <K extends keyof ExperienceFormValues>(field: K, value: ExperienceFormValues[K]) =>
+    update((current) => ({ values: { ...current.values, [field]: value } }), field);
+
+  const setTranslation = (locale: TranslationLocale, field: TranslationField, value: string) =>
+    update(({ values: current }) => {
+      const translation = { ...current.translations[locale], [field]: value };
+      return { values: { ...current, translations: { ...current.translations, [locale]: translation } } };
+    }, translationKey(locale, field));
+
+  /** Starts again from `source` (nothing: an empty form) and drops the previews of unsent files. */
+  const restart = (source?: ExperienceDTO) => {
+    for (const image of [...gallery, ogImage]) if (image?.kind === "new") revokePreview(image.previewUrl);
+    setTab("general");
+    setErrors({});
+    setSession(openSession(source));
   };
 
   /** Shows the errors, opens the first invalid tab and focuses its first invalid field. */
@@ -111,17 +135,6 @@ export function ExperienceForm(props: ExperienceFormProps) {
     }
   };
 
-  const resetAfterCreate = () => {
-    gallery.forEach((item) => item.kind === "new" && revokePreview(item.previewUrl));
-    if (ogImage?.kind === "new") revokePreview(ogImage.previewUrl);
-    // The page stays mounted (hidden) after navigation: start the next creation clean.
-    setTab("general");
-    setValues(toFormValues());
-    setGallery([]);
-    setOgImage(null);
-    setErrors({});
-  };
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
@@ -129,24 +142,29 @@ export function ExperienceForm(props: ExperienceFormProps) {
     const { schema, candidate } = toCandidate(values);
     const result = validateWith<ExperienceFields>(schema, candidate, tc);
     const translations = validateTranslations(values, tc);
-    if (!result.success || !translations.success) {
-      showErrors({ ...(result.success ? {} : result.errors), ...(translations.success ? {} : translations.errors) });
+    const isMapInvalid = mapProblems(map, Number(values.days)).length > 0;
+    if (!result.success || !translations.success || isMapInvalid) {
+      showErrors({
+        ...(result.success ? {} : result.errors),
+        ...(translations.success ? {} : translations.errors),
+        ...(isMapInvalid && { map: t("map.invalid") }),
+      });
       toast.error(tc("toasts.fixErrors"));
       return;
     }
 
     try {
-      if (!isEdit) {
-        await createExperience(toCreateFormData(result.data, translations.data, gallery, ogImage)).unwrap();
+      if (!saved) {
+        await createExperience(toCreateFormData(result.data, translations.data, draft)).unwrap();
         toast.success(t("toasts.created"));
-        resetAfterCreate();
+        restart();
       } else {
-        const changes = toUpdateChanges(experience, result.data, translations.data, gallery);
+        const changes = toUpdateChanges(saved, result.data, translations.data, draft);
         if (!hasChanges(changes)) {
           toast.info(tc("toasts.noChanges"));
           return;
         }
-        await updateExperience({ id: experience.id, changes }).unwrap();
+        restart(await updateExperience({ id: saved.id, changes: toUpdateBody(changes, draft) }).unwrap());
         toast.success(t("toasts.updated"));
       }
       router.push(LIST_HREF);
@@ -163,81 +181,32 @@ export function ExperienceForm(props: ExperienceFormProps) {
   // Mirrors the backend: without an Open Graph file, the first image is used.
   const ogPreview = ogImage ?? gallery[0] ?? null;
 
-  const imagesPanel = (
-    <FormSection title={t("form.sections.gallery")} description={t("form.sections.galleryDescription")}>
-      <ImageGalleryUploader
-        id={fieldId("images")}
-        items={gallery}
-        onChange={setGallery}
-        allowAdd={!isEdit}
-        reservedBytes={ogImage?.kind === "new" ? ogImage.file.size : 0}
-        notice={isEdit ? `${t("form.galleryEditNotice")} ${t("form.removedFilesNotice")}` : undefined}
-      />
-      {errors.images && (
-        <p id={`${fieldId("images")}-error`} className="text-xs font-medium text-destructive">
-          {errors.images}
-        </p>
-      )}
-      <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_14rem]">
-        <FormField
-          id={fieldId("imageAlt")}
-          label={t("form.fields.imageAlt")}
-          hint={t("form.fields.imageAltHint")}
-          error={errors.imageAlt}
-        >
-          <Input
-            {...fieldA11y(fieldId("imageAlt"), { error: errors.imageAlt, hint: true })}
-            value={values.imageAlt}
-            onChange={(event) => setField("imageAlt", event.target.value)}
-          />
-        </FormField>
-        <FormField
-          id={fieldId("imagePosition")}
-          label={t("form.fields.imagePosition")}
-          hint={t("form.fields.imagePositionHint")}
-          error={errors.imagePosition}
-        >
-          <Input
-            {...fieldA11y(fieldId("imagePosition"), { error: errors.imagePosition, hint: true })}
-            value={values.imagePosition}
-            onChange={(event) => setField("imagePosition", event.target.value)}
-            placeholder="50% 50%"
-            className="tabular-nums"
-          />
-        </FormField>
-      </div>
-    </FormSection>
-  );
-
   const seoPanel = (
     <SeoSection
       formId={formId}
       mode={isEdit ? "edit" : "create"}
-      currentSlug={experience?.slug}
+      currentSlug={saved?.slug}
       values={seoValues}
       onChange={(field, value) => setField(field, value)}
       errors={errors}
       title={values.title}
       fallbackDescription={values.description}
-      // Trips are cards on the public site: /excursions#slug or /treks#slug.
-      pathPrefix={values.type === "TOUR" ? "/treks#" : "/excursions#"}
+      pathPrefix={values.type === "TOUR" ? "/treks/" : "/excursions/"}
       ogPreviewSrc={ogPreview ? imageSrc(ogPreview) : null}
       ogImageField={
         <FormField
           id={fieldId("ogImage")}
           label={tc("seo.ogImage")}
-          hint={isEdit ? undefined : tc("seo.ogImageHint", { fallback: t("form.ogFallback") })}
+          hint={tc("seo.ogImageHint", { fallback: t("form.ogFallback") })}
           error={errors.ogImage}
         >
           <ImageUploader
             id={fieldId("ogImage")}
             value={ogImage}
-            onChange={setOgImage}
+            onChange={(image) => update(() => ({ ogImage: image }), "ogImage")}
             alt={tc("seo.ogImage")}
-            locked={isEdit}
-            lockedNotice={t("form.ogEditNotice")}
-            reservedBytes={newGalleryBytes(gallery)}
-            describedBy={isEdit ? undefined : `${fieldId("ogImage")}-hint`}
+            reservedBytes={newImageBytes(gallery)}
+            describedBy={`${fieldId("ogImage")}-hint`}
           />
         </FormField>
       }
@@ -269,7 +238,39 @@ export function ExperienceForm(props: ExperienceFormProps) {
               setField={setField}
             />
           ),
-          images: imagesPanel,
+          map: (
+            <div className="grid gap-4">
+              <GoogleMapField
+                id={fieldId("googleMap")}
+                value={values.googleMap}
+                error={errors.googleMap}
+                onChange={(value) => setField("googleMap", value)}
+              />
+              <ExperienceMapPanel
+                // A new session has its own stops: the tab starts again on the first one.
+                key={saved?.updatedAt}
+                id={fieldId("map")}
+                map={map}
+                days={Number(values.days) || 1}
+                gallery={gallery}
+                error={errors.map}
+                isActive={tab === "map"}
+                onChange={(change) => update((current) => ({ map: change(current.map) }))}
+              />
+            </div>
+          ),
+          images: (
+            <ExperienceImagesPanel
+              fieldId={fieldId}
+              values={values}
+              errors={errors}
+              setField={setField}
+              gallery={gallery}
+              onGalleryChange={(items) => update(() => ({ gallery: items }), "images")}
+              onUndo={gallery === opened.gallery ? undefined : () => update(() => ({ gallery: opened.gallery }), "images")}
+              reservedBytes={newImageBytes([ogImage])}
+            />
+          ),
           seo: seoPanel,
           translations: (
             <ExperienceTranslationsPanel
@@ -283,6 +284,7 @@ export function ExperienceForm(props: ExperienceFormProps) {
       />
       <FormActions
         cancelHref={LIST_HREF}
+        onCancel={() => restart(saved)}
         submitLabel={t(isEdit ? "form.submitEdit" : "form.submitCreate")}
         isSubmitting={isSubmitting}
       />

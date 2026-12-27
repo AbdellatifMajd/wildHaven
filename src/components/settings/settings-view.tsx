@@ -7,23 +7,27 @@ import { RoleGuard } from "@/components/auth/role-guard";
 import { FormActions } from "@/components/shared/form-actions";
 import { FormField, focusFirstError } from "@/components/shared/form-field";
 import { FormSection } from "@/components/shared/form-section";
+import { ImageUploader } from "@/components/shared/image-uploader";
 import { PageHeader } from "@/components/shared/page-header";
 import {
   FormSkeleton,
   PageHeaderSkeleton,
 } from "@/components/shared/skeletons";
 import { ErrorState } from "@/components/shared/states";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { HOME_PATH } from "@/components/layout/nav-config";
 import { useErrorMessage } from "@/hooks/use-error-message";
-import { siteSettingsSchema } from "@/modules/settings/settings.schema";
+import { DEFAULT_MEALS_IMAGE, siteSettingsSchema, type SiteSettingsInput } from "@/modules/settings/settings.schema";
 import {
   useGetSettingsQuery,
   useUpdateSettingsMutation,
   type SiteSettingsDTO,
 } from "@/store/api/settings-api";
+import type { ImageValue } from "@/types/images";
 import { firstFieldErrors, getApiError } from "@/utils/api-error";
+import { toFormData } from "@/utils/form-data";
 import {
   clearError,
   fieldA11y,
@@ -31,7 +35,7 @@ import {
   type FieldErrors,
 } from "@/utils/validation";
 
-const FIELDS = ["place", "email", "phones", "whatsapp", "whatsapp2"] as const;
+const FIELDS = ["place", "email", "phones", "whatsapp", "whatsapp2", "mealsImage", "mealsImageAlt"] as const;
 
 type Values = {
   place: string;
@@ -39,7 +43,16 @@ type Values = {
   phones: string;
   whatsapp: string;
   whatsapp2: string;
+  mealsImageAlt: string;
 };
+
+const toImage = (url: string): ImageValue | null => (url ? { kind: "existing", url } : null);
+
+/** JSON, or multipart with the new photo: the route then sets its path. */
+const toBody = (settings: SiteSettingsInput, photo: ImageValue | null) =>
+  photo?.kind === "new"
+    ? toFormData({ settings: JSON.stringify(settings) }, { mealsImage: photo.file })
+    : { ...settings, mealsImage: photo?.url ?? "" };
 
 const toValues = (settings: SiteSettingsDTO): Values => ({
   place: settings.place,
@@ -47,6 +60,7 @@ const toValues = (settings: SiteSettingsDTO): Values => ({
   phones: settings.phones.join("\n"),
   whatsapp: settings.whatsapp,
   whatsapp2: settings.whatsapp2 ?? "",
+  mealsImageAlt: settings.mealsImageAlt,
 });
 
 /** Contact details shown on the public site (footer, booking page, WhatsApp button). ADMIN only. */
@@ -81,8 +95,12 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
   const fieldId = (field: string) => `${formId}-${field}`;
 
   const [values, setValues] = useState<Values>(() => toValues(settings));
+  const [mealsImage, setMealsImage] = useState(() => toImage(settings.mealsImage));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [updateSettings, { isLoading }] = useUpdateSettingsMutation();
+
+  // The site's own photo has its alt text in every language.
+  const isDefaultPhoto = mealsImage?.kind === "existing" && mealsImage.url === DEFAULT_MEALS_IMAGE;
 
   const setField = (field: keyof Values, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -109,6 +127,7 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
           .filter(Boolean),
         whatsapp: values.whatsapp.trim(),
         whatsapp2: values.whatsapp2.trim(),
+        mealsImageAlt: values.mealsImageAlt,
       },
       tc,
     );
@@ -119,7 +138,7 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
     }
 
     try {
-      await updateSettings(result.data).unwrap();
+      await updateSettings(toBody(result.data, mealsImage)).unwrap();
       toast.success(t("toasts.saved"));
     } catch (error) {
       const info = getApiError(error);
@@ -234,6 +253,48 @@ function SettingsForm({ settings }: { settings: SiteSettingsDTO }) {
               className="sm:max-w-md"
             />
           </FormField>
+        </FormSection>
+        <FormSection title={t("sections.meals")} description={t("sections.mealsDescription")}>
+          <FormField
+            id={fieldId("mealsImage")}
+            label={t("fields.mealsImage")}
+            hint={t("fields.mealsImageHint")}
+            error={errors.mealsImage}
+          >
+            <ImageUploader
+              id={fieldId("mealsImage")}
+              value={mealsImage}
+              onChange={setMealsImage}
+              alt={values.mealsImageAlt}
+              describedBy={`${fieldId("mealsImage")}-hint`}
+            />
+          </FormField>
+          {!isDefaultPhoto && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="justify-self-start"
+              onClick={() => setMealsImage(toImage(DEFAULT_MEALS_IMAGE))}
+            >
+              {t("fields.mealsImageReset")}
+            </Button>
+          )}
+          {mealsImage && !isDefaultPhoto && (
+            <FormField
+              id={fieldId("mealsImageAlt")}
+              label={t("fields.mealsImageAlt")}
+              hint={t("fields.mealsImageAltHint")}
+              error={errors.mealsImageAlt}
+            >
+              <Input
+                {...fieldA11y(fieldId("mealsImageAlt"), { error: errors.mealsImageAlt, hint: true })}
+                value={values.mealsImageAlt}
+                onChange={(event) => setField("mealsImageAlt", event.target.value)}
+                className="sm:max-w-md"
+              />
+            </FormField>
+          )}
         </FormSection>
         <FormActions
           cancelHref={HOME_PATH}

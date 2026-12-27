@@ -22,10 +22,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const changed = (shown: readonly Trip[]) => newest([settings.updatedAt, ...shown.map((trip) => trip.updatedAt)]);
   const ofKind = (kind: Trip["kind"]) => trips.filter((trip) => trip.kind === kind);
 
+  const excursions = ofKind("excursion");
+
   // English paths: each becomes one entry per language.
   const pages = [
     { path: "/", lastModified: changed(trips) },
     { path: "/treks", lastModified: changed(ofKind("trek")) },
+    // Without excursions, /excursions redirects to /treks (src/proxy.ts).
+    ...(excursions.length > 0 ? [{ path: "/excursions", lastModified: changed(excursions) }] : []),
     { path: "/book", lastModified: changed(trips) },
     ...trips.map((trip) => ({
       path: tripPath(trip, DEFAULT_LOCALE),

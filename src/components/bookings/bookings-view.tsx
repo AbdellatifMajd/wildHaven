@@ -137,7 +137,9 @@ export function BookingsView() {
       cell: (booking) => (
         <div className="max-w-60 min-w-0">
           <p className="truncate">{booking.experience.title}</p>
-          <p className="text-xs text-muted-foreground">{tExperiences(`types.${booking.experience.type}`)}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {booking.formula ?? tExperiences(`types.${booking.experience.type}`)}
+          </p>
         </div>
       ),
     },

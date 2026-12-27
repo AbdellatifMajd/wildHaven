@@ -27,6 +27,13 @@ export function excerpt(text: string, max: number) {
   return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
 }
 
+/** The lines of a text, trimmed, without the empty ones. */
+export const toLines = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
 /** Two-letter initials for avatars. */
 export function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);

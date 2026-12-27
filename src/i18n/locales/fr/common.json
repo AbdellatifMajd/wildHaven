@@ -100,6 +100,7 @@
     "IN_USE": "Cet élément est lié à d'autres données et ne peut pas être supprimé.",
     "VALIDATION_ERROR": "Certains champs sont invalides.",
     "BAD_JSON": "La requête envoyée est invalide.",
+    "TOO_LARGE": "Les images dépassent la taille acceptée par le serveur (10 Mo par envoi).",
     "SERVER_ERROR": "Erreur du serveur. Réessayez plus tard.",
     "NETWORK": "Impossible de joindre le serveur. Vérifiez votre connexion.",
     "UNKNOWN": "Une erreur inattendue est survenue."
@@ -122,6 +123,7 @@
     "slug": "Lettres minuscules, chiffres et tirets uniquement.",
     "date": "Date invalide.",
     "option": "Choisissez une option valide.",
+    "sameLines": "Même nombre de lignes que l'anglais ({{count}}), dans le même ordre.",
     "invalid": "Valeur invalide."
   },
   "confirm": {
@@ -139,6 +141,7 @@
     "seo": "SEO",
     "hasErrors": "contient des erreurs",
     "program": "Programme",
+    "map": "Carte et itinéraire",
     "translations": "Traductions"
   },
   "uploader": {
@@ -149,6 +152,9 @@
     "formats": "JPG, PNG ou WEBP · {{max}} maximum par image",
     "remove": "Retirer l'image",
     "removeNamed": "Retirer {{name}}",
+    "replaceNamed": "Remplacer {{name}}",
+    "makeCover": "Choisir comme couverture",
+    "undo": "Annuler les changements de photos",
     "newBadge": "Nouvelle",
     "savedBadge": "Enregistrée",
     "mainBadge": "Principale",
@@ -157,7 +163,6 @@
     "keyboardHint": "Avec le clavier : Espace pour saisir une image, flèches pour la déplacer, Espace pour la déposer.",
     "imageAlt": "Image {{position}} de la galerie",
     "totalSize": "Total : {{size}} / {{max}}",
-    "empty": "Aucune image sélectionnée.",
     "errors": {
       "type": "« {{name}} » : format non accepté (JPG, PNG ou WEBP).",
       "size": "« {{name}} » dépasse {{max}}.",

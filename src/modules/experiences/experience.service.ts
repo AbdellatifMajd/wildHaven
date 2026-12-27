@@ -1,6 +1,7 @@
-import { notFound } from "@/lib/errors";
+import { invalidField, notFound } from "@/lib/errors";
 import { slugify } from "@/lib/slugify";
-import type { ExperienceType } from "@prisma/client";
+import { toImageList } from "@/utils/images";
+import type { Experience, ExperienceType } from "@prisma/client";
 import type { ExperienceRepository } from "./experience.repository";
 import type {
   CreateExperienceInput,
@@ -13,6 +14,23 @@ import type {
 const lowestPrice = (pricing?: PricingTier[]) =>
   pricing && pricing.length > 0 ? Math.min(...pricing.map((tier) => tier.price)) : undefined;
 
+/**
+ * Share image after an update. One that only repeats the cover (the default when a trip is
+ * created) follows it; `undefined` leaves the stored one alone.
+ */
+function nextOgImage(current: Experience, { images, ogImage }: UpdateExperienceInput) {
+  if (ogImage !== undefined || !images) return ogImage;
+  const repeatsCover = current.ogImage === toImageList(current.images)[0];
+  return repeatsCover ? (images[0] ?? null) : undefined;
+}
+
+/** A map cannot have a stop on a day that the trip does not have. */
+function checkMapDays(days: number, map: UpdateExperienceInput["map"]) {
+  if (map?.stops.some((stop) => stop.day > days)) {
+    throw invalidField("map", `La carte contient une étape après le jour ${days}`);
+  }
+}
+
 export class ExperienceService {
   constructor(private readonly experiences: ExperienceRepository) {}
 
@@ -24,8 +42,20 @@ export class ExperienceService {
     return this.experiences.findAll({ type, published: true });
   }
 
+  /** Published experiences with their maps, for the public pages. */
+  listPublishedWithMaps() {
+    return this.experiences.findPublishedWithMaps();
+  }
+
   async findOrFail(id: string) {
     const experience = await this.experiences.findById(id);
+    if (!experience) throw notFound("Expérience");
+    return experience;
+  }
+
+  /** The experience as the dashboard edits it, with its map. */
+  async findForEditing(id: string) {
+    const experience = await this.experiences.findWithMap(id);
     if (!experience) throw notFound("Expérience");
     return experience;
   }
@@ -42,7 +72,8 @@ export class ExperienceService {
     return !!experience?.published && experience.type === type;
   }
 
-  create(input: CreateExperienceInput) {
+  async create(input: CreateExperienceInput) {
+    checkMapDays(input.days, input.map);
     // The schema guarantees a price: tiers or an explicit `priceFrom`.
     const priceFrom = lowestPrice(input.pricing) ?? input.priceFrom ?? 0;
     return this.experiences.create({
@@ -54,9 +85,10 @@ export class ExperienceService {
   }
 
   async update(id: string, input: UpdateExperienceInput) {
-    await this.findOrFail(id);
+    const current = await this.findOrFail(id);
+    checkMapDays(input.days ?? current.days, input.map);
     const priceFrom = lowestPrice(input.pricing) ?? input.priceFrom;
-    return this.experiences.update(id, { ...input, priceFrom });
+    return this.experiences.update(id, { ...input, priceFrom, ogImage: nextOgImage(current, input) });
   }
 
   async delete(id: string) {

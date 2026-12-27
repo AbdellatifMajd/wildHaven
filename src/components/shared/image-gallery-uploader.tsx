@@ -19,54 +19,48 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Info, X } from "lucide-react";
+import { GripVertical, Info, Star, Undo2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useFormatters } from "@/hooks/use-formatters";
-import { imageName, imageSrc, type GalleryItem } from "@/types/images";
-import {
-  checkImageFile,
-  createPreview,
-  MAX_IMAGE_BYTES,
-  MAX_REQUEST_FILES_BYTES,
-  revokePreview,
-} from "@/utils/images";
+import { useImageFiles } from "@/hooks/use-image-files";
+import { imageName, imageSrc, newImageBytes, type GalleryItem } from "@/types/images";
+import { MAX_REQUEST_FILES_BYTES, revokePreview } from "@/utils/images";
 import { cn } from "@/utils/cn";
 import { AppImage } from "./app-image";
 import { ImageDropzone } from "./image-dropzone";
+import { ImageFileButton } from "./image-file-button";
 
 type ImageGalleryUploaderProps = {
   id: string;
   items: GalleryItem[];
   onChange: (items: GalleryItem[]) => void;
-  /** False in edit mode: the PATCH route cannot receive files. */
-  allowAdd: boolean;
+  /** Back to the saved images; absent when nothing changed. */
+  onUndo?: () => void;
   notice?: string;
   /** Bytes used by other files of the same request (e.g. the Open Graph image). */
   reservedBytes?: number;
   describedBy?: string;
 };
 
-const newFilesBytes = (items: readonly GalleryItem[]) =>
-  items.reduce((total, item) => total + (item.kind === "new" ? item.file.size : 0), 0);
-
 /**
- * Ordered gallery: drag & drop (pointer or keyboard) to reorder, remove, add
- * new files. Saved and new images are visually distinguished; the order of
- * `items` is the order sent to the backend.
+ * Ordered gallery: add several files, drag & drop (pointer or keyboard) to reorder, and for
+ * each image: replace, remove or make it the cover. Saved and new images are visually
+ * distinguished; the order of `items` is the order sent to the backend.
  */
 export function ImageGalleryUploader({
   id,
   items,
   onChange,
-  allowAdd,
+  onUndo,
   notice,
   reservedBytes = 0,
   describedBy,
 }: ImageGalleryUploaderProps) {
   const { t } = useTranslation();
   const format = useFormatters();
+  const readFiles = useImageFiles();
   const dndId = useId();
   const [fileErrors, setFileErrors] = useState<string[]>([]);
 
@@ -91,33 +85,20 @@ export function ImageGalleryUploader({
     onChange(arrayMove(items, position(active.id) - 1, position(over.id) - 1));
   };
 
-  const handleFiles = (files: File[]) => {
-    const errors: string[] = [];
-    const added: GalleryItem[] = [];
-    let usedBytes = newFilesBytes(items) + reservedBytes;
-    let totalExceeded = false;
+  const usedBytes = newImageBytes(items) + reservedBytes;
 
-    for (const file of files) {
-      const problem = checkImageFile(file);
-      if (problem) {
-        errors.push(
-          t(`uploader.errors.${problem}`, { name: file.name, max: format.fileSize(MAX_IMAGE_BYTES) }),
-        );
-        continue;
-      }
-      if (usedBytes + file.size > MAX_REQUEST_FILES_BYTES) {
-        totalExceeded = true;
-        continue;
-      }
-      usedBytes += file.size;
-      added.push({ id: crypto.randomUUID(), kind: "new", file, previewUrl: createPreview(file) });
-    }
-
-    if (totalExceeded) {
-      errors.push(t("uploader.errors.total", { max: format.fileSize(MAX_REQUEST_FILES_BYTES) }));
-    }
+  const add = (files: File[]) => {
+    const { images, errors } = readFiles(files, usedBytes);
     setFileErrors(errors);
-    if (added.length > 0) onChange([...items, ...added]);
+    if (images.length > 0) onChange([...items, ...images.map((image) => ({ ...image, id: crypto.randomUUID() }))]);
+  };
+
+  const replace = (item: GalleryItem, file: File) => {
+    const { images, errors } = readFiles([file], usedBytes - newImageBytes([item]));
+    setFileErrors(errors);
+    if (images.length === 0) return;
+    if (item.kind === "new") revokePreview(item.previewUrl);
+    onChange(items.map((current) => (current.id === item.id ? { ...images[0], id: crypto.randomUUID() } : current)));
   };
 
   const remove = (item: GalleryItem) => {
@@ -125,11 +106,27 @@ export function ImageGalleryUploader({
     onChange(items.filter((current) => current.id !== item.id));
   };
 
-  const usedBytes = newFilesBytes(items) + reservedBytes;
+  const makeCover = (item: GalleryItem) => onChange([item, ...items.filter((current) => current.id !== item.id)]);
 
   return (
     <div className="grid gap-3">
-      {items.length > 0 ? (
+      {onUndo && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => {
+            setFileErrors([]);
+            onUndo();
+          }}
+        >
+          <Undo2 aria-hidden="true" />
+          {t("uploader.undo")}
+        </Button>
+      )}
+
+      {items.length > 0 && (
         <>
           <p className="text-xs text-muted-foreground">{t("uploader.reorderHint")}</p>
           <DndContext
@@ -149,6 +146,8 @@ export function ImageGalleryUploader({
                     key={item.id}
                     item={item}
                     position={index + 1}
+                    onMakeCover={() => makeCover(item)}
+                    onReplace={(file) => replace(item, file)}
                     onRemove={() => remove(item)}
                   />
                 ))}
@@ -156,22 +155,16 @@ export function ImageGalleryUploader({
             </SortableContext>
           </DndContext>
         </>
-      ) : (
-        !allowAdd && <p className="text-13 text-muted-foreground">{t("uploader.empty")}</p>
       )}
 
-      {allowAdd && (
-        <>
-          <ImageDropzone id={id} multiple describedBy={describedBy} onFiles={handleFiles} />
-          {usedBytes > 0 && (
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {t("uploader.totalSize", {
-                size: format.fileSize(usedBytes),
-                max: format.fileSize(MAX_REQUEST_FILES_BYTES),
-              })}
-            </p>
-          )}
-        </>
+      <ImageDropzone id={id} multiple describedBy={describedBy} onFiles={add} />
+      {usedBytes > 0 && (
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {t("uploader.totalSize", {
+            size: format.fileSize(usedBytes),
+            max: format.fileSize(MAX_REQUEST_FILES_BYTES),
+          })}
+        </p>
       )}
 
       {notice && (
@@ -195,10 +188,14 @@ export function ImageGalleryUploader({
 function SortableThumb({
   item,
   position,
+  onMakeCover,
+  onReplace,
   onRemove,
 }: {
   item: GalleryItem;
   position: number;
+  onMakeCover: () => void;
+  onReplace: (file: File) => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -243,6 +240,21 @@ function SortableThumb({
       >
         <GripVertical className="size-4" aria-hidden="true" />
       </button>
+      <div className="absolute right-1.5 bottom-1.5 flex gap-1">
+        {position > 1 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            title={t("uploader.makeCover")}
+            aria-label={`${t("uploader.makeCover")} (${imageName(item)})`}
+            onClick={onMakeCover}
+          >
+            <Star aria-hidden="true" />
+          </Button>
+        )}
+        <ImageFileButton label={t("uploader.replaceNamed", { name: imageName(item) })} onFile={onReplace} />
+      </div>
     </li>
   );
 }

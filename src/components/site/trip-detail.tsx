@@ -5,15 +5,16 @@ import { notFound } from "next/navigation";
 import { Conditions, PageHero } from "./chrome";
 import { PAGE_HEROES } from "./content";
 import { getTrip, type Trip } from "./data";
-import { bookPath, tripPath } from "./format";
+import { bookPath, tripDetails, tripLength, tripPath, tripSteps } from "./format";
 import { getDictionary, localePath, photoOf, type Dictionary, type Locale } from "./i18n";
 import { getLocale } from "./i18n/server";
+import { JourneySection } from "./journey/journey-section";
 import { JsonLd } from "./json-ld";
-import { Meter, Photo, Rich, Section } from "./parts";
+import { Arrow, Lines, Meter, Photo, Rich, Section } from "./parts";
 import { breadcrumbSchema, tripMetadata, tripSchema } from "./seo";
 
 /**
- * Page of one trip (/treks/<slug>, /fr/treks/<slug>, /es/treks/<slug>). Everything shown
+ * Page of one trip (/treks/<slug> or /excursions/<slug>, also under /fr and /es). Everything shown
  * comes from the trip in the database (in the page's language, English where a text is
  * not translated) or from the dictionaries: no prices (owner's choice) and no invented facts.
  */
@@ -58,15 +59,14 @@ function Breadcrumb({ trip, locale }: { trip: Trip; locale: Locale }) {
   );
 }
 
-/** Length, level, start and times, with the booking button. */
+/** Length, level and start, with the booking button. */
 function Facts({ trip, locale }: { trip: Trip; locale: Locale }) {
   const dict = getDictionary(locale);
   const list = listOf(trip.kind, dict);
   const facts = [
-    { label: dict.trip.length, value: dict.days(trip.days) },
+    { label: dict.trip.length, value: tripLength(dict, trip) },
     trip.level > 0 && { label: dict.trip.level, value: <Meter level={trip.level} labels={dict.levels} /> },
     trip.startPoint && { label: dict.trip.start, value: trip.startPoint },
-    trip.kind === "excursion" && { label: dict.trip.times, value: dict.excursionSchedule },
   ].filter((fact) => !!fact);
 
   return (
@@ -91,12 +91,57 @@ function Facts({ trip, locale }: { trip: Trip; locale: Locale }) {
   );
 }
 
-function Itinerary({ days, dict }: { days: readonly string[]; dict: Dictionary }) {
-  if (days.length === 0) return null;
+/** Formulas of the trip (1 hour, half a day…): each one opens the booking form with it chosen. */
+function Formulas({ trip, locale }: { trip: Trip; locale: Locale }) {
+  if (trip.formulas.length === 0) return null;
+  const dict = getDictionary(locale);
+  return (
+    <Section
+      eyebrow={dict.trip.formulasEyebrow}
+      className="trip-formulas"
+      title={<Rich text={dict.trip.formulasTitle} />}
+      intro={dict.trip.formulasText}
+    >
+      <ul className="formulas">
+        {trip.formulaLabels.map((label, index) => (
+          <li key={label}>
+            <Link href={bookPath(locale, trip.slug, index + 1)}>
+              {label}
+              <Arrow />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+/** A one-day trip: its steps, in order, without calling them days. */
+function Steps({ trip, dict }: { trip: Trip; dict: Dictionary }) {
+  return (
+    <Section eyebrow={dict.trip.stepByStep} className="trip-plan" title={<Rich text={dict.trip.stepsTitle} />}>
+      <ol className="trip-days">
+        {tripSteps(trip).map(({ title, text }, index) => (
+          <li key={index}>
+            <span className="trip-day">{String(index + 1).padStart(2, "0")}</span>
+            <div>
+              {title && <h3>{title}</h3>}
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
+function Itinerary({ trip, dict }: { trip: Trip; dict: Dictionary }) {
+  if (trip.itinerary.length === 0) return null;
+  if (trip.days === 1) return <Steps trip={trip} dict={dict} />;
   return (
     <Section eyebrow={dict.trip.planEyebrow} className="trip-plan" title={<Rich text={dict.trip.planTitle} />}>
       <ol className="trip-days">
-        {days.map((day, index) => (
+        {trip.itinerary.map((day, index) => (
           <li key={index}>
             <span className="trip-day">{dict.trip.day(index + 1)}</span>
             <p>{day}</p>
@@ -110,23 +155,47 @@ function Itinerary({ days, dict }: { days: readonly string[]; dict: Dictionary }
 function Included({ trip, locale }: { trip: Trip; locale: Locale }) {
   if (!trip.included) return null;
   const dict = getDictionary(locale);
-  const notIncluded = dict.notIncluded[trip.kind];
+  const always = dict.notIncluded[trip.kind];
   return (
     <Section eyebrow={dict.trip.includedEyebrow} className="trip-included" title={<Rich text={dict.trip.includedTitle} />}>
       <div className="trip-included-cols">
         <div>
           <h3>{dict.trip.included}</h3>
-          <p>{trip.included}</p>
+          <Lines text={trip.included} />
         </div>
+        {trip.extras && (
+          <div>
+            <h3>{dict.trip.extras}</h3>
+            <Lines text={trip.extras} />
+          </div>
+        )}
         <div>
           <h3>{dict.trip.notIncluded}</h3>
-          <p>{notIncluded.charAt(0).toUpperCase() + notIncluded.slice(1)}.</p>
+          <Lines text={trip.notIncluded || `${always.charAt(0).toUpperCase()}${always.slice(1)}.`} />
         </div>
       </div>
       <div className="trip-book">
         <Link className="pill pill-dark pill-lg" href={bookPath(locale, trip.slug)}>
           {dict.trip.book}
         </Link>
+      </div>
+    </Section>
+  );
+}
+
+/** The other sections written in the dashboard: who can join, safety, highlights… */
+function Details({ trip, dict }: { trip: Trip; dict: Dictionary }) {
+  const details = tripDetails(trip.details);
+  if (details.length === 0) return null;
+  return (
+    <Section eyebrow={dict.trip.detailsEyebrow} className="trip-details" title={<Rich text={dict.trip.detailsTitle} />}>
+      <div className="trip-included-cols">
+        {details.map(({ title, text }) => (
+          <div key={title}>
+            <h3>{title}</h3>
+            <Lines text={text} />
+          </div>
+        ))}
       </div>
     </Section>
   );
@@ -144,6 +213,8 @@ function Gallery({ trip, dict }: { trip: Trip; dict: Dictionary }) {
             <Photo
               src={src}
               alt={dict.trip.photoAlt(trip.title, index + 2, trip.images.length)}
+              // Upright photos lose their bottom, not the faces at the top.
+              position="50% 20%"
               sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
             />
           </div>
@@ -151,6 +222,21 @@ function Gallery({ trip, dict }: { trip: Trip; dict: Dictionary }) {
       </div>
     </Section>
   );
+}
+
+/** The trip's own Google My Maps map: satellite view, coloured route and places. */
+function GoogleMap({ src, dict }: { src: string; dict: Dictionary }) {
+  return (
+    <Section eyebrow={dict.journey.eyebrow} className="journey" title={<Rich text={dict.journey.title} />}>
+      <iframe className="google-map" src={src} title={dict.journey.controls.title} loading="lazy" allowFullScreen />
+      <p className="journey-note">{dict.journey.orientation}</p>
+    </Section>
+  );
+}
+
+function TripMap({ trip, locale }: { trip: Trip; locale: Locale }) {
+  if (trip.googleMap) return <GoogleMap src={trip.googleMap} dict={getDictionary(locale)} />;
+  return trip.journey && <JourneySection journey={trip.journey} locale={locale} />;
 }
 
 async function TripContent({ kind, params }: { kind: Kind; params: Params }) {
@@ -169,7 +255,7 @@ async function TripContent({ kind, params }: { kind: Kind; params: Params }) {
         ])}
       />
       <PageHero
-        eyebrow={`${list.eyebrow} · ${dict.days(trip.days)}`}
+        eyebrow={`${list.eyebrow} · ${tripLength(dict, trip)}`}
         title={trip.title}
         lede={trip.summary}
         photo={trip.photo ?? photoOf(dict, PAGE_HEROES.treks)}
@@ -177,8 +263,11 @@ async function TripContent({ kind, params }: { kind: Kind; params: Params }) {
       <main id="content">
         <Breadcrumb trip={trip} locale={locale} />
         <Facts trip={trip} locale={locale} />
-        <Itinerary days={trip.itinerary} dict={dict} />
+        <Formulas trip={trip} locale={locale} />
+        <Itinerary trip={trip} dict={dict} />
+        <TripMap trip={trip} locale={locale} />
         <Included trip={trip} locale={locale} />
+        <Details trip={trip} dict={dict} />
         <Gallery trip={trip} dict={dict} />
         <Conditions locale={locale} />
       </main>

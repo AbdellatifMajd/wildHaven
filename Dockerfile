@@ -30,7 +30,10 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Inlined into the client bundle and the proxy at build time.
 ARG NEXT_PUBLIC_SITE_URL=https://wildheaven.ma
-ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
+# Background of the maps; empty: OpenFreeMap (src/components/map/base-map.ts).
+ARG NEXT_PUBLIC_MAP_STYLE_URL=
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
+    NEXT_PUBLIC_MAP_STYLE_URL=${NEXT_PUBLIC_MAP_STYLE_URL}
 RUN npx prisma generate && npm run build
 
 # ---------------------------------------------------------------- migrations / seed
@@ -51,7 +54,7 @@ COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 # Uploaded images (src/lib/storage.ts). Mount a volume here to keep them.
-RUN mkdir -p storage/uploads/blogs storage/uploads/experiences && chown -R node:node storage
+RUN mkdir -p storage/uploads/blogs storage/uploads/experiences storage/uploads/site && chown -R node:node storage
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \

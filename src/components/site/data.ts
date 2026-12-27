@@ -1,12 +1,16 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
-import type { Experience } from "@prisma/client";
 import { CACHE_TAGS } from "@/lib/cache";
 import { experienceService } from "@/modules/experiences";
 import { experienceTranslationsSchema, type ExperienceTranslations } from "@/modules/experiences/experience.schema";
+import { experienceMapSchema, type ExperienceMapInput } from "@/modules/experiences/map.schema";
+import type { ExperienceWithMap } from "@/modules/experiences/experience.repository";
 import { settingsService } from "@/modules/settings";
+import { googleMapFrame } from "@/utils/google-map";
 import { toImageList, toStringList } from "@/utils/images";
+import { RETIRED_PHOTO } from "./content";
 import type { Locale } from "./i18n";
+import { toJourney, type Journey } from "./journey/journey";
 
 /**
  * Data of the public site. Server-only: imports Prisma.
@@ -34,12 +38,26 @@ export type Trip = {
   days: number;
   level: number;
   startPoint: string;
+  /** One entry per day; see `tripSteps` (./format.ts) for one-day trips. */
   itinerary: string[];
+  /** Choices offered when booking, in English: what a booking request stores. */
+  formulas: string[];
+  /** The same choices in the page's language. */
+  formulaLabels: string[];
+  /** One item per line. */
   included: string;
+  extras: string;
+  notIncluded: string;
+  /** More sections (see `tripDetails` in ./format.ts). */
+  details: string;
   photo: { src: string; alt: string; position: string } | null;
   /** Every photo of the trip, in order (the first one is `photo`). */
   images: string[];
   featured: boolean;
+  /** Map and stops, when they are public and at least one place is confirmed. */
+  journey: Journey | null;
+  /** Frame of the trip's Google My Maps map, shown instead of `journey`. */
+  googleMap: string | null;
   /** SEO fields from the dashboard (empty: the page falls back to the title, summary and first photo). */
   metaTitle: string;
   metaDescription: string;
@@ -48,12 +66,15 @@ export type Trip = {
   updatedAt: string;
 };
 
-/** A trip in English, with its French and Spanish texts (what the cache stores). */
-type TripSource = { trip: Trip; translations: ExperienceTranslations };
+/** A trip in English, with its French and Spanish texts and its map (what the cache stores). */
+type TripSource = { trip: Trip; translations: ExperienceTranslations; map: ExperienceMapInput | null };
 
-function toTrip(row: Experience): Trip {
-  const images = toImageList(row.images);
-  const image = images[0] ?? row.ogImage;
+const shown = (src: string | null) => (src === RETIRED_PHOTO ? null : src);
+
+function toTrip(row: ExperienceWithMap): Trip {
+  const images = toImageList(row.images).filter(shown);
+  const image = images[0] ?? shown(row.ogImage);
+  const formulas = toStringList(row.formulas);
   return {
     id: row.id,
     slug: row.slug,
@@ -64,25 +85,38 @@ function toTrip(row: Experience): Trip {
     level: row.level,
     startPoint: row.startPoint ?? "",
     itinerary: toStringList(row.itinerary),
+    formulas,
+    formulaLabels: formulas,
     included: row.included ?? "",
+    extras: row.extras ?? "",
+    notIncluded: row.notIncluded ?? "",
+    details: row.details ?? "",
     photo: image ? { src: image, alt: row.imageAlt ?? "", position: row.imagePosition } : null,
     images,
     featured: row.featured,
+    journey: null,
+    googleMap: googleMapFrame(row.googleMap ?? ""),
     metaTitle: row.metaTitle ?? "",
     metaDescription: row.metaDescription ?? "",
-    ogImage: row.ogImage ?? "",
+    ogImage: shown(row.ogImage) ?? "",
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-const toSource = (row: Experience): TripSource => {
-  // A malformed value (edited by hand in the database) only loses the translations.
+const toSource = (row: ExperienceWithMap): TripSource => {
+  // A malformed value (edited by hand in the database) only loses the translations or the map.
   const translations = experienceTranslationsSchema.safeParse(row.translations ?? {});
-  return { trip: toTrip(row), translations: translations.success ? translations.data : {} };
+  const map = experienceMapSchema.safeParse(row.map);
+  return {
+    trip: toTrip(row),
+    translations: translations.success ? translations.data : {},
+    map: map.success ? map.data : null,
+  };
 };
 
 /** The trip in `locale`: each translated field that is filled in replaces the English one. */
-function localize({ trip, translations }: TripSource, locale: Locale): Trip {
+function localize({ trip: source, translations, map }: TripSource, locale: Locale): Trip {
+  const trip = { ...source, journey: map && toJourney(map, locale) };
   const t = locale === "en" ? undefined : translations[locale];
   if (!t) return trip;
   const text = (value: string | undefined, english: string) => (value?.trim() ? value : english);
@@ -92,7 +126,12 @@ function localize({ trip, translations }: TripSource, locale: Locale): Trip {
     summary: text(t.description, trip.summary),
     startPoint: text(t.startPoint, trip.startPoint),
     itinerary: t.itinerary?.length ? t.itinerary : trip.itinerary,
+    // Same order as the English list: a list of another length would name the wrong choices.
+    formulaLabels: t.formulas?.length === trip.formulas.length ? t.formulas : trip.formulas,
     included: text(t.included, trip.included),
+    extras: text(t.extras, trip.extras),
+    notIncluded: text(t.notIncluded, trip.notIncluded),
+    details: text(t.details, trip.details),
     photo: trip.photo && { ...trip.photo, alt: text(t.imageAlt, trip.photo.alt) },
     // Without its own SEO texts, a translated page uses its translated title and summary,
     // never the English SEO texts.
@@ -105,10 +144,7 @@ async function cachedTrips(): Promise<TripSource[]> {
   "use cache";
   cacheLife("max");
   cacheTag(CACHE_TAGS.experiences);
-  const rows = await experienceService.listPublished();
-  // The site shows only treks (owner's decision, 2026-12-18): /excursions redirects to /treks
-  // (next.config.ts), so an excursion published from the dashboard would have no page.
-  return rows.filter((row) => row.type === "TOUR").map(toSource);
+  return (await experienceService.listPublishedWithMaps()).map(toSource);
 }
 
 async function cachedSiteSettings() {
@@ -124,7 +160,7 @@ export async function getTrips(locale: Locale) {
   return (await cachedTrips()).map((source) => localize(source, locale));
 }
 
-/** The published trip shown at /treks/<slug> (in `locale`), or null (wrong kind, unknown or unpublished). */
+/** The published trip shown at /treks/<slug> or /excursions/<slug> (in `locale`), or null (wrong kind, unknown or unpublished). */
 export async function getTrip(kind: Trip["kind"], slug: string, locale: Locale) {
   const trips = await getTrips(locale);
   return trips.find((trip) => trip.slug === slug && trip.kind === kind) ?? null;

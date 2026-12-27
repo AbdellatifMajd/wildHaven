@@ -32,6 +32,7 @@
   },
   "card": {
     "from": "From",
+    "noPrice": "Price not set",
     "noImage": "No image",
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
@@ -71,6 +72,8 @@
       "pricingDescription": "Price per person in dirhams. The website shows the lowest one as a “from” price.",
       "gallery": "Image gallery",
       "galleryDescription": "Photos of the experience, in display order.",
+      "cover": "Cover photo",
+      "coverDescription": "The first photo of the gallery: it illustrates the lists, the page's banner and, by default, shared links.",
       "publication": "Publication",
       "publicationDescription": "An unpublished experience stays hidden on the website.",
       "length": "Length",
@@ -88,7 +91,7 @@
       "description": "Description",
       "descriptionPlaceholder": "Describe the programme, highlights, difficulty…",
       "priceFrom": "Price from (MAD)",
-      "priceFromHint": "Whole amount in dirhams.",
+      "priceFromHint": "Whole amount in dirhams. 0: price not set.",
       "published": "Publish on the website",
       "publishedHint": "The page becomes visible as soon as it is saved.",
       "descriptionHint": "Summary shown on the website card.",
@@ -111,19 +114,30 @@
       "startPoint": "Starting point",
       "startPointHint": "Shown as “Starts: …” on the website.",
       "startPointPlaceholder": "e.g. Ouirgane",
+      "formulas": "Options to choose from",
+      "formulasHint": "One line per option (e.g. “2-hour ride”). Visitors choose one and it goes with their request. Empty: no choice.",
       "itinerary": "Day by day",
-      "itineraryHint": "One line per day. Leave empty for a day excursion.",
+      "itineraryHint": "One line per day. For a one-day trip: one line per step, written as “Title: text”.",
       "included": "What is included",
-      "includedHint": "The website adds what is not included.",
+      "includedHint": "One sentence, or one line per item.",
+      "extras": "Optional services",
+      "extrasHint": "Services offered on request, one per line.",
+      "notIncluded": "What is not included",
+      "notIncludedHint": "One item per line. Empty: the website shows its usual text.",
+      "details": "Other sections",
+      "detailsHint": "An empty line separates the sections. The first line is the title; the next ones make a paragraph or a list.",
       "imageAlt": "Alt text of the first image",
       "imageAltHint": "Describes the photo for screen readers.",
       "imagePosition": "Focal point",
-      "imagePositionHint": "Point kept visible when the photo is cropped (horizontal vertical)."
+      "imagePositionHint": "Click on the whole photo: this point stays visible when it is cropped."
     },
-    "galleryEditNotice": "The update API only accepts images that are already saved: you can reorder or remove them, but not add new ones.",
     "removedFilesNotice": "Removed images are no longer displayed, but their files stay on the server.",
     "ogFallback": "the first gallery image",
-    "ogEditNotice": "The update API cannot replace the Open Graph image.",
+    "focalPoint": {
+      "label": "Focal point: {{x}}% across, {{y}}% down. Use the arrow keys to move it.",
+      "card": "Preview in the lists",
+      "banner": "Preview as a banner"
+    },
     "submitCreate": "Create experience",
     "submitEdit": "Save changes",
     "translations": {
@@ -132,7 +146,7 @@
       "frDescription": "Texts of the experience page on /fr.",
       "es": "Spanish",
       "esDescription": "Texts of the experience page on /es.",
-      "itineraryHint": "One line per day, in the same order as the English."
+      "lineByLineHint": "One line for each line of the English text, in the same order."
     }
   },
   "levels": {
@@ -142,5 +156,141 @@
     "3": "A full mountain effort",
     "4": "Demanding"
   },
-  "viewOnSite": "View on website"
+  "viewOnSite": "View on website",
+  "map": {
+    "title": "Map & Itinerary",
+    "description": "Places and routes of “Explore your journey”, under the programme. The text programme stays in the Program tab.",
+    "recentre": "Recentre",
+    "invalid": "The map has errors.",
+    "problem": "Stop {{number}}: {{message}}",
+    "statuses": {
+      "DRAFT": "Draft",
+      "REVIEW": "To review",
+      "VERIFIED": "Verified"
+    },
+    "roles": {
+      "start": "Start",
+      "stop": "Stop",
+      "end": "Finish"
+    },
+    "modes": {
+      "car": "By car",
+      "walk": "On foot",
+      "horse": "On horseback"
+    },
+    "google": {
+      "title": "Google My Maps",
+      "description": "When a link is set, the website shows this map instead of the one drawn below.",
+      "label": "Map link",
+      "hint": "In Google My Maps: Share, then copy the link. The map must be visible to everyone. Empty: the map below is used.",
+      "invalid": "Paste a Google My Maps link (google.com/maps/d/…mid=…)."
+    },
+    "publication": {
+      "title": "Publication of the map",
+      "description": "Independent from the publication of the experience.",
+      "status": "Status",
+      "visible": "Show the map on the website",
+      "visibleHint": "A draft is never shown. Visitors only see the verified places and routes."
+    },
+    "preview": {
+      "toggle": "Visitor preview",
+      "summary": "Visitors will see {{places}} place(s) and {{routes}} route(s).",
+      "illustrative": "“Illustrative itinerary” will be shown: part of the way is not verified."
+    },
+    "canvas": {
+      "hint": "Drag a marker to move it. Click on the map to place a stop that has no position yet. White marker or pale route: still to be checked.",
+      "basemap": "The background map is not available: markers and routes can still be edited.",
+      "map": "This browser cannot show the map: type the coordinates and import the routes."
+    },
+    "stops": {
+      "title": "Stops",
+      "description": "In the order of the route. Choose a stop to edit it.",
+      "unnamed": "Unnamed",
+      "day": "Day {{day}}",
+      "placeVerified": "place verified",
+      "placeToCheck": "place to check",
+      "placeMissing": "no position",
+      "routeVerified": "route verified",
+      "routeToCheck": "route to check",
+      "routeMissing": "no route",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "remove": "Delete {{name}}",
+      "add": "Add a stop",
+      "addAfter": "Add a stop after this one"
+    },
+    "search": {
+      "label": "Find a place",
+      "hint": "OpenStreetMap search (Nominatim), © OpenStreetMap contributors. One search at a time, on request.",
+      "placeholder": "e.g. Tizi Oussem",
+      "action": "Search",
+      "results": "Places found",
+      "empty": "No place found. Put the marker on the map or type its coordinates.",
+      "failed": "The search is not responding. Put the marker on the map or type its coordinates."
+    },
+    "fields": {
+      "title": "Stop {{number}}",
+      "titleDescription": "Texts in English (EN), then in French and Spanish. An empty field shows the English one.",
+      "language": "Language of the texts",
+      "name": "Name of the place",
+      "description": "Description",
+      "role": "Role",
+      "day": "Day",
+      "altitude": "Altitude (m)",
+      "coordinates": "Coordinates (latitude, longitude)",
+      "coordinatesHint": "You can paste them from Google Maps.",
+      "coordinatesError": "Two numbers expected, e.g. 31.13682, -7.92076.",
+      "verified": "Place verified",
+      "verifiedHint": "Tick it once the position is checked. Otherwise the place stays in the list, without a marker.",
+      "photo": "Photo",
+      "photoHint": "A photo of the Images tab.",
+      "noPhoto": "No photo",
+      "photoNumber": "Photo {{number}}",
+      "otherPhoto": "Website photo",
+      "source": "Source and notes",
+      "sourceHint": "For the team: never shown on the website."
+    },
+    "leg": {
+      "title": "Way to this stop",
+      "description": "From “{{from}}” to “{{to}}”.",
+      "mode": "Way of travelling",
+      "noRoute": "No route: the map does not link the two stops.",
+      "points_one": "Route of {{count}} point.",
+      "points_other": "Route of {{count}} points.",
+      "import": "Import a GPX or GeoJSON",
+      "importHint": "The file may cover the whole day: only the part between the two stops is kept.",
+      "draw": "Draw the route",
+      "edit": "Edit the route",
+      "finish": "Finish the route",
+      "clear": "Delete the route",
+      "editHint": "Click on the map to add a point, drag it to move it, double-click on it to remove it.",
+      "fileSource": "File {{name}}",
+      "verified": "Route verified",
+      "verifiedHint": "Tick it if the route really follows the path and fits the activity. Otherwise it is not shown.",
+      "distanceKm": "Distance (km)",
+      "durationMin": "Duration (min)",
+      "ascentM": "Climb (m)",
+      "descentM": "Descent (m)"
+    },
+    "errors": {
+      "nameMissing": "the name is required.",
+      "outside": "the coordinates are outside Morocco (latitude, then longitude).",
+      "positionMissing": "a verified place needs a position.",
+      "startFirst": "the start must be the first stop.",
+      "endLast": "the finish must be the last stop.",
+      "dayOrder": "the days must follow each other.",
+      "dayTooLate": "this day is after the end of the experience.",
+      "routeMissing": "a verified route must have a route.",
+      "routeStraight": "a verified route cannot be a straight line: follow the path.",
+      "routeGap": "the route does not reach both stops (2 km apart at most).",
+      "invalid": "a value is invalid."
+    },
+    "fileErrors": {
+      "size": "File too large (10 MB at most).",
+      "format": "Unreadable file: a GPX or GeoJSON is expected.",
+      "empty": "This file has no route.",
+      "outside": "This route leaves Morocco, or its coordinates are swapped.",
+      "gap": "This route has a jump of more than 2 km: export a continuous one."
+    }
+  }
 }

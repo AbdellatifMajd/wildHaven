@@ -13,6 +13,8 @@ export const createBookingSchema = z.object({
   email: z.email().trim().toLowerCase(),
   phone: z.string().trim().min(6).max(20),
   message: z.string().trim().max(1000).optional(),
+  /** One of the experience's formulas (its English label), when it has some. */
+  formula: z.string().trim().max(191).optional(),
 });
 
 export const adminCreateBookingSchema = createBookingSchema.extend({

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import Image from "next/image";
+import { toLines } from "@/utils/text";
 
 /** Brand mark (moved from build.py). */
 export function LogoMark({ big = false }: { big?: boolean }) {
@@ -98,12 +99,16 @@ export function Arrow() {
   );
 }
 
-export function Clock() {
+/** A text from the dashboard: a paragraph, or a list when it has several lines. */
+export function Lines({ text }: { text: string }) {
+  const lines = toLines(text);
+  if (lines.length < 2) return <p>{text}</p>;
   return (
-    <svg className="clock" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
+    <ul className="lines">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
   );
 }
 

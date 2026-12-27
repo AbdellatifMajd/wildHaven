@@ -5,9 +5,9 @@ import { z } from "zod";
 
 export const imageSchema = z
   .file()
-  .min(1)
-  .max(4 * 1024 * 1024)
-  .mime(["image/jpeg", "image/png", "image/webp"]);
+  .min(1, "Image vide")
+  .max(4 * 1024 * 1024, "Image trop lourde (4 Mo au maximum)")
+  .mime(["image/jpeg", "image/png", "image/webp"], "Format d'image non accepté (JPG, PNG ou WEBP)");
 
 const extensions: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -15,7 +15,7 @@ const extensions: Record<string, string> = {
   "image/webp": "webp",
 };
 
-export const UPLOAD_FOLDERS = ["blogs", "experiences"] as const;
+export const UPLOAD_FOLDERS = ["blogs", "experiences", "site"] as const;
 export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
 
 /**
@@ -46,14 +46,37 @@ export function resolveUpload(segments: readonly string[]) {
   return uploadPath(folder as UploadFolder, name);
 }
 
-export async function uploadImage(file: File, folder: UploadFolder) {
-  imageSchema.parse(file);
+/** A valid image and the URL it will have: nothing is written before `withUploads`. */
+export type PendingUpload = { file: File; folder: UploadFolder; name: string; url: string };
 
+export function pendingUpload(file: File, folder: UploadFolder): PendingUpload {
   const name = `${randomUUID()}.${extensions[file.type]}`;
+  return { file, folder, name, url: `/uploads/${folder}/${name}` };
+}
+
+async function writeUpload({ file, folder, name }: PendingUpload) {
   await mkdir(uploadPath(folder), { recursive: true });
   await writeFile(uploadPath(folder, name), Buffer.from(await file.arrayBuffer()));
+}
 
-  return `/uploads/${folder}/${name}`;
+/**
+ * Writes the new files, then runs `save`, which stores their URLs. If either fails, only
+ * these new files are deleted: the stored entity still refers to its previous ones.
+ */
+export async function withUploads<T>(uploads: readonly PendingUpload[], save: () => Promise<T>) {
+  try {
+    for (const upload of uploads) await writeUpload(upload);
+    return await save();
+  } catch (error) {
+    await deleteUploads(uploads.map(({ url }) => url));
+    throw error;
+  }
+}
+
+export async function uploadImage(file: File, folder: UploadFolder) {
+  const upload = pendingUpload(imageSchema.parse(file), folder);
+  await writeUpload(upload);
+  return upload.url;
 }
 
 /** Deletes uploaded files by URL (`/uploads/<folder>/<file>`); other paths are ignored. */

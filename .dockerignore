@@ -4,6 +4,7 @@ node_modules
 .next
 storage
 backups
+import/media
 .env*
 Dockerfile
 docker-compose.yml

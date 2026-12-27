@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { SiteSettingsData } from "@/modules/settings/settings.schema";
 import { BRAND, HOME_SLIDES } from "./content";
 import type { Trip } from "./data";
-import { tripPath } from "./format";
+import { tripPath, tripSteps } from "./format";
 import { DEFAULT_LOCALE, getDictionary, LOCALES, localePath, type Locale } from "./i18n";
 
 /**
@@ -125,6 +125,8 @@ export function breadcrumbSchema(items: readonly { name: string; path: string }[
 /** A trip in `locale`, without offers: prices are not published on the site (owner's choice). */
 export function tripSchema(trip: Trip, locale: Locale) {
   const images = trip.images.length > 0 ? trip.images : trip.photo ? [trip.photo.src] : [];
+  const steps = tripSteps(trip).map((step) => step.title || step.text);
+  const plan = steps.length > 0 ? steps : trip.itinerary;
   return {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
@@ -133,11 +135,11 @@ export function tripSchema(trip: Trip, locale: Locale) {
     inLanguage: locale,
     url: absoluteUrl(tripPath(trip, locale)),
     ...(images.length > 0 && { image: images.map(absoluteUrl) }),
-    ...(trip.itinerary.length > 0 && {
+    ...(plan.length > 0 && {
       itinerary: {
         "@type": "ItemList",
-        numberOfItems: trip.itinerary.length,
-        itemListElement: trip.itinerary.map((day, index) => ({ "@type": "ListItem", position: index + 1, name: day })),
+        numberOfItems: plan.length,
+        itemListElement: plan.map((name, index) => ({ "@type": "ListItem", position: index + 1, name })),
       },
     }),
     provider: PROVIDER,

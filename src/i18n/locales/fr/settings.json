@@ -3,7 +3,9 @@
   "description": "Coordonnées affichées sur le site public : pied de page, page de réservation et bouton WhatsApp.",
   "sections": {
     "contact": "Coordonnées",
-    "contactDescription": "Les modifications sont visibles sur le site dès l'enregistrement."
+    "contactDescription": "Les modifications sont visibles sur le site dès l'enregistrement.",
+    "meals": "Photo « Repas » de l'accueil",
+    "mealsDescription": "Affichée à côté du texte « Repas » dans « Ce que chaque trek comprend ». Sans photo, le texte prend toute la place."
   },
   "fields": {
     "email": "Email de contact",
@@ -12,7 +14,12 @@
     "whatsapp": "Numéro WhatsApp",
     "whatsappHint": "Laissez vide pour masquer WhatsApp sur le site.",
     "place": "Lieu",
-    "placeHint": "Affiché dans le pied de page (ex. Ouirgane, High Atlas, Morocco)."
+    "placeHint": "Affiché dans le pied de page (ex. Ouirgane, High Atlas, Morocco).",
+    "mealsImage": "Photo",
+    "mealsImageHint": "Choisissez une photo dont vous avez les droits, sans personne reconnaissable.",
+    "mealsImageReset": "Revenir à la photo du site",
+    "mealsImageAlt": "Texte alternatif",
+    "mealsImageAltHint": "Décrit la photo pour les lecteurs d'écran."
   },
   "toasts": {
     "saved": "Paramètres enregistrés"

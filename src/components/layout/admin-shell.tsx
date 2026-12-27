@@ -28,10 +28,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-md md:border">
             <AdminHeader />
+            {/* `relative` keeps the hidden inputs of a form in here: outside, they would make the page itself scroll. */}
             <main
               id="main-content"
               tabIndex={-1}
-              className="min-h-0 flex-1 overflow-y-auto outline-none [--page-pb:1.25rem] [--page-pt:1rem] [--page-px:1rem] sm:[--page-pt:1.25rem] sm:[--page-px:1.5rem]"
+              className="relative min-h-0 flex-1 overflow-y-auto outline-none [--page-pb:1.25rem] [--page-pt:1rem] [--page-px:1rem] sm:[--page-pt:1.25rem] sm:[--page-px:1.5rem]"
             >
               <div className="flex min-h-full flex-col gap-4 px-(--page-px) pt-(--page-pt) pb-(--page-pb)">
                 {children}

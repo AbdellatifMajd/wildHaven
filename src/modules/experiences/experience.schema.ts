@@ -1,20 +1,26 @@
 import { z } from "zod";
+import { GOOGLE_MAP_URL } from "@/utils/google-map";
+import { imagePath } from "@/utils/image-path";
+import { experienceMapSchema } from "./map.schema";
 
 export const experienceTypes = ["EXCURSION", "TOUR"] as const;
 
 /** 0 = not shown; 1 (easy) to 4 (demanding). */
 export const EXPERIENCE_LEVELS = [0, 1, 2, 3, 4] as const;
 
+const imagePathSchema = imagePath("experiences");
+
 /**
- * Uploaded images (`/uploads/experiences/…`) or the photos that came with the
- * static website (`/images/photos/…`, in public/).
+ * Day-by-day plan: one entry per day. In a one-day experience the single entry holds the
+ * steps of the day, one per line (see `tripSteps` in src/components/site/format.ts).
  */
-const imagePathSchema = z
-  .string()
-  .regex(
-    /^\/(uploads\/experiences|images\/photos)\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i,
-    "Chemin d'image invalide",
-  );
+const itinerarySchema = z.array(z.string().trim().min(1).max(4000)).max(60);
+/** Choices offered when booking: one line each, in the same order in every language. */
+const formulasSchema = z.array(z.string().trim().min(1).max(191)).max(12);
+/** Lists written one item per line (included, extras, not included). */
+const linesSchema = z.string().trim().max(2000);
+/** Blocks separated by an empty line; the first line of a block is its title. */
+const detailsSchema = z.string().trim().max(8000);
 
 export const pricingTierSchema = z
   .object({
@@ -39,8 +45,12 @@ export const experienceTranslationSchema = z.object({
   title: z.string().trim().min(3).max(191).optional(),
   description: z.string().trim().min(10).optional(),
   startPoint: z.string().trim().max(191).optional(),
-  itinerary: z.array(z.string().trim().min(1).max(2000)).max(60).optional(),
-  included: z.string().trim().max(2000).optional(),
+  itinerary: itinerarySchema.optional(),
+  formulas: formulasSchema.optional(),
+  included: linesSchema.optional(),
+  extras: linesSchema.optional(),
+  notIncluded: linesSchema.optional(),
+  details: detailsSchema.optional(),
   imageAlt: z.string().trim().max(191).optional(),
   metaTitle: z.string().trim().max(60).optional(),
   metaDescription: z.string().trim().max(160).optional(),
@@ -65,12 +75,16 @@ export const baseExperienceSchema = z.object({
   days: z.number().int().min(1).max(60),
   level: z.number().int().min(0).max(4).optional(),
   startPoint: z.string().trim().max(191).optional(),
-  itinerary: z.array(z.string().trim().min(1).max(2000)).max(60).optional(),
+  itinerary: itinerarySchema.optional(),
+  formulas: formulasSchema.optional(),
   /** When tiers are given, `priceFrom` is their lowest price (set by the service). */
   pricing: z.array(pricingTierSchema).max(10).optional(),
   priceFrom: z.number().int().nonnegative().optional(),
   childrenDiscount: z.boolean().optional(),
-  included: z.string().trim().max(2000).optional(),
+  included: linesSchema.optional(),
+  extras: linesSchema.optional(),
+  notIncluded: linesSchema.optional(),
+  details: detailsSchema.optional(),
 
   images: z.array(imagePathSchema).optional(),
   imageAlt: z.string().trim().max(191).optional(),
@@ -86,10 +100,16 @@ export const baseExperienceSchema = z.object({
 
   metaTitle: z.string().trim().max(60).optional(),
   metaDescription: z.string().trim().max(160).optional(),
-  ogImage: imagePathSchema.optional(),
+  /** `null` removes the share image: the site then uses the first photo. */
+  ogImage: imagePathSchema.nullable().optional(),
 
   /** French and Spanish texts of the public site (`{}` clears them). */
   translations: experienceTranslationsSchema.optional(),
+
+  /** Map & Itinerary, stored in its own table. */
+  map: experienceMapSchema.optional(),
+  /** Google My Maps link; "" removes it. */
+  googleMap: z.union([z.literal(""), z.string().trim().max(300).regex(GOOGLE_MAP_URL, "Lien Google My Maps attendu")]).optional(),
 });
 
 const hasPrice = (data: { priceFrom?: number; pricing?: unknown[] }) =>
@@ -116,23 +136,26 @@ const jsonField = <T extends z.ZodType>(schema: T) =>
 const intField = (schema: z.ZodNumber) => z.string().trim().min(1).pipe(z.coerce.number<string>().pipe(schema));
 
 // Validation spécifique au FormData
-export const createExperienceFormSchema = baseExperienceSchema
-  .omit({ images: true, ogImage: true })
-  .extend({
-    days: intField(z.number().int().min(1).max(60)),
-    level: intField(z.number().int().min(0).max(4)).optional(),
-    sortOrder: intField(z.number().int().min(0).max(100000)).optional(),
-    priceFrom: intField(z.number().int().nonnegative()).optional(),
-    itinerary: jsonField(baseExperienceSchema.shape.itinerary.unwrap()).optional(),
-    pricing: jsonField(baseExperienceSchema.shape.pricing.unwrap()).optional(),
-    translations: jsonField(experienceTranslationsSchema).optional(),
-    childrenDiscount: z.stringbool().optional(),
-    featured: z.stringbool().optional(),
-    published: z.stringbool().optional(),
-  })
-  .refine(hasPrice, priceRequired);
+const experienceFormSchema = baseExperienceSchema.extend({
+  days: intField(z.number().int().min(1).max(60)),
+  level: intField(z.number().int().min(0).max(4)).optional(),
+  sortOrder: intField(z.number().int().min(0).max(100000)).optional(),
+  priceFrom: intField(z.number().int().nonnegative()).optional(),
+  itinerary: jsonField(itinerarySchema).optional(),
+  formulas: jsonField(formulasSchema).optional(),
+  pricing: jsonField(z.array(pricingTierSchema).max(10)).optional(),
+  translations: jsonField(experienceTranslationsSchema).optional(),
+  map: jsonField(experienceMapSchema).optional(),
+  images: jsonField(z.array(imagePathSchema)).optional(),
+  childrenDiscount: z.stringbool().optional(),
+  featured: z.stringbool().optional(),
+  published: z.stringbool().optional(),
+});
+
+export const createExperienceFormSchema = experienceFormSchema.refine(hasPrice, priceRequired);
 
 export const updateExperienceSchema = baseExperienceSchema.partial();
+export const updateExperienceFormSchema = experienceFormSchema.partial();
 
 export const experienceFiltersSchema = z.object({
   type: z.enum(experienceTypes).optional(),

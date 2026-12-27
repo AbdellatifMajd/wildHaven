@@ -1,0 +1,255 @@
+{
+  "status": "REVIEW",
+  "visible": false,
+  "stops": [
+    {
+      "id": "amghrasse",
+      "role": "start",
+      "day": 1,
+      "name": "Amghrasse",
+      "position": [-8.18276, 31.21045],
+      "verified": true,
+      "source": "OpenStreetMap node 2212183622 (ODbL), consulté le 2026-12-22"
+    },
+    {
+      "id": "tizgui",
+      "role": "stop",
+      "day": 1,
+      "name": "Tizgui",
+      "verified": false,
+      "source": "Deux homonymes proches dans OpenStreetMap (nodes 11188784003 et 11188784012) : à départager avec le guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "ait-tirghit",
+      "role": "stop",
+      "day": 1,
+      "name": "Ait Tirghit",
+      "description": "Night with a family.",
+      "translations": {
+        "fr": {
+          "description": "Nuit chez l'habitant."
+        },
+        "es": {
+          "description": "Noche con una familia."
+        }
+      },
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "altitudeM": 1200,
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tizi-n-agourant",
+      "role": "stop",
+      "day": 2,
+      "name": "Tizi n Agourant pass",
+      "description": "Views of Toubkal and Jebel Erdouz.",
+      "translations": {
+        "fr": {
+          "name": "Tizi n Agourant",
+          "description": "Vue sur le Toubkal et le Jebel Erdouz."
+        },
+        "es": {
+          "name": "Tizi n Agourant",
+          "description": "Vistas al Toubkal y al Jebel Erdouz."
+        }
+      },
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "aguerda",
+      "role": "stop",
+      "day": 2,
+      "name": "Aguerda",
+      "position": [-8.18207, 31.13112],
+      "verified": false,
+      "source": "OpenStreetMap node 11188805390 (ODbL), consulté le 2026-12-22 ; correspondance avec « Aguerda » à confirmer",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tizi-mlil",
+      "role": "stop",
+      "day": 2,
+      "name": "Tizi Mlil",
+      "description": "Night with a family.",
+      "translations": {
+        "fr": {
+          "description": "Nuit chez l'habitant."
+        },
+        "es": {
+          "description": "Noche con una familia."
+        }
+      },
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "semghort",
+      "role": "stop",
+      "day": 3,
+      "name": "Semghort",
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tizi-n-oussoul",
+      "role": "stop",
+      "day": 3,
+      "name": "Tizi n Oussoul",
+      "description": "Night in a cottage with a small traditional hammam.",
+      "translations": {
+        "fr": {
+          "description": "Nuit dans un gîte avec un petit hammam traditionnel."
+        },
+        "es": {
+          "description": "Noche en una casa rural con un pequeño hammam tradicional."
+        }
+      },
+      "position": [-8.27174, 31.08659],
+      "verified": true,
+      "source": "OpenStreetMap node 11189130028 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tizi-n-fourna",
+      "role": "stop",
+      "day": 4,
+      "name": "Tizi n Fourna pass",
+      "translations": {
+        "fr": {
+          "name": "Tizi n Fourna"
+        },
+        "es": {
+          "name": "Tizi n Fourna"
+        }
+      },
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tnirte",
+      "role": "stop",
+      "day": 4,
+      "name": "Tnirte",
+      "description": "The afternoon is free.",
+      "translations": {
+        "fr": {
+          "description": "L'après-midi est libre."
+        },
+        "es": {
+          "description": "La tarde es libre."
+        }
+      },
+      "position": [-8.31834, 31.10481],
+      "verified": true,
+      "source": "OpenStreetMap node 2991316750 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "imin-tala",
+      "role": "stop",
+      "day": 4,
+      "name": "Imin Tala",
+      "description": "Night in a cottage.",
+      "translations": {
+        "fr": {
+          "description": "Nuit dans un gîte."
+        },
+        "es": {
+          "description": "Noche en una casa rural."
+        }
+      },
+      "position": [-8.26737, 31.12967],
+      "verified": true,
+      "source": "OpenStreetMap node 2441865736 (ODbL), consulté le 2026-12-22"
+    },
+    {
+      "id": "ait-hamd",
+      "role": "stop",
+      "day": 5,
+      "name": "Ait Hamd",
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "ait-zitoun",
+      "role": "stop",
+      "day": 5,
+      "name": "Ait Zitoun",
+      "description": "Night in a cottage.",
+      "translations": {
+        "fr": {
+          "description": "Nuit dans un gîte."
+        },
+        "es": {
+          "description": "Noche en una casa rural."
+        }
+      },
+      "verified": false,
+      "source": "Seul homonyme trouvé, dans une autre région : coordonnées à demander au guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tachbibte",
+      "role": "end",
+      "day": 6,
+      "name": "Tachbibte",
+      "description": "By minibus after a last morning walk; Marrakech is an hour's drive away.",
+      "translations": {
+        "fr": {
+          "description": "En minibus après une dernière marche le matin ; Marrakech est à une heure de route."
+        },
+        "es": {
+          "description": "En minibús tras una última caminata por la mañana; Marrakech está a una hora de trayecto."
+        }
+      },
+      "position": [-8.20208, 31.26051],
+      "verified": true,
+      "source": "OpenStreetMap node 11188805369 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "car",
+        "verified": false
+      }
+    }
+  ]
+}

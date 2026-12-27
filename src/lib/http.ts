@@ -59,3 +59,18 @@ export const handler =
 
 export const searchParams = (req: Request) =>
   Object.fromEntries(new URL(req.url).searchParams);
+
+export const isMultipart = (req: Request) =>
+  req.headers.get("content-type")?.startsWith("multipart/form-data") ?? false;
+
+/**
+ * Body of a multipart request. Next.js cuts the bodies that go through src/proxy.ts at
+ * 10 MB, which makes them unreadable: say so instead of answering a server error.
+ */
+export async function readForm(req: Request) {
+  try {
+    return await req.formData();
+  } catch {
+    throw new AppError(413, "TOO_LARGE", "Formulaire illisible ou trop volumineux (10 Mo au maximum)");
+  }
+}

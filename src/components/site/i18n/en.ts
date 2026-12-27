@@ -25,6 +25,9 @@ export const en = {
     description:
       "Treks of two to eight days in the High Atlas: the Azzaden Valley, Imlil, Lake Ifni, the Amizmiz valley and the summit of Toubkal at 4,167 m.",
     treksTitle: "Treks and tours in the High Atlas",
+    excursionsTitle: "Excursions around Ouirgane",
+    excursionsDescription:
+      "Excursions with no overnight stay around Ouirgane, in the High Atlas mountains south of Marrakech.",
     bookTitle: "Book a trek in the High Atlas",
     bookDescription:
       "Choose a trek or tour in the High Atlas and send us your request. Every trek includes transfers from Marrakech, a mountain guide and lunch.",
@@ -49,18 +52,20 @@ export const en = {
     "ouirgane-trekking.jpg": "A line of walkers crossing a rocky valley",
     "ouirgane-hiking.jpg": "A lake between wooded mountain slopes",
     "hiking-ascent-mount-toubkal-01.jpg": "A mountain refuge with tents below rocky peaks",
-    "hiking-ascent-mount-toubkal-02.jpg": "A group having lunch at an outdoor table",
-    "hiking-ascent-mount-toubkal-03.jpg": "A group sharing a tagine indoors",
     "hiking-ascent-mount-toubkal-04.jpg": "A wide rocky valley with autumn trees under a blue sky",
     "hiking-ascent-mount-toubkal-05.jpg": "Walkers on a stony path above a valley",
     "hiking-ascent-to-mount-of-toubkal.jpg": "Walkers on the rocky summit ridge",
     "hiking-in-amizmiz-valley.jpg": "Green terraced fields in a valley",
     "trek-morocco-high-atlas.jpg": "A walker among rocks and snow in a high valley",
     "mount-toubkal-trek.jpg": "Three walkers resting above the mountain ranges",
+    "berber-experience-cooking-class.jpg": "Tagines and small dishes laid on a round table",
+    "atlas-landscape-with-mule-ride-in-mountain.jpg": "The green Ouirgane Valley seen from above",
   } satisfies Record<PhotoName, string>,
 
   /** Lengths and counts. */
   days: (n: number) => (n === 1 ? "1 day" : `${n} days`),
+  /** Shown instead of the number of days for a trip offered in several lengths. */
+  options: (n: number) => plural(n, "option", "options"),
   count,
   /** "from two days to eight" (`min` < `max`) or "two days long". */
   daysRange: (min: number, max: number) =>
@@ -73,7 +78,6 @@ export const en = {
   /** Labels of the difficulty meter (index = level, 0 = not shown). */
   levels: ["", "Easy", "Gentle climbs", "A full mountain effort", "Demanding"],
   starts: "Starts",
-  excursionSchedule: "Departure 09:00 from your accommodation in Marrakech, back at 17:00.",
   notIncluded: { excursion: "personal expenses", trek: "personal expenses, soft drinks" },
   whatsappHello: "Hello, I would like to ask about a trip from Ouirgane.",
   whatsappLabel: "Write to us on WhatsApp",
@@ -90,13 +94,17 @@ export const en = {
     aboutText:
       "Walk the Azzaden Valley to Imlil, camp by Lake Ifni, or climb Toubkal: at 4,167 m, the highest point in North Africa.",
     highlightsEyebrow: "Highlights",
-    highlightsTitle: (n: number): string => (n === 1 ? "Start with *this trek*" : "Start with *these two treks*"),
+    highlightsTitle: (n: number): string => (n === 1 ? "Start with *this trip*" : "Start with *these two trips*"),
     seeTrip: "See the trip",
     activitiesEyebrow: "Activities",
-    activitiesTitle: "Choose your *trek*",
-    activitiesLede: (n: number) => `${count(n)} treks and tours in the High Atlas.`,
+    activitiesTitle: (hasExcursions: boolean): string =>
+      hasExcursions ? "Choose your *activity*" : "Choose your *trek*",
+    activitiesLede: (treks: number, excursions: number) => {
+      const extra = excursions === 1 ? " and one excursion" : ` and ${count(excursions).toLowerCase()} excursions`;
+      return `${count(treks)} treks and tours${excursions > 0 ? extra : ""} in the High Atlas.`;
+    },
     includedEyebrow: "Included",
-    includedTitle: "What *every trip* includes",
+    includedTitle: "What *every trek* includes",
   },
 
   /** "What is included" rows of the home page (keys: INCLUDED in ../content.ts). */
@@ -148,6 +156,13 @@ export const en = {
     all: "All treks and tours",
   },
 
+  excursions: {
+    title: "Excursions",
+    eyebrow: "Activities · No overnight stay",
+    lede: "Trips with no overnight stay, around Ouirgane and in the High Atlas.",
+    listTitle: "Out and back *the same day*",
+  },
+
   /** Trek length groups (keys: TREK_GROUPS in ../content.ts). */
   trekGroups: {
     short: { label: "2 to 3 days", title: "Two and three days", intro: "A first taste of the valleys, or a quick push to the summit." },
@@ -158,33 +173,41 @@ export const en = {
   activities: {
     groupLabel: "Show activities",
     all: "All",
-    excursions: "Day excursions",
+    excursions: "Excursions",
     treks: "Treks and tours",
-    excursion: "Day excursion",
+    excursion: "Excursion",
     trek: "Trek",
     details: "Details",
     book: "Book",
   },
 
   trip: {
-    excursionList: "Day excursions",
+    excursionList: "Excursions",
     trekList: "Treks and tours",
-    excursionEyebrow: "Day excursion",
+    excursionEyebrow: "Excursion",
     trekEyebrow: "Treks and tours",
     breadcrumb: "Breadcrumb",
     factsLabel: "Trip facts",
     length: "Length",
     level: "Level",
     start: "Start",
-    times: "Times",
     book: "Book this trip",
-    allExcursions: "All day excursions",
+    allExcursions: "All excursions",
     allTreks: "All treks and tours",
     see: "See the trip",
     planEyebrow: "Day by day",
     planTitle: "The plan, *day by day*",
     dayByDay: "Day by day",
     day: (n: number) => `Day ${n}`,
+    /** One-day trips: the plan is a list of steps. */
+    stepByStep: "Step by step",
+    stepsTitle: "The plan, *step by step*",
+    formulasEyebrow: "Options",
+    formulasTitle: "Choose *your option*",
+    formulasText: "Pick the one you prefer: it goes with your booking request.",
+    extras: "Optional, on request",
+    detailsEyebrow: "In detail",
+    detailsTitle: "More about *this trip*",
     includedEyebrow: "Included",
     includedTitle: "What is *included*",
     whatIsIncluded: "What is included",
@@ -194,6 +217,39 @@ export const en = {
     photosEyebrow: "Photos",
     photosTitle: "More *photos*",
     photoAlt: (title: string, n: number, total: number) => `${title}: photo ${n} of ${total}`,
+  },
+
+  /** Map and list of stops of a trip page. */
+  journey: {
+    eyebrow: "Map",
+    title: "Explore *your journey*",
+    dayFilter: "Choose a day",
+    allDays: "Whole trip",
+    loading: "Loading the map…",
+    recentre: "Recentre the map",
+    showOnMap: "Show on the map",
+    startLink: "Starting point in Google Maps",
+    illustrative: "Illustrative itinerary",
+    illustrativeNote: "Only confirmed places and routes are drawn.",
+    orientation: "For orientation only: do not use this map to navigate in the mountains.",
+    noBasemap: "The background map is not available right now. The places and routes are still shown.",
+    noMap: "The interactive map cannot be shown on this device. The sketch shows the places and routes.",
+    sketch: "Sketch of the places and routes",
+    roles: { start: "Start", end: "Finish" },
+    modes: { car: "By car", walk: "On foot", horse: "On horseback" },
+    pin: (numbers: string, name: string) => `Stop ${numbers}: ${name}`,
+    /** Labels of the map's own controls. */
+    controls: {
+      title: "Map of the trip",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      enterFullscreen: "Full screen",
+      exitFullscreen: "Leave full screen",
+      attribution: "Map credits",
+      ctrlScroll: "Use Ctrl + scroll to zoom the map",
+      cmdScroll: "Use ⌘ + scroll to zoom the map",
+      twoFingers: "Use two fingers to move the map",
+    },
   },
 
   book: {
@@ -212,6 +268,7 @@ export const en = {
   booking: {
     errors: {
       trip: "Please choose a trip.",
+      formula: "Please choose an option.",
       date: "Please choose a date, today or later.",
       adults: (max: number) => `Please choose between 1 and ${max} adults.`,
       children: (max: number) => `Please choose between 0 and ${max} children.`,
@@ -224,14 +281,15 @@ export const en = {
     failed: "Sorry, we could not send your request. Please try again, or send it on WhatsApp or by email.",
     offline: "Sorry, we could not send your request. Please check your connection and try again.",
     /** The message shown under the form and sent on WhatsApp or by email. */
-    message: ({ adults, children, trip, date, name, note }: BookingMessage) => {
+    message: ({ adults, children, trip, formula, date, name, note }: BookingMessage) => {
       const total = adults + children;
       const who =
         children > 0
           ? `${total} people (${plural(adults, "adult", "adults")} and ${plural(children, "child", "children")})`
           : plural(total, "person", "people");
       return (
-        `Hello, we are ${who} and we are interested in ${trip ? `"${trip}"` : "a trip"} from Ouirgane. ` +
+        `Hello, we are ${who} and we are interested in ${trip ? `"${trip}"` : "a trip"} from Ouirgane` +
+        `${formula ? ` (option: ${formula})` : ""}. ` +
         (date ? `We would like to come on ${date}.` : "We have not fixed our dates yet.") +
         " Can you help us plan it?" +
         (name ? ` My name is ${name}.` : "") +
@@ -244,6 +302,8 @@ export const en = {
     sentQuestion: "We have your message. We will reply by email to help you plan your trip.",
     trip: "Which trip?",
     notSure: "I am not sure yet",
+    formula: "Which option?",
+    chooseFormula: "Choose an option",
     date: "When?",
     dateHint: "Not fixed yet? You can leave it empty.",
     adults: "Adults",
@@ -275,6 +335,8 @@ export type BookingMessage = {
   children: number;
   /** Title of the chosen trip, if any. */
   trip?: string;
+  /** Formula chosen for that trip, in the page's language. */
+  formula?: string;
   /** Formatted date, if chosen. */
   date?: string;
   name: string;

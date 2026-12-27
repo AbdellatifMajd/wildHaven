@@ -76,7 +76,7 @@ export function SeoSection({
 
   return (
     <FormSection title={t("seo.title")} description={t("seo.description")}>
-      <div className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+      <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <div className="grid content-start gap-4">
           <FormField
             id={fieldId("slug")}
@@ -129,8 +129,8 @@ export function SeoSection({
           {ogImageField}
         </div>
 
-        <div className="grid w-full max-w-md content-start gap-4" aria-live="polite">
-          <section aria-label={t("seo.googlePreview")} className="grid gap-2">
+        <div className="grid w-full max-w-md grid-cols-1 content-start gap-4" aria-live="polite">
+          <section aria-label={t("seo.googlePreview")} className="grid grid-cols-1 gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">{t("seo.googlePreview")}</h3>
             <div className="rounded-md border p-3.5">
               <div className="flex items-center gap-2.5">

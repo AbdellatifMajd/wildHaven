@@ -50,7 +50,15 @@ model Experience {
   /// Lowest price per person (MAD). Derived from `pricing` when tiers exist.
   priceFrom        Int
   childrenDiscount Boolean        @default(false)
+  /// Choices offered when booking ("2-hour ride"): string[]. Empty: nothing to choose.
+  formulas         Json?
+  /// Included, optional services and exclusions: one per line. Without exclusions the
+  /// site shows its default text.
   included         String?        @db.Text
+  extras           String?        @db.Text
+  notIncluded      String?        @db.Text
+  /// More sections of the trip page: blocks separated by an empty line, title on the first line.
+  details          String?        @db.Text
   images           Json
   /// Alt text and CSS object-position of the first image.
   imageAlt         String?
@@ -64,16 +72,39 @@ model Experience {
   metaDescription  String?        @db.VarChar(160)
   ogImage          String?
   /// French and Spanish texts of the public site: { fr?: {...}, es?: {...} } with
-  /// title, description, startPoint, itinerary, included, imageAlt, metaTitle,
-  /// metaDescription. A missing field shows the English one.
+  /// title, description, startPoint, itinerary, formulas, included, extras, notIncluded,
+  /// details, imageAlt, metaTitle, metaDescription. A missing field shows the English one.
   translations     Json?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   bookings         Booking[]
   testimonials     Testimonial[]
+  map              ExperienceMap?
+  /// Link of a Google My Maps map: shown on the trip page instead of `map`.
+  googleMap        String?        @db.VarChar(300)
 
   @@index([type, published])
   @@index([published, sortOrder])
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+enum MapStatus {
+  DRAFT
+  REVIEW
+  VERIFIED
+}
+
+/// Map & Itinerary of an experience: places and routes, kept apart from the text programme.
+model ExperienceMap {
+  experienceId String     @id
+  experience   Experience @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  status       MapStatus  @default(DRAFT)
+  /// Shown on the public page (never while the status is DRAFT).
+  visible      Boolean    @default(false)
+  /// Ordered stops, each with the leg that leads to it (src/modules/experiences/map.schema.ts).
+  stops        Json
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -118,6 +149,8 @@ model Booking {
   email        String
   phone        String        @db.VarChar(20)
   message      String?       @db.Text
+  /// The experience's formula chosen by the visitor (its English label).
+  formula      String?
   status       BookingStatus @default(PENDING)
   experienceId String
   experience   Experience    @relation(fields: [experienceId], references: [id])
@@ -163,14 +196,17 @@ model ContactMessage {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// Contact details shown on the public site. A single row (id = 1).
 model SiteSettings {
-  id        Int      @id @default(1)
-  place     String
-  email     String
+  id            Int     @id @default(1)
+  place         String
+  email         String
   /// Phone numbers as displayed, e.g. "+212 672 470 231": string[].
-  phones    Json
+  phones        Json
   /// WhatsApp number as displayed, e.g. "+212 677 826 045". Empty hides WhatsApp.
-  whatsapp  String?  @db.VarChar(20)
-  whatsapp2 String?  @db.VarChar(20)
+  whatsapp      String? @db.VarChar(20)
+  whatsapp2     String? @db.VarChar(20)
+  /// Photo of the "Meals" row of the home page. Null: the site's own photo; empty: no photo.
+  mealsImage    String?
+  mealsImageAlt String?
 
   updatedAt DateTime @updatedAt
 }

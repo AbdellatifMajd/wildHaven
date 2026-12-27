@@ -108,6 +108,7 @@ export function BookingDetailsDialog({
                       ),
                       wide: true,
                     },
+                    ...(booking.formula ? [{ label: t("details.formula"), value: booking.formula, wide: true }] : []),
                     { label: t("details.date"), value: format.calendarDate(booking.date) },
                     { label: t("details.participants"), value: <ParticipantsSummary booking={booking} /> },
                   ]}

@@ -4,12 +4,11 @@ import { Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/shared/form-field";
 import { FormSection } from "@/components/shared/form-section";
+import { SwitchRow } from "@/components/shared/switch-row";
 import { useFormatters } from "@/hooks/use-formatters";
 import { experienceTypes } from "@/modules/experiences/experience.schema";
 import { fieldA11y, type FieldErrors } from "@/utils/validation";
@@ -28,33 +27,6 @@ type ExperienceGeneralPanelProps = {
   errors: FieldErrors;
   setField: SetField;
 };
-
-/** Switch with a label and a hint, as in the publication section. */
-function SwitchRow({
-  id,
-  label,
-  hint,
-  checked,
-  onCheckedChange,
-}: {
-  id: string;
-  label: string;
-  hint: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="space-y-1">
-        <Label htmlFor={id}>{label}</Label>
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} aria-describedby={`${id}-hint`} />
-    </div>
-  );
-}
 
 /** "Price by group size" table: one row per tier (from / to people, price per person). */
 function PricingEditor({

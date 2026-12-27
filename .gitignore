@@ -48,3 +48,5 @@ public/uploads/
 /storage/
 # deploy.sh backups
 /backups/
+# photos of the import: out of the history until their rights are confirmed
+/import/media/

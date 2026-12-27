@@ -31,6 +31,8 @@ Variables d'environnement (`.env`, inchangées côté backend) :
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Premier administrateur (`npx prisma db seed`) |
 | `NEXT_PUBLIC_SITE_URL` | URL du site public, ex. `https://wildheaven.ma` (balises Open Graph, aperçus SEO, redirections) |
 | `ADMIN_URL` | URL du dashboard, ex. `https://admin.wildheaven.ma`. Sans elle (développement), tout est servi sur le même hôte |
+| `NEXT_PUBLIC_MAP_STYLE_URL` | Facultative. Style MapLibre du fond de carte (par défaut OpenFreeMap). Figée au build |
+| `GEOCODER_URL` | Facultative. Adresse `/search` d'un serveur Nominatim pour la recherche de lieux (par défaut celui d'OpenStreetMap) |
 
 Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:3000` et
 `ADMIN_URL=http://admin.localhost:3000` (les navigateurs résolvent `*.localhost`).
@@ -63,6 +65,10 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
   paramètres appellent `refreshPublicSite` (`src/lib/cache.ts`) : le changement est
   visible au chargement suivant. La structure des textes fixes (photos, sections) est dans
   `src/components/site/content.ts`, les mots dans `src/components/site/i18n/`.
+- **Excursions** : `/excursions` liste les expériences de type `EXCURSION`, chacune a sa
+  page `/excursions/<slug>`. Tant qu'aucune n'est publiée, la liste redirige vers `/treks`
+  (307) et le site ne montre ni filtre ni lien. Les six excursions de l'ancien site gardent
+  leur redirection permanente vers `/treks` (`next.config.ts`).
 - **Réservation** : avec un voyage choisi, le formulaire crée une réservation
   (`POST /api/bookings`, visible dans Réservations) ; « pas encore sûr » crée un message
   (`POST /api/contact`). WhatsApp et l'email restent proposés.
@@ -82,7 +88,20 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
   enregistrement DNS A `www` nécessaire).
   Sur l'hôte admin, Caddy répond un `robots.txt` qui interdit tout, plus `X-Robots-Tag`.
 - **Paramètres du site** (ADMIN) : email, téléphones, WhatsApp et lieu affichés sur le site
-  (`SiteSettings`, une seule ligne, `GET`/`PUT /api/admin/settings`).
+  (`SiteSettings`, une seule ligne, `GET`/`PUT /api/admin/settings`), et photo de la rubrique
+  « Repas » de l'accueil avec son texte alternatif (`mealsImage` : `NULL` = photo par défaut,
+  `""` = rubrique sans photo).
+
+### Page d'une excursion
+
+Champs de l'onglet « Programme », tous facultatifs et traduits :
+
+| Champ | Saisie | Affichage |
+|---|---|---|
+| Formules (`formulas`) | Une par ligne | Choix obligatoire dans le formulaire de réservation, enregistré avec la demande et repris dans le message WhatsApp ou email |
+| Jour par jour (`itinerary`) | Pour une seule journée : un moment par ligne, « Titre : texte » | Des moments de la même journée, jamais « Jour 2 » |
+| En option, non inclus (`extras`, `notIncluded`) | Un élément par ligne | Listes séparées de « Inclus » |
+| Informations (`details`) | Blocs séparés par une ligne vide, la première ligne est le titre | Rubriques en bas de page |
 
 ### Migration des données de l'ancien site
 
@@ -100,10 +119,18 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
   prix (`pricing` vide, `priceFrom` = 0) et sans niveau quand la page n'en donne pas.
   Les treks sont mis à jour sur place (mêmes id, les réservations restent liées). Les
   excursions sont supprimées, sauf celles qui ont des réservations, seulement
-  dépubliées. `/excursions` et `/excursions/*` redirigent vers `/treks`.
+  dépubliées.
 - `…_trip_translations` : colonne `translations` et textes français et espagnols des
   9 treks (traduction fidèle des textes anglais, sans fait nouveau). À relire par le
   propriétaire.
+- `…_trip_details_and_maps` (22/12/2026) : colonnes facultatives (formules, options, non
+  inclus, informations, formule d'une réservation, photo « Repas ») et table `ExperienceMap`.
+  Ajouts uniquement : la version précédente de l'application fonctionne sur ce schéma.
+- `…_retire_meals_photo` (22/12/2026, demande du propriétaire) : retire des galeries et des
+  images de partage la photo de groupe `hiking-ascent-mount-toubkal-02.jpg`, dont le fichier
+  est supprimé. Les autres photos ne changent pas.
+- `…_excursions_and_google_maps` (22/12/2026) : ajoute et **publie** les deux excursions, affiche leurs
+  cartes et relie les cartes Google My Maps des treks. `npm run import:experiences` n'est plus nécessaire.
 - `priceFrom` est calculé par le service : le plus bas des tarifs s'il y en a.
 
 ### Points à confirmer avec le propriétaire avant la mise en ligne
@@ -114,6 +141,58 @@ Treks) ; dîners du circuit bien-être de 8 jours ; visites de la mosquée de Ti
 semblent être des images de banque (`atlas-mountains-valley-trek.jpg`,
 `atlas-morocco-well-being.jpg`) ; relecture des traductions françaises et espagnoles
 (site et voyages) par une personne de langue maternelle.
+
+## Cartes et itinéraires
+
+Rubrique « Explore Your Journey » de chaque voyage, préparée dans l'onglet « Carte et
+itinéraire » de l'expérience. Les données sont dans `ExperienceMap` (une ligne par expérience,
+étapes et tracés en JSON) : le programme texte n'est jamais modifié par la carte.
+
+- **Publication** : une carte a son propre état (Brouillon, À relire, Vérifiée) et son propre
+  interrupteur, indépendants de l'expérience. Un brouillon n'est jamais public.
+- **Ce que voit le visiteur** : seulement les lieux et les tracés cochés « vérifié ». S'il en
+  manque, la mention « Itinéraire indicatif » s'affiche. Sans aucun lieu vérifié, la rubrique
+  disparaît. Un tracé manquant n'est jamais remplacé par une ligne droite.
+- **Règles** (`map.schema.ts`, appliquées par le serveur et par le formulaire) : coordonnées au
+  Maroc, départ en premier et arrivée en dernier, jours dans l'ordre et dans la durée du voyage,
+  80 étapes et 2 000 points par tracé au plus. Un tracé vérifié rejoint ses deux étapes (2 km
+  d'écart au plus) et n'a aucun segment droit de plus de 2 km.
+- **GPX et GeoJSON** : lus dans le navigateur (10 Mo au plus), coupés entre les deux étapes et
+  simplifiés. Le fichier n'est pas envoyé au serveur.
+- **Chargement** : la liste des étapes est rendue par le serveur, avec un croquis sans aucun
+  service externe. MapLibre et les tuiles se chargent quand la carte approche de l'écran. Si les tuiles tombent en
+  panne, les lieux et tracés restent affichés, avec un message.
+
+- **Google My Maps** : si l'onglet contient un lien (`googleMap`), la page affiche cette carte à la
+  place de la carte du site. Les 8 cartes de l'ancien site sont déjà reliées à leurs treks.
+
+### Services externes et leurs conditions
+
+| Service | Usage | À respecter |
+|---|---|---|
+| [OpenFreeMap](https://openfreemap.org/) | Fond de carte | Gratuit, sans clé ni quota, usage commercial autorisé, **sans garantie de disponibilité**. Autre fournisseur : `NEXT_PUBLIC_MAP_STYLE_URL` |
+| [Sentinel-2 cloudless 2016](https://s2maps.eu) (EOX) | Vue satellite des pages publiques | CC BY 4.0, usage commercial autorisé, garder la mention. **Ne pas passer aux éditions 2018 et suivantes** : usage commercial interdit |
+| [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) (OpenStreetMap) | Recherche de lieux, dans le dashboard seulement | Voir ci-dessous |
+| OpenStreetMap | Données des cartes | Licence ODbL : garder la mention « © OpenStreetMap » |
+
+**Lire la [politique d'usage de Nominatim](https://operations.osmfoundation.org/policies/nominatim/)
+avant toute modification de la recherche de lieux.** Le serveur public est partagé et peut
+bloquer une application qui ne la respecte pas :
+
+- une requête par seconde au plus pour toute l'application, tous administrateurs confondus ;
+- un `User-Agent` qui identifie le site, et la mention d'OpenStreetMap près des résultats ;
+- pas de recherche pendant la frappe, pas de requêtes systématiques ou en masse ;
+- les résultats sont gardés en mémoire au lieu d'être redemandés.
+
+`src/lib/geocoder.ts` applique ces règles avec une file d'attente en mémoire, valable pour un
+seul conteneur. Avec plusieurs instances ou un usage intensif, il faut un autre serveur
+(`GEOCODER_URL`).
+
+## Import des excursions et des cartes
+
+`npm run import:experiences` ajoute les deux excursions de décembre 2026 en brouillon et les
+cartes du catalogue, masquées. Mode d'emploi : [import/README.md](import/README.md). Sources et
+points à confirmer : [import/CARTES.md](import/CARTES.md).
 
 ## Mise en production (Docker)
 
@@ -148,12 +227,13 @@ Serveur `191.215.45.43` : les enregistrements A de `wildheaven.ma` et
 ```
 src/
 ├── app/
-│   ├── (site)/                      Site public (layout racine, 4 pages, site.css)
+│   ├── (site)/                      Site public (layout racine, 6 pages, site.css)
 │   ├── (dashboard)/(auth)/login/    Page de connexion
 │   ├── (dashboard)/admin/           Dashboard (layout + 1 page.tsx légère par écran)
 │   └── uploads/[...path]/           Sert les fichiers envoyés (storage/uploads)
 ├── components/
-│   ├── site/                        Composants, données et textes du site public
+│   ├── site/                        Composants, données et textes du site public (journey/ : carte)
+│   ├── map/                         Carte MapLibre commune au site et à l'éditeur
 │   ├── ui/                          Primitives shadcn/ui (Radix + Tailwind)
 │   ├── layout/                      Sidebar, header, breadcrumbs, langue, menu profil
 │   ├── auth/                        Connexion, SessionGate, RoleGuard
@@ -165,7 +245,7 @@ src/
 ├── i18n/                            react-i18next, locales/{fr,en}/<domaine>.json
 ├── types/                           DTO dérivés des modèles Prisma (imports de type uniquement)
 ├── utils/                           Erreurs API, FormData, Intl, permissions, validation
-├── lib/ · modules/ · app/api/       Backend existant (non modifié)
+├── lib/ · modules/ · app/api/       Backend : services, Prisma, routes API
 ```
 
 **Session.** Le JWT reste dans le cookie HttpOnly posé par `/api/auth/login` :
@@ -222,7 +302,7 @@ milliers d'éléments. Au-delà, il faudra une pagination serveur, qui demande u
   qui porte le défilement. Rétractable sur desktop, rail d'icônes sur tablette, Sheet
   sur mobile.
 - **Formulaires Expériences / Blogs** : onglets Général, Images et SEO d'un seul
-  formulaire (`FormTabs`). Les panneaux restent montés, et chaque champ est rattaché à
+  formulaire (`FormTabs`), plus Programme, Carte et itinéraire et Traductions pour une expérience. Les panneaux restent montés, et chaque champ est rattaché à
   un onglet (`*_FIELD_TABS`) pour signaler les onglets en erreur et ouvrir le premier.
 
 ## Fonctionnalités par module
@@ -231,7 +311,7 @@ milliers d'éléments. Au-delà, il faudra une pagination serveur, qui demande u
 
 | Module | Accès | Fonctionnalités |
 |---|---|---|
-| Expériences | ADMIN (gestion), EDITOR (lecture) | Cartes, recherche, filtres type/statut, tri, pagination ; création (FormData, galerie ordonnée, image OG), édition (JSON), publication, suppression confirmée |
+| Expériences | ADMIN (gestion), EDITOR (lecture) | Cartes, recherche, filtres type/statut, tri, pagination ; création et édition (FormData : ajout, remplacement, retrait et ordre des photos, cadrage de la couverture, image OG), carte et itinéraire, publication, suppression confirmée |
 | Blogs | ADMIN, EDITOR | Cartes, recherche, filtre statut, tri, pagination ; éditeur Tiptap (H2/H3, gras, italique, souligné, listes, liens, citations, annuler/rétablir) ; couverture, OG, publication / brouillon |
 | Réservations | ADMIN, EDITOR | Tableau trié/filtré, détail, confirmation et annulation explicites (pas de création, suppression ni modification) |
 | Avis | ADMIN, EDITOR | Tableau, notes en étoiles, création et édition en dialogue, approbation, lecture complète, suppression |
@@ -248,10 +328,18 @@ navigation au clavier, focus sur le premier champ en erreur, design responsive
 
 `@reduxjs/toolkit` 2.16, `react-redux` 9.3, `i18next` 27.2, `react-i18next` 18.0,
 `@tiptap/react|pm|starter-kit|extensions` 3.35, `@dnd-kit/core` 6.3,
-`@dnd-kit/sortable` 10.0, `@dnd-kit/utilities` 3.2, `radix-ui` 1.8,
+`@dnd-kit/sortable` 10.0, `@dnd-kit/utilities` 3.2, `radix-ui` 1.8, `maplibre-gl` 6.22,
 `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` 1.87,
 `sonner` 2.0, `@fontsource-variable/inter` (Inter auto-hébergée via `next/font/local`,
 aucun appel à Google Fonts au build) ; en dev : `tw-animate-css`.
+
+## Tests
+
+```bash
+npm test          # cartes, galeries, formules, fichiers de l'import (Node 22 ou plus récent, sans base ni serveur)
+npm run lint
+npx next typegen && npx tsc --noEmit   # typegen crée les types des pages (PageProps) avant un premier build
+```
 
 ## Vérifications exécutées
 
@@ -296,11 +384,22 @@ Contrôles refaits sur un clone neuf de la branche `backend` après `git apply` 
    autorise la modification de `authorId` ; le dashboard ne l'envoie jamais.
    Correctif proposé : `createBlogSchema.omit({ authorId: true })` dans la route.
 
-4. **Les routes PATCH n'acceptent que du JSON** (expériences, blogs). En édition, on peut
-   réordonner ou retirer les images existantes d'une expérience, mais pas en ajouter.
-   La couverture et l'image OG ne peuvent pas être remplacées, et `ogImage` ne peut pas
-   être vidée (`null` refusé). Le dashboard l'indique dans le formulaire et n'invente
-   aucun contrat.
+4. **La route PATCH des blogs n'accepte que du JSON.** La couverture et l'image OG d'un
+   article ne peuvent pas être remplacées, et le dashboard l'indique dans le formulaire.
+   ~~Même limite pour les expériences.~~ Corrigé : `PATCH /api/admin/experiences/:id` accepte
+   du JSON comme avant, ou du `multipart/form-data` avec les règles de la création. Un champ
+   absent n'est jamais modifié.
+
+   | Champ multipart | Sens |
+   |---|---|
+   | `images` (répété) | Nouveaux fichiers |
+   | `imageOrder` | Galerie finale, en JSON : chemins conservés et `"file:<n>"` pour le n-ième fichier envoyé (à partir de 0). Obligatoire avec `images`. Un chemin omis est retiré |
+   | `ogImage` | Fichier : remplace. Vide : efface (`null` en JSON) |
+   | `map` | Carte et itinéraire, en JSON |
+
+   Si l'enregistrement échoue, les anciennes photos restent en place et seuls les nouveaux
+   fichiers sont supprimés. Une photo retirée n'est plus affichée, son fichier reste sur le
+   disque : il peut servir ailleurs.
 
 5. **Stockage des uploads.** ~~Un fichier ajouté après le build renvoyait 404.~~ Corrigé :
    les fichiers sont écrits dans `storage/uploads/` (hors de `public/`, ignoré par git) et

@@ -1,0 +1,104 @@
+{
+  "status": "REVIEW",
+  "visible": false,
+  "stops": [
+    {
+      "id": "ouirgane",
+      "role": "start",
+      "day": 1,
+      "name": "Ouirgane",
+      "position": [-8.0789, 31.17573],
+      "verified": true,
+      "source": "OpenStreetMap node 2212191257 (ODbL), consulté le 2026-12-22"
+    },
+    {
+      "id": "tighfist",
+      "role": "stop",
+      "day": 1,
+      "name": "Tighfist",
+      "description": "Night with a local family.",
+      "translations": {
+        "fr": {
+          "description": "Nuit dans une famille locale."
+        },
+        "es": {
+          "description": "Noche con una familia local."
+        }
+      },
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "altitudeM": 1200,
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tizi-oussem",
+      "role": "stop",
+      "day": 2,
+      "name": "Tizi Oussem",
+      "description": "Night in a cottage.",
+      "translations": {
+        "fr": {
+          "description": "Nuit dans un gîte."
+        },
+        "es": {
+          "description": "Noche en una casa rural."
+        }
+      },
+      "position": [-7.9736, 31.11855],
+      "verified": true,
+      "source": "OpenStreetMap node 11190881368 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tizi-n-tacht",
+      "role": "stop",
+      "day": 3,
+      "name": "Tizi n Tacht pass",
+      "translations": {
+        "fr": {
+          "name": "Col de Tizi n Tacht"
+        },
+        "es": {
+          "name": "Puerto de Tizi n Tacht"
+        }
+      },
+      "position": [-7.97296, 31.16982],
+      "verified": true,
+      "source": "OpenStreetMap node 748370897 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "verified": false,
+        "source": "Le calcul d'itinéraire suit la route et non le sentier : tracé à relever sur place (GPX du guide)"
+      }
+    },
+    {
+      "id": "imi-oughlad",
+      "role": "end",
+      "day": 3,
+      "name": "Imi Oughlad",
+      "description": "The car waits here for the drive back to Marrakech.",
+      "translations": {
+        "fr": {
+          "description": "La voiture attend ici pour le retour à Marrakech."
+        },
+        "es": {
+          "description": "El coche espera aquí para volver a Marrakech."
+        }
+      },
+      "position": [-7.95737, 31.2008],
+      "verified": true,
+      "source": "OpenStreetMap node 6208702034 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "verified": false,
+        "source": "Le calcul d'itinéraire suit la route et non le sentier : tracé à relever sur place (GPX du guide)"
+      }
+    }
+  ]
+}

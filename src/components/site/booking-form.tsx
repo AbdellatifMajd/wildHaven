@@ -12,14 +12,19 @@ export type BookingTrip = {
   id: string;
   slug: string;
   title: string;
-  days: number;
   kind: "excursion" | "trek";
+  /** "2 days", "5 options" */
+  length: string;
+  /** Choices of this trip: `value` (English) is stored with the booking, `label` is in the page's language. */
+  formulas: readonly { value: string; label: string }[];
 };
 
 type Contacts = { email: string; phones: readonly string[]; whatsapp: string; whatsapp2: string };
 
 type Values = {
   trip: string;
+  /** Value of the chosen formula ("" while none is chosen, or for a trip without formulas). */
+  formula: string;
   date: string;
   adults: number;
   children: number;
@@ -35,7 +40,7 @@ type Errors = Partial<Record<Field, string>>;
 const MAX_PEOPLE = 15;
 
 /** Order used to focus the first invalid field. */
-const FIELDS: readonly Field[] = ["trip", "date", "adults", "children", "name", "email", "phone", "note"];
+const FIELDS: readonly Field[] = ["trip", "formula", "date", "adults", "children", "name", "email", "phone", "note"];
 
 /** Error message of each field, in the dictionary's language. */
 function fieldMessages(dict: Dictionary): Record<Field, string> {
@@ -46,6 +51,7 @@ function fieldMessages(dict: Dictionary): Record<Field, string> {
 /** Field names of the booking and contact APIs → form fields. */
 const API_FIELDS: Record<string, Field> = {
   experienceId: "trip",
+  formula: "formula",
   date: "date",
   adults: "adults",
   children: "children",
@@ -66,12 +72,13 @@ function toErrors(fields: readonly PropertyKey[], messages: Record<Field, string
 }
 
 /** The message shown under the form and sent on WhatsApp or by email, in the page's language. */
-function buildMessage(dict: Dictionary, values: Values, tripTitle?: string) {
+function buildMessage(dict: Dictionary, values: Values, trip?: BookingTrip) {
   const longDate = new Intl.DateTimeFormat(dict.dateLocale, { dateStyle: "long", timeZone: "UTC" });
   return dict.booking.message({
     adults: values.adults,
     children: values.children,
-    trip: tripTitle,
+    trip: trip?.title,
+    formula: trip?.formulas.find(({ value }) => value === values.formula)?.label,
     date: values.date ? longDate.format(new Date(values.date)) : undefined,
     name: values.name.trim(),
     note: values.note.trim(),
@@ -132,13 +139,14 @@ type Sent = { kind: "booking"; reference: string } | { kind: "question" };
 export function BookingForm({
   trips,
   contacts,
-  initialTrip = "",
+  initial,
   locale,
 }: {
   /** Titles in the page's language. */
   trips: readonly BookingTrip[];
   contacts: Contacts;
-  initialTrip?: string;
+  /** Preselected trip (slug) and formula (1, 2…; 0: none). */
+  initial: { trip: string; formula: number };
   locale: Locale;
 }) {
   const dict = getDictionary(locale);
@@ -150,7 +158,8 @@ export function BookingForm({
   const doneRef = useRef<HTMLHeadingElement>(null);
 
   const [values, setValues] = useState<Values>(() => ({
-    trip: trips.some((trip) => trip.slug === initialTrip) ? initialTrip : "",
+    trip: trips.some((trip) => trip.slug === initial.trip) ? initial.trip : "",
+    formula: trips.find((trip) => trip.slug === initial.trip)?.formulas[initial.formula - 1]?.value ?? "",
     date: "",
     adults: 2,
     children: 0,
@@ -165,7 +174,7 @@ export function BookingForm({
   const [sent, setSent] = useState<Sent | null>(null);
 
   const trip = trips.find((item) => item.slug === values.trip);
-  const message = buildMessage(dict, values, trip?.title);
+  const message = buildMessage(dict, values, trip);
   const subject = text.subject(trip?.title);
 
   const set = <K extends Field>(field: K, value: Values[K]) => {
@@ -176,6 +185,12 @@ export function BookingForm({
       delete next[field];
       return next;
     });
+  };
+
+  const chooseTrip = (slug: string) => {
+    set("trip", slug);
+    // The formulas belong to the trip.
+    set("formula", "");
   };
 
   const showErrors = (next: Errors) => {
@@ -196,6 +211,7 @@ export function BookingForm({
           url: "/api/bookings",
           parsed: createBookingSchema.safeParse({
             experienceId: trip.id,
+            formula: values.formula || undefined,
             date: values.date,
             adults: values.adults,
             children: values.children,
@@ -215,8 +231,10 @@ export function BookingForm({
           }),
         };
 
-    if (!request.parsed.success) {
-      showErrors(toErrors(request.parsed.error.issues.map((issue) => issue.path[0] ?? ""), messages));
+    const isFormulaMissing = !!trip && trip.formulas.length > 0 && !values.formula;
+    if (!request.parsed.success || isFormulaMissing) {
+      const invalid = request.parsed.error?.issues.map((issue) => issue.path[0] ?? "") ?? [];
+      showErrors(toErrors(isFormulaMissing ? [...invalid, "formula"] : invalid, messages));
       return;
     }
 
@@ -269,7 +287,7 @@ export function BookingForm({
   const treks = trips.filter((item) => item.kind === "trek");
   const option = (item: BookingTrip) => (
     <option key={item.slug} value={item.slug}>
-      {item.title} ({dict.days(item.days)})
+      {item.title} ({item.length})
     </option>
   );
 
@@ -293,12 +311,31 @@ export function BookingForm({
       ) : (
         <form id="booking" noValidate onSubmit={handleSubmit}>
           <label htmlFor={fieldId("trip")}>{text.trip}</label>
-          <select {...fieldProps("trip")} value={values.trip} onChange={(event) => set("trip", event.target.value)}>
+          <select {...fieldProps("trip")} value={values.trip} onChange={(event) => chooseTrip(event.target.value)}>
             <option value="">{text.notSure}</option>
             {excursions.length > 0 && <optgroup label={dict.trip.excursionList}>{excursions.map(option)}</optgroup>}
             {treks.length > 0 && <optgroup label={dict.trip.trekList}>{treks.map(option)}</optgroup>}
           </select>
           {errorFor("trip")}
+
+          {trip && trip.formulas.length > 0 && (
+            <>
+              <label htmlFor={fieldId("formula")}>{text.formula}</label>
+              <select
+                {...fieldProps("formula")}
+                value={values.formula}
+                onChange={(event) => set("formula", event.target.value)}
+              >
+                <option value="">{text.chooseFormula}</option>
+                {trip.formulas.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              {errorFor("formula")}
+            </>
+          )}
 
           <label htmlFor={fieldId("date")}>{text.date}</label>
           <input

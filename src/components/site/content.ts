@@ -13,19 +13,23 @@ export const PHOTO_FILES = [
   "ouirgane-trekking.jpg",
   "ouirgane-hiking.jpg",
   "hiking-ascent-mount-toubkal-01.jpg",
-  "hiking-ascent-mount-toubkal-02.jpg",
   "hiking-ascent-mount-toubkal-04.jpg",
   "hiking-ascent-mount-toubkal-05.jpg",
   "hiking-ascent-to-mount-of-toubkal.jpg",
   "hiking-in-amizmiz-valley.jpg",
   "trek-morocco-high-atlas.jpg",
   "mount-toubkal-trek.jpg",
+  "berber-experience-cooking-class.jpg",
+  "atlas-landscape-with-mule-ride-in-mountain.jpg",
 ] as const;
 
 export type PhotoName = (typeof PHOTO_FILES)[number];
 export type SitePhoto = { name: PhotoName; src: string; position?: string };
 
 const photo = (name: PhotoName, position?: string): SitePhoto => ({ name, src: `/images/photos/${name}`, position });
+
+/** Group photo taken off the whole site at the owner's request: its file is gone, never show it again. */
+export const RETIRED_PHOTO = "/images/photos/hiking-ascent-mount-toubkal-02.jpg";
 
 export const NAV = [
   { key: "activities", href: "/#activities" },
@@ -48,6 +52,7 @@ export const HOME_STRIP = [
 ] as const;
 
 export const PAGE_HEROES = {
+  excursions: photo("atlas-landscape-with-mule-ride-in-mountain.jpg", "55% 60%"),
   treks: photo("ouirgane-trekking.jpg", "45% 60%"),
   book: photo("mount-toubkal-trek.jpg", "40% 50%"),
 } as const;
@@ -68,7 +73,8 @@ export const INCLUDED = [
   { key: "guide", photo: photo("hiking-ascent-to-mount-of-toubkal.jpg", "35% 40%") },
   { key: "transfers", photo: photo("discover-villages-of-toubkal.jpg") },
   { key: "nights", photo: photo("hiking-ascent-mount-toubkal-01.jpg") },
-  { key: "meals", photo: photo("hiking-ascent-mount-toubkal-02.jpg") },
+  // Photo chosen in the dashboard's settings (berber-experience-cooking-class.jpg by default).
+  { key: "meals", photo: null },
 ] as const;
 
 /** "Before you come" columns, in order. */

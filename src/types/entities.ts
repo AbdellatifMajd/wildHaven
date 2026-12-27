@@ -9,6 +9,7 @@ import type {
   Booking,
   ContactMessage,
   Experience,
+  ExperienceMap,
   Testimonial,
   User,
 } from "@prisma/client";
@@ -26,8 +27,14 @@ export type TestimonialStatus = $Enums.TestimonialStatus;
 /** `publicFields` of PrismaUserRepository (the password hash is never selected). */
 export type UserDTO = Serialized<Pick<User, "id" | "name" | "email" | "role" | "createdAt">>;
 
-/** `images` is a Json column holding upload paths such as `/uploads/experiences/<uuid>.webp`. */
-export type ExperienceDTO = Serialized<Omit<Experience, "images">> & { images: unknown };
+/**
+ * `images` is a Json column holding upload paths such as `/uploads/experiences/<uuid>.webp`.
+ * Only the routes of one experience return its `map`, not the list.
+ */
+export type ExperienceDTO = Serialized<Omit<Experience, "images">> & {
+  images: unknown;
+  map?: Serialized<ExperienceMap> | null;
+};
 
 /** GET routes include `author: { name }`; POST/PATCH responses do not. */
 export type BlogDTO = Serialized<Blog> & { author?: { name: string } };

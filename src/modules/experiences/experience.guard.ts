@@ -10,4 +10,5 @@ export async function ensureExperience(
 ) {
   const experience = await finder.findById(id);
   if (!experience || (publishedOnly && !experience.published)) throw notFound("Expérience");
+  return experience;
 }

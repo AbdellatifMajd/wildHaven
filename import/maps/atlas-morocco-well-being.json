@@ -1,0 +1,199 @@
+{
+  "status": "REVIEW",
+  "visible": false,
+  "stops": [
+    {
+      "id": "airport",
+      "role": "start",
+      "day": 1,
+      "name": "Marrakech airport",
+      "description": "Your guide meets you here.",
+      "translations": {
+        "fr": {
+          "name": "Aéroport de Marrakech",
+          "description": "Votre guide vous accueille ici."
+        },
+        "es": {
+          "name": "Aeropuerto de Marrakech",
+          "description": "Tu guía te recibe aquí."
+        }
+      },
+      "position": [-8.03246, 31.60587],
+      "verified": true,
+      "source": "OpenStreetMap way 126453866 (ODbL), consulté le 2026-12-22"
+    },
+    {
+      "id": "ouirgane",
+      "role": "stop",
+      "day": 2,
+      "name": "Ouirgane",
+      "description": "Your base for the week, reached by Tahanaout and Asni.",
+      "translations": {
+        "fr": {
+          "description": "Votre base pour la semaine, par Tahanaout et Asni."
+        },
+        "es": {
+          "description": "Tu base durante la semana, por Tahanaout y Asni."
+        }
+      },
+      "position": [-8.0789, 31.17573],
+      "verified": true,
+      "source": "OpenStreetMap node 2212191257 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "car",
+        "verified": false
+      }
+    },
+    {
+      "id": "marigha-salt-mines",
+      "role": "stop",
+      "day": 3,
+      "name": "Marigha salt mines",
+      "description": "Salt pans and terraced gardens, with a picnic.",
+      "translations": {
+        "fr": {
+          "name": "Mines de sel de Marigha",
+          "description": "Des salines et des jardins en terrasses, avec un pique-nique."
+        },
+        "es": {
+          "name": "Minas de sal de Marigha",
+          "description": "Salinas y huertos en terrazas, con un pícnic."
+        }
+      },
+      "verified": false,
+      "source": "Lieu non trouvé dans OpenStreetMap ni Wikidata : coordonnées à demander au guide",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tassa-ouirgane",
+      "role": "stop",
+      "day": 4,
+      "name": "Tassa Ouirgane valley",
+      "description": "Lunch in a family home.",
+      "translations": {
+        "fr": {
+          "name": "Vallée de Tassa Ouirgane",
+          "description": "Déjeuner dans une famille."
+        },
+        "es": {
+          "name": "Valle de Tassa Ouirgane",
+          "description": "Almuerzo en una casa familiar."
+        }
+      },
+      "position": [-8.03661, 31.16453],
+      "verified": true,
+      "source": "OpenStreetMap node 11190881371 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "talat-n-yakoub",
+      "role": "stop",
+      "day": 5,
+      "name": "Talat n Yakoub",
+      "description": "From village to village through the gorges and the forest.",
+      "translations": {
+        "fr": {
+          "description": "De village en village, à travers les gorges et la forêt."
+        },
+        "es": {
+          "description": "De pueblo en pueblo, por las gargantas y el bosque."
+        }
+      },
+      "position": [-8.18929, 30.99331],
+      "verified": true,
+      "source": "OpenStreetMap relation 7125789 (ODbL), consulté le 2026-12-22 ; point de la kasbah de Talat n'Yacoub"
+    },
+    {
+      "id": "tin-mal",
+      "role": "stop",
+      "day": 5,
+      "name": "Tin Mal mosque",
+      "description": "Ask whether visits are open.",
+      "translations": {
+        "fr": {
+          "name": "Mosquée de Tin Mal",
+          "description": "Demandez si les visites sont ouvertes."
+        },
+        "es": {
+          "name": "Mezquita de Tin Mal",
+          "description": "Pregunta si las visitas están abiertas."
+        }
+      },
+      "position": [-8.22834, 30.98485],
+      "verified": true,
+      "source": "Wikidata Q12192954, propriété P625 (CC0), consulté le 2026-12-22"
+    },
+    {
+      "id": "tizi-n-tacht",
+      "role": "stop",
+      "day": 6,
+      "name": "Tizi n Tacht pass",
+      "description": "By taxi to the Azzaden valley, then on foot up to the pass.",
+      "translations": {
+        "fr": {
+          "name": "Col de Tizi n Tacht",
+          "description": "En taxi jusqu'à la vallée d'Azzaden, puis à pied jusqu'au col."
+        },
+        "es": {
+          "name": "Puerto de Tizi n Tacht",
+          "description": "En taxi hasta el valle de Azzaden y después a pie hasta el puerto."
+        }
+      },
+      "position": [-7.97296, 31.16982],
+      "verified": true,
+      "source": "OpenStreetMap node 748370897 (ODbL), consulté le 2026-12-22"
+    },
+    {
+      "id": "asni",
+      "role": "stop",
+      "day": 7,
+      "name": "Asni",
+      "description": "The village and its souk, on the road back to Marrakech.",
+      "translations": {
+        "fr": {
+          "description": "Le village et son souk, sur la route du retour vers Marrakech."
+        },
+        "es": {
+          "description": "El pueblo y su zoco, en la carretera de vuelta a Marrakech."
+        }
+      },
+      "position": [-7.98, 31.24964],
+      "verified": true,
+      "source": "OpenStreetMap node 1544827304 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "car",
+        "verified": false
+      }
+    },
+    {
+      "id": "airport-return",
+      "role": "end",
+      "day": 8,
+      "name": "Marrakech airport",
+      "description": "The transfer for your flight home.",
+      "translations": {
+        "fr": {
+          "name": "Aéroport de Marrakech",
+          "description": "Le transfert pour votre vol retour."
+        },
+        "es": {
+          "name": "Aeropuerto de Marrakech",
+          "description": "El traslado para tu vuelo de regreso."
+        }
+      },
+      "position": [-8.03246, 31.60587],
+      "verified": true,
+      "source": "OpenStreetMap way 126453866 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "car",
+        "verified": false
+      }
+    }
+  ]
+}

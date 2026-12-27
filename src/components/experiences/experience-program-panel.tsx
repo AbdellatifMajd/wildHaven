@@ -17,6 +17,16 @@ type ExperienceProgramPanelProps = {
   setField: <K extends keyof ExperienceFormValues>(field: K, value: ExperienceFormValues[K]) => void;
 };
 
+/** Multi-line texts, in the order of the public page. */
+const TEXTS = [
+  { field: "formulas", rows: 3 },
+  { field: "itinerary", rows: 8 },
+  { field: "included", rows: 4 },
+  { field: "extras", rows: 3 },
+  { field: "notIncluded", rows: 3 },
+  { field: "details", rows: 8 },
+] as const;
+
 /** "Program" tab: what the trip card of the public site shows besides the description. */
 export function ExperienceProgramPanel({ fieldId, values, errors, setField }: ExperienceProgramPanelProps) {
   const { t } = useTranslation("experiences");
@@ -24,33 +34,22 @@ export function ExperienceProgramPanel({ fieldId, values, errors, setField }: Ex
   return (
     <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_22rem]">
       <FormSection title={t("form.sections.program")} description={t("form.sections.programDescription")}>
-        <FormField
-          id={fieldId("itinerary")}
-          label={t("form.fields.itinerary")}
-          hint={t("form.fields.itineraryHint")}
-          error={errors.itinerary}
-        >
-          <Textarea
-            {...fieldA11y(fieldId("itinerary"), { error: errors.itinerary, hint: true })}
-            rows={8}
-            value={values.itinerary}
-            onChange={(event) => setField("itinerary", event.target.value)}
-          />
-        </FormField>
-
-        <FormField
-          id={fieldId("included")}
-          label={t("form.fields.included")}
-          hint={t("form.fields.includedHint")}
-          error={errors.included}
-        >
-          <Textarea
-            {...fieldA11y(fieldId("included"), { error: errors.included, hint: true })}
-            rows={3}
-            value={values.included}
-            onChange={(event) => setField("included", event.target.value)}
-          />
-        </FormField>
+        {TEXTS.map(({ field, rows }) => (
+          <FormField
+            key={field}
+            id={fieldId(field)}
+            label={t(`form.fields.${field}`)}
+            hint={t(`form.fields.${field}Hint`)}
+            error={errors[field]}
+          >
+            <Textarea
+              {...fieldA11y(fieldId(field), { error: errors[field], hint: true })}
+              rows={rows}
+              value={values[field]}
+              onChange={(event) => setField(field, event.target.value)}
+            />
+          </FormField>
+        ))}
       </FormSection>
 
       <FormSection title={t("form.sections.practical")} description={t("form.sections.practicalDescription")}>

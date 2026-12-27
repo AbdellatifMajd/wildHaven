@@ -1,0 +1,98 @@
+{
+  "status": "REVIEW",
+  "visible": false,
+  "stops": [
+    {
+      "id": "tassa-ouirgane",
+      "role": "start",
+      "day": 1,
+      "name": "Tassa Ouirgane",
+      "description": "The muleteers wait here.",
+      "translations": {
+        "fr": {
+          "description": "Les muletiers attendent ici."
+        },
+        "es": {
+          "description": "Los arrieros esperan aquí."
+        }
+      },
+      "position": [-8.03661, 31.16453],
+      "verified": true,
+      "source": "OpenStreetMap node 11190881371 (ODbL), consulté le 2026-12-22",
+      "altitudeM": 1250
+    },
+    {
+      "id": "tizi-oussem",
+      "role": "stop",
+      "day": 1,
+      "name": "Tizi Oussem",
+      "description": "Night in a Berber house or gite.",
+      "translations": {
+        "fr": {
+          "description": "Nuit dans une maison berbère ou en gîte."
+        },
+        "es": {
+          "description": "Noche en una casa bereber o en un albergue."
+        }
+      },
+      "position": [-7.9736, 31.11855],
+      "verified": true,
+      "source": "OpenStreetMap node 11190881368 (ODbL), consulté le 2026-12-22",
+      "altitudeM": 1900,
+      "leg": {
+        "mode": "walk",
+        "verified": false,
+        "source": "Le calcul d'itinéraire suit la route et non le sentier : tracé à relever sur place (GPX du guide)"
+      }
+    },
+    {
+      "id": "tizi-mzik",
+      "role": "stop",
+      "day": 2,
+      "name": "Tizi Mzik pass",
+      "translations": {
+        "fr": {
+          "name": "Col de Tizi Mzik"
+        },
+        "es": {
+          "name": "Puerto de Tizi Mzik"
+        }
+      },
+      "position": [-7.95111, 31.12367],
+      "verified": true,
+      "source": "OpenStreetMap node 1827523098 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "route": [[-7.97357, 31.11856], [-7.973, 31.11643], [-7.97283, 31.11634], [-7.97337, 31.11613], [-7.97309, 31.11584], [-7.97284, 31.11599], [-7.97143, 31.11577], [-7.97054, 31.116], [-7.97066, 31.1158], [-7.96987, 31.11602], [-7.96901, 31.11641], [-7.96894, 31.11662], [-7.96866, 31.11674], [-7.96864, 31.11705], [-7.96783, 31.11737], [-7.96735, 31.11652], [-7.96634, 31.11656], [-7.96604, 31.11613], [-7.96556, 31.11594], [-7.96564, 31.11585], [-7.96497, 31.11573], [-7.96474, 31.11546], [-7.96369, 31.11527], [-7.96367, 31.11503], [-7.96333, 31.11494], [-7.96309, 31.11411], [-7.96204, 31.11385], [-7.9609, 31.11377], [-7.95591, 31.11585], [-7.95554, 31.11583], [-7.95451, 31.11523], [-7.95377, 31.11524], [-7.95355, 31.11579], [-7.95309, 31.11608], [-7.95309, 31.11716], [-7.95266, 31.11805], [-7.95141, 31.11847], [-7.95089, 31.11928], [-7.95126, 31.12247], [-7.95111, 31.12367]],
+        "verified": true,
+        "source": "Sentiers OpenStreetMap (ODbL), itinéraire piéton calculé par Valhalla (serveur FOSSGIS), 2026-12-22",
+        "distanceKm": 3.8
+      }
+    },
+    {
+      "id": "imlil",
+      "role": "end",
+      "day": 2,
+      "name": "Imlil",
+      "description": "The driver takes you back to your accommodation.",
+      "translations": {
+        "fr": {
+          "description": "Le chauffeur vous ramène à votre hébergement."
+        },
+        "es": {
+          "description": "El conductor te lleva de vuelta a tu alojamiento."
+        }
+      },
+      "position": [-7.92076, 31.13682],
+      "verified": true,
+      "source": "OpenStreetMap node 87828616 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "route": [[-7.95111, 31.12367], [-7.9506, 31.12498], [-7.95042, 31.1249], [-7.95001, 31.12535], [-7.94966, 31.12536], [-7.9494, 31.12589], [-7.94889, 31.1261], [-7.94895, 31.12596], [-7.94848, 31.12596], [-7.94828, 31.12631], [-7.9481, 31.12623], [-7.94811, 31.12634], [-7.94803, 31.12619], [-7.94776, 31.12628], [-7.94721, 31.12696], [-7.94626, 31.12759], [-7.94579, 31.1273], [-7.94397, 31.12782], [-7.94395, 31.12735], [-7.94293, 31.12782], [-7.94246, 31.12769], [-7.94122, 31.12827], [-7.94092, 31.12867], [-7.94021, 31.12913], [-7.9402, 31.12933], [-7.93964, 31.12955], [-7.93955, 31.12945], [-7.93936, 31.12975], [-7.93896, 31.1294], [-7.93852, 31.12956], [-7.938, 31.13035], [-7.93681, 31.13068], [-7.93622, 31.13114], [-7.9359, 31.13191], [-7.93562, 31.13211], [-7.9356, 31.13246], [-7.93504, 31.13274], [-7.93503, 31.13327], [-7.93308, 31.13357], [-7.93262, 31.13381], [-7.93241, 31.13374], [-7.93171, 31.13422], [-7.93113, 31.13544], [-7.93083, 31.13503], [-7.92938, 31.13517], [-7.92802, 31.136], [-7.92752, 31.13599], [-7.927, 31.1366], [-7.92761, 31.13666], [-7.92796, 31.13694], [-7.92697, 31.13733], [-7.926, 31.13805], [-7.92569, 31.13854], [-7.92515, 31.13843], [-7.92494, 31.13865], [-7.92382, 31.13892], [-7.92288, 31.13936], [-7.92267, 31.14023], [-7.92199, 31.13916], [-7.92182, 31.13963], [-7.92117, 31.13881], [-7.92114, 31.13797], [-7.92058, 31.13724], [-7.92065, 31.13683]],
+        "verified": true,
+        "source": "Sentiers OpenStreetMap (ODbL), itinéraire piéton calculé par Valhalla (serveur FOSSGIS), 2026-12-22",
+        "distanceKm": 4.9
+      }
+    }
+  ]
+}

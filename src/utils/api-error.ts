@@ -9,6 +9,7 @@ const KNOWN_CODES: readonly ApiErrorCode[] = [
   "CONFLICT",
   "IN_USE",
   "NOT_FOUND",
+  "TOO_LARGE",
   "SERVER_ERROR",
 ];
 

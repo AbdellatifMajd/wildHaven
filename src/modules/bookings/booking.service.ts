@@ -1,8 +1,9 @@
-import { notFound } from "@/lib/errors";
+import { invalidField, notFound } from "@/lib/errors";
 import {
   ensureExperience,
   type ExperienceFinder,
 } from "@/modules/experiences/experience.guard";
+import { toStringList } from "@/utils/images";
 
 import type { BookingRepository } from "./booking.repository";
 import type {
@@ -17,6 +18,12 @@ const newReference = () => {
   const random = crypto.randomUUID().slice(0, 4).toUpperCase();
   return `WH-${date}-${random}`;
 };
+
+/** A visitor picks one of the experience's own formulas, and must when it has some. */
+function checkFormula(formulas: readonly string[], formula?: string) {
+  const isValid = formulas.length === 0 ? !formula : formulas.includes(formula ?? "");
+  if (!isValid) throw invalidField("formula", "Formule inconnue pour cette expérience");
+}
 
 export class BookingService {
   constructor(
@@ -35,9 +42,10 @@ export class BookingService {
   }
 
   async request(input: CreateBookingInput) {
-    await ensureExperience(this.experiences, input.experienceId, {
+    const experience = await ensureExperience(this.experiences, input.experienceId, {
       publishedOnly: true,
     });
+    checkFormula(toStringList(experience.formulas), input.formula);
 
     return this.save(input);
   }

@@ -1,0 +1,142 @@
+{
+  "status": "REVIEW",
+  "visible": false,
+  "stops": [
+    {
+      "id": "imin-oughlad",
+      "role": "start",
+      "day": 1,
+      "name": "Imin Oughlad",
+      "position": [-7.95737, 31.2008],
+      "verified": true,
+      "source": "OpenStreetMap node 6208702034 (ODbL), consulté le 2026-12-22",
+      "altitudeM": 1500
+    },
+    {
+      "id": "tizi-n-tacht",
+      "role": "stop",
+      "day": 1,
+      "name": "Tizi n Tacht pass",
+      "description": "View over the Azzaden valley.",
+      "translations": {
+        "fr": {
+          "name": "Col de Tizi n Tacht",
+          "description": "Vue sur la vallée d'Azzaden."
+        },
+        "es": {
+          "name": "Puerto de Tizi n Tacht",
+          "description": "Vistas al valle de Azzaden."
+        }
+      },
+      "position": [-7.97296, 31.16982],
+      "verified": true,
+      "source": "OpenStreetMap node 748370897 (ODbL), consulté le 2026-12-22",
+      "altitudeM": 2000,
+      "leg": {
+        "mode": "walk",
+        "verified": false,
+        "source": "Le calcul d'itinéraire suit la route et non le sentier : tracé à relever sur place (GPX du guide)"
+      }
+    },
+    {
+      "id": "azzaden-night",
+      "role": "stop",
+      "day": 1,
+      "name": "Village in the Azzaden valley",
+      "description": "The night's stop.",
+      "translations": {
+        "fr": {
+          "name": "Village de la vallée d'Azzaden",
+          "description": "L'étape de la nuit."
+        },
+        "es": {
+          "name": "Pueblo del valle de Azzaden",
+          "description": "La parada de la noche."
+        }
+      },
+      "verified": false,
+      "source": "Village non nommé dans le programme : nom et coordonnées à demander au guide",
+      "altitudeM": 1800,
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "tizi-mzik",
+      "role": "stop",
+      "day": 2,
+      "name": "Tizi Mzik pass",
+      "description": "View of the summit of Toubkal.",
+      "translations": {
+        "fr": {
+          "name": "Col de Tizi Mzik",
+          "description": "Vue sur le sommet du Toubkal."
+        },
+        "es": {
+          "name": "Puerto de Tizi Mzik",
+          "description": "Vistas a la cumbre del Toubkal."
+        }
+      },
+      "position": [-7.95111, 31.12367],
+      "verified": true,
+      "source": "OpenStreetMap node 1827523098 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "verified": false
+      }
+    },
+    {
+      "id": "imlil",
+      "role": "stop",
+      "day": 2,
+      "name": "Imlil",
+      "description": "Night in a cottage.",
+      "translations": {
+        "fr": {
+          "description": "Nuit dans un gîte."
+        },
+        "es": {
+          "description": "Noche en una casa rural."
+        }
+      },
+      "position": [-7.92076, 31.13682],
+      "verified": true,
+      "source": "OpenStreetMap node 87828616 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "route": [[-7.95111, 31.12367], [-7.9506, 31.12498], [-7.95042, 31.1249], [-7.95001, 31.12535], [-7.94966, 31.12536], [-7.9494, 31.12589], [-7.94889, 31.1261], [-7.94895, 31.12596], [-7.94848, 31.12596], [-7.94828, 31.12631], [-7.9481, 31.12623], [-7.94811, 31.12634], [-7.94803, 31.12619], [-7.94776, 31.12628], [-7.94721, 31.12696], [-7.94626, 31.12759], [-7.94579, 31.1273], [-7.94397, 31.12782], [-7.94395, 31.12735], [-7.94293, 31.12782], [-7.94246, 31.12769], [-7.94122, 31.12827], [-7.94092, 31.12867], [-7.94021, 31.12913], [-7.9402, 31.12933], [-7.93964, 31.12955], [-7.93955, 31.12945], [-7.93936, 31.12975], [-7.93896, 31.1294], [-7.93852, 31.12956], [-7.938, 31.13035], [-7.93681, 31.13068], [-7.93622, 31.13114], [-7.9359, 31.13191], [-7.93562, 31.13211], [-7.9356, 31.13246], [-7.93504, 31.13274], [-7.93503, 31.13327], [-7.93308, 31.13357], [-7.93262, 31.13381], [-7.93241, 31.13374], [-7.93171, 31.13422], [-7.93113, 31.13544], [-7.93083, 31.13503], [-7.92938, 31.13517], [-7.92802, 31.136], [-7.92752, 31.13599], [-7.927, 31.1366], [-7.92761, 31.13666], [-7.92796, 31.13694], [-7.92697, 31.13733], [-7.926, 31.13805], [-7.92569, 31.13854], [-7.92515, 31.13843], [-7.92494, 31.13865], [-7.92382, 31.13892], [-7.92288, 31.13936], [-7.92267, 31.14023], [-7.92199, 31.13916], [-7.92182, 31.13963], [-7.92117, 31.13881], [-7.92114, 31.13797], [-7.92058, 31.13724], [-7.92065, 31.13683]],
+        "verified": true,
+        "source": "Sentiers OpenStreetMap (ODbL), itinéraire piéton calculé par Valhalla (serveur FOSSGIS), 2026-12-22",
+        "distanceKm": 4.9
+      }
+    },
+    {
+      "id": "sidi-chamharouch",
+      "role": "stop",
+      "day": 3,
+      "name": "Shrine of Sidi Chamharouch",
+      "description": "A picnic under old walnut trees, then the drive back to Marrakech.",
+      "translations": {
+        "fr": {
+          "name": "Sanctuaire de Sidi Chamharouch",
+          "description": "Un pique-nique sous de vieux noyers, puis le retour en voiture à Marrakech."
+        },
+        "es": {
+          "name": "Santuario de Sidi Chamharouch",
+          "description": "Un pícnic bajo viejos nogales y después el regreso en coche a Marrakech."
+        }
+      },
+      "position": [-7.91236, 31.09792],
+      "verified": true,
+      "source": "OpenStreetMap node 748369069 (ODbL), consulté le 2026-12-22",
+      "leg": {
+        "mode": "walk",
+        "route": [[-7.92065, 31.13683], [-7.92053, 31.13653], [-7.92063, 31.13614], [-7.92101, 31.13594], [-7.92095, 31.13566], [-7.92102, 31.13557], [-7.91996, 31.13501], [-7.91964, 31.13447], [-7.91944, 31.13436], [-7.91949, 31.13407], [-7.91933, 31.13374], [-7.91949, 31.13347], [-7.91935, 31.13331], [-7.91948, 31.1329], [-7.91966, 31.13284], [-7.91987, 31.13296], [-7.91992, 31.13252], [-7.91973, 31.1319], [-7.91973, 31.13114], [-7.91946, 31.13084], [-7.91936, 31.12995], [-7.91948, 31.1292], [-7.91928, 31.129], [-7.91936, 31.12882], [-7.91896, 31.12851], [-7.9188, 31.12793], [-7.91853, 31.12774], [-7.91855, 31.1274], [-7.91825, 31.12729], [-7.91847, 31.12634], [-7.91829, 31.12595], [-7.91831, 31.12608], [-7.91789, 31.12559], [-7.91785, 31.12564], [-7.91761, 31.12559], [-7.91731, 31.12594], [-7.91708, 31.12604], [-7.9175, 31.12573], [-7.91659, 31.12554], [-7.91643, 31.12508], [-7.91681, 31.1248], [-7.91674, 31.12332], [-7.91762, 31.12214], [-7.91797, 31.12071], [-7.91859, 31.12045], [-7.91881, 31.11941], [-7.91927, 31.11898], [-7.91901, 31.11759], [-7.91939, 31.11688], [-7.91881, 31.11492], [-7.92018, 31.1126], [-7.91953, 31.10811], [-7.91692, 31.10459], [-7.91641, 31.10232], [-7.91444, 31.10095], [-7.91463, 31.10058], [-7.91413, 31.10016], [-7.91414, 31.0997], [-7.91279, 31.09876], [-7.91304, 31.09839], [-7.91246, 31.09786]],
+        "verified": true,
+        "source": "Sentiers OpenStreetMap (ODbL), itinéraire piéton calculé par Valhalla (serveur FOSSGIS), 2026-12-22",
+        "distanceKm": 5.5
+      }
+    }
+  ]
+}
