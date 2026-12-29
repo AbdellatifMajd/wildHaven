@@ -10,10 +10,10 @@ import { DEFAULT_LOCALE, getDictionary, LOCALES, localePath, type Locale } from 
  * Graph, Twitter card) and JSON-LD structured data (rendered by ./json-ld.tsx).
  */
 
-/** Public site URL without the trailing slash, e.g. "https://wildheaven.ma". */
+/** Public site URL without the trailing slash, e.g. "https://wildhaven.ma". */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
-/** "/treks" -> "https://wildheaven.ma/treks" (JSON-LD and the sitemap need full URLs). */
+/** "/treks" -> "https://wildhaven.ma/treks" (JSON-LD and the sitemap need full URLs). */
 export const absoluteUrl = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 /**

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wild Heaven production deploy: wildheaven.ma + admin.wildheaven.ma on one server.
+# Wild Heaven production deploy: wildhaven.ma + admin.wildhaven.ma on one server.
 #
 #   ./deploy.sh            build, back up, migrate, (re)start everything
 #   ./deploy.sh backup     back up the database and the uploaded images
@@ -38,19 +38,19 @@ create_env() {
   local admin_password
   admin_password="$(random_hex 12)"
   cat > "$ENV_FILE" <<ENV
-SITE_DOMAIN=wildheaven.ma
-ADMIN_DOMAIN=admin.wildheaven.ma
-SITE_URL=https://wildheaven.ma
-ADMIN_URL=https://admin.wildheaven.ma
+SITE_DOMAIN=wildhaven.ma
+ADMIN_DOMAIN=admin.wildhaven.ma
+SITE_URL=https://wildhaven.ma
+ADMIN_URL=https://admin.wildhaven.ma
 DB_PASSWORD=$(random_hex 24)
 DB_ROOT_PASSWORD=$(random_hex 24)
 JWT_SECRET=$(random_hex 32)
-ADMIN_EMAIL=admin@wildheaven.ma
+ADMIN_EMAIL=admin@wildhaven.ma
 ADMIN_PASSWORD=$admin_password
 ENV
   echo
   echo "  First dashboard login (write it down, then change it in the dashboard):"
-  echo "    email:    admin@wildheaven.ma"
+  echo "    email:    admin@wildhaven.ma"
   echo "    password: $admin_password"
   echo "  It is also in $ENV_FILE. Edit that file now if you want another email."
   echo

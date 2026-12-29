@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Wild Heaven: public site (wildheaven.ma) + dashboard (admin.wildheaven.ma), one Next.js app.
+# Wild Heaven: public site (wildhaven.ma) + dashboard (admin.wildhaven.ma), one Next.js app.
 #
 #   runner   – the production server (`node server.js`, Next.js standalone output)
 #   migrator – Prisma CLI: `prisma migrate deploy` (default) and `prisma db seed`
@@ -29,7 +29,7 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Inlined into the client bundle and the proxy at build time.
-ARG NEXT_PUBLIC_SITE_URL=https://wildheaven.ma
+ARG NEXT_PUBLIC_SITE_URL=https://wildhaven.ma
 # Background of the maps; empty: OpenFreeMap (src/components/map/base-map.ts).
 ARG NEXT_PUBLIC_MAP_STYLE_URL=
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \

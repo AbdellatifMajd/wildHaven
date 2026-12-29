@@ -6,8 +6,8 @@ import { experienceService } from "@/modules/experiences";
 
 /**
  * One app, two hosts:
- * - the public site on NEXT_PUBLIC_SITE_URL (e.g. https://wildheaven.ma);
- * - the dashboard on ADMIN_URL (e.g. https://admin.wildheaven.ma): /admin/*, /login
+ * - the public site on NEXT_PUBLIC_SITE_URL (e.g. https://wildhaven.ma);
+ * - the dashboard on ADMIN_URL (e.g. https://admin.wildhaven.ma): /admin/*, /login
  *   and the admin/auth APIs. Its `/` redirects to /admin.
  * Without ADMIN_URL (local development), every path is served on every host.
  *

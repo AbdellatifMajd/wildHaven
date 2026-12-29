@@ -1,7 +1,7 @@
 # Wild Heaven — site public et dashboard d'administration
 
-Une seule application Next.js sert le site public (`wildheaven.ma`) et le dashboard
-(`admin.wildheaven.ma`). Le site public remplace l'ancien site statique
+Une seule application Next.js sert le site public (`wildhaven.ma`) et le dashboard
+(`admin.wildhaven.ma`). Le site public remplace l'ancien site statique
 (`../wild-heaven-website`, généré par `build.py`) : ses données sont maintenant en base.
 
 Interface d'administration branchée sur l'API existante de la branche `backend`.
@@ -29,8 +29,8 @@ Variables d'environnement (`.env`, inchangées côté backend) :
 | `DATABASE_URL` | Connexion MySQL (backend) |
 | `JWT_SECRET` | Signature des tokens (backend) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Premier administrateur (`npx prisma db seed`) |
-| `NEXT_PUBLIC_SITE_URL` | URL du site public, ex. `https://wildheaven.ma` (balises Open Graph, aperçus SEO, redirections) |
-| `ADMIN_URL` | URL du dashboard, ex. `https://admin.wildheaven.ma`. Sans elle (développement), tout est servi sur le même hôte |
+| `NEXT_PUBLIC_SITE_URL` | URL du site public, ex. `https://wildhaven.ma` (balises Open Graph, aperçus SEO, redirections) |
+| `ADMIN_URL` | URL du dashboard, ex. `https://admin.wildhaven.ma`. Sans elle (développement), tout est servi sur le même hôte |
 | `NEXT_PUBLIC_MAP_STYLE_URL` | Facultative. Style MapLibre du fond de carte (par défaut OpenFreeMap). Figée au build |
 | `GEOCODER_URL` | Facultative. Adresse `/search` d'un serveur Nominatim pour la recherche de lieux (par défaut celui d'OpenStreetMap) |
 
@@ -196,8 +196,8 @@ points à confirmer : [import/CARTES.md](import/CARTES.md).
 
 ## Mise en production (Docker)
 
-Serveur `191.215.45.43` : les enregistrements A de `wildheaven.ma` et
-`admin.wildheaven.ma` pointent vers lui, les ports 80 et 443 sont ouverts.
+Serveur `191.215.45.43` : les enregistrements A de `wildhaven.ma` et
+`admin.wildhaven.ma` pointent vers lui, les ports 80 et 443 sont ouverts.
 
 ```bash
 # sur le serveur, dans Dashboard/ (Docker + plugin compose installés)
@@ -209,7 +209,7 @@ Serveur `191.215.45.43` : les enregistrements A de `wildheaven.ma` et
 
 - Au premier lancement, `deploy.sh` crée `.env.production` (secrets aléatoires, voir
   `deploy/production.env.example`) et affiche une seule fois le mot de passe du premier
-  admin (`admin@wildheaven.ma`). Modifier ce fichier avant de relancer pour changer l'email.
+  admin (`admin@wildhaven.ma`). Modifier ce fichier avant de relancer pour changer l'email.
 - `docker-compose.yml` : `db` (MariaDB 10.11, non exposée), `migrate` (profil `tools` :
   `prisma migrate deploy`, puis `prisma db seed`), `app` (Next.js `output: "standalone"`,
   `node server.js`, port 3000 interne) et `caddy` (HTTPS Let's Encrypt automatique,

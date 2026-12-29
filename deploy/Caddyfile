@@ -12,7 +12,7 @@
 	import common
 }
 
-# www.wildheaven.ma -> wildheaven.ma (needs its own DNS record pointing to this server).
+# www.wildhaven.ma -> wildhaven.ma (needs its own DNS record pointing to this server).
 www.{$SITE_DOMAIN} {
 	redir https://{$SITE_DOMAIN}{uri} permanent
 }

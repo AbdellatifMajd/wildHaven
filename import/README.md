@@ -84,5 +84,5 @@ public refuse `/api/admin/*`.
 
 ```bash
 ADMIN_EMAIL=… ADMIN_PASSWORD=… npm run import:experiences -- \
-  --url https://admin.wildheaven.ma --allow-remote --dry-run
+  --url https://admin.wildhaven.ma --allow-remote --dry-run
 ```
