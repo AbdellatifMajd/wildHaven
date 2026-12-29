@@ -86,7 +86,8 @@ Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:30
   Components, la page a déjà envoyé un 200 quand elle lit la base). Les anciennes URL
   `*.html` redirigent (308, `next.config.ts`) ; `www.` redirige vers le domaine (Caddyfile,
   enregistrement DNS A `www` nécessaire).
-  Sur l'hôte admin, Caddy répond un `robots.txt` qui interdit tout, plus `X-Robots-Tag`.
+  Sur l'hôte admin, Caddy répond un `robots.txt` qui interdit tout et un 404 pour
+  `sitemap.xml`, plus `X-Robots-Tag`.
 - **Paramètres du site** (ADMIN) : email, téléphones, WhatsApp et lieu affichés sur le site
   (`SiteSettings`, une seule ligne, `GET`/`PUT /api/admin/settings`), et photo de la rubrique
   « Repas » de l'accueil avec son texte alternatif (`mealsImage` : `NULL` = photo par défaut,

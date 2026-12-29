@@ -22,5 +22,7 @@ www.{$SITE_DOMAIN} {
 	respond /robots.txt "User-agent: *
 Disallow: /
 " 200
+	# The sitemap belongs to the public site only.
+	respond /sitemap.xml 404
 	import common
 }
