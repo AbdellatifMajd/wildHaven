@@ -1,0 +1,118 @@
+/* Header, booking call, footer, WhatsApp and the bar of the phones. */
+.nav{position:sticky;top:0;z-index:20;padding:0 var(--side);border-bottom:1px solid var(--line);background:var(--ivory)}
+.nav-row{display:flex;align-items:center;gap:24px;min-height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font:600 15px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--green);text-decoration:none;white-space:nowrap}
+.logo-mark{flex:none;width:34px;height:34px}
+.nav-main{display:flex;align-items:center;gap:26px}
+.nav-links,.lang{display:flex;list-style:none}
+.nav-links{gap:26px}
+.nav-links a{display:block;padding:12px 0;border-bottom:2px solid transparent;font-size:15px;font-weight:500;line-height:1.4;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav-links a:hover{color:var(--green)}
+.nav-links a[aria-current]{border-color:var(--gold);color:var(--green)}
+.lang{gap:2px}
+.lang a{display:grid;place-items:center;min-width:34px;min-height:44px;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--grey);text-decoration:none}
+.lang a:hover{color:var(--ink)}
+.lang a[aria-current]{color:var(--green);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:6px}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.nav-actions .pill{min-height:44px;padding:8px 20px}
+.menu-button{display:inline-flex;align-items:center;gap:8px;min-width:44px;min-height:44px;padding:0;border:0;background:none;font:600 15px/1 var(--sans);color:var(--ink);cursor:pointer}
+.menu{position:fixed;inset:64px 0 auto;width:auto;max-width:none;max-height:calc(100dvh - 64px);margin:0;padding:8px var(--gutter) 24px;overflow:auto;border:0;border-bottom:1px solid var(--line);background:var(--ivory);color:var(--ink)}
+.menu::backdrop{background:rgba(22,23,20,.4)}
+.menu .nav-links{display:grid;gap:0}
+.menu .nav-links a{padding:15px 0;border-bottom:1px solid var(--line);font-size:19px}
+.menu .nav-links a[aria-current]{border-color:var(--gold)}
+.menu .lang{gap:10px;margin-top:18px}
+.menu .lang a{min-width:52px;border:1px solid var(--line);border-radius:999px}
+.menu .lang a[aria-current]{border-color:var(--green);text-decoration:none}
+/* The bar at the bottom of the screen has the same buttons (the 404 page has no bar). */
+@media (max-width:899px){.nav-actions:not(.nav-alone){display:none}}
+@media (max-width:1119px){.nav-main{display:none}}
+@media (min-width:1120px){.menu-button{display:none}}
+/* Next to four or five pages, the sign of WhatsApp is enough: its name stays for screen readers. */
+@media (min-width:1120px) and (max-width:1359px){
+  .nav-row:has(li:nth-child(4)) .nav-links{gap:20px}
+  .nav-row:has(li:nth-child(4)) .nav-whatsapp{width:44px;padding:0}
+  .nav-row:has(li:nth-child(4)) .nav-whatsapp span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-width:420px){
+  .nav-row{gap:14px}
+  .brand{gap:8px;font-size:13.5px;letter-spacing:.12em}
+  .nav-actions .pill{padding:8px 16px}
+}
+@media (max-width:359px){
+  .nav-row{gap:8px}
+  .brand{gap:7px;font-size:12.5px;letter-spacing:.06em}
+  .nav-actions .pill{padding:8px 13px;font-size:14px}
+}
+@media (max-height:480px){.nav{position:static}}
+
+/* ---------- last word before the footer ---------- */
+.call{display:grid;gap:22px 64px;padding:clamp(48px,6vw,80px) var(--side);background:var(--deep);color:#fff}
+.call h2 em{color:var(--gold-light)}
+.call p{max-width:34em;margin-top:14px;color:rgba(255,255,255,.82)}
+@media (min-width:860px){.call{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+
+/* ---------- footer ---------- */
+.footer{padding:clamp(40px,5vw,64px) var(--side) 32px;background:#162609;color:#fff;font-size:15px}
+.call+.footer{border-top:1px solid rgba(255,255,255,.12)}
+.footer a{color:rgba(255,255,255,.86);text-decoration:none}
+.footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.footer-grid{display:grid;gap:36px 40px}
+.footer .brand{color:#fff}
+.footer .brand:hover{text-decoration:none}
+.footer .logo-mark{color:var(--gold-light)}
+.footer-about{display:grid;align-content:start;gap:14px;max-width:24em;color:rgba(255,255,255,.72)}
+.footer h2{margin-bottom:8px;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--gold-light)}
+.footer ul{list-style:none}
+.footer li a{display:inline-flex;align-items:center;min-height:36px}
+.footer address{font-style:normal}
+.footer-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:rgba(255,255,255,.66)}
+.footer-end>a{display:inline-flex;align-items:center;min-height:44px}
+.footer .lang a{color:rgba(255,255,255,.7)}
+.footer .lang a[aria-current]{color:#fff}
+@media (max-width:899px){.footer li a{min-height:44px}}
+@media (min-width:560px){.footer-grid{grid-template-columns:1fr 1fr}.footer-about{grid-column:1/-1}}
+@media (min-width:900px){.footer-grid{grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr))}.footer-about{grid-column:auto}}
+
+/* ---------- WhatsApp ---------- */
+/* Two numbers: a small window to choose one. */
+.wa-direct{display:none}
+.wa-choices{position:fixed;inset:0;width:min(300px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:14px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 18px 50px rgba(14,28,8,.25);font-size:16px}
+.wa-choices::backdrop{background:rgba(22,23,20,.4)}
+/* This window is also opened from the dark band, whose texts and focus rings are light. */
+.wa-choices p{margin:0;padding:4px 10px 8px;font-weight:600;line-height:1.4;color:var(--ink)}
+.wa-choices a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 10px;border-radius:8px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;text-decoration:none}
+.wa-choices a:hover{background:var(--paper)}
+.wa-choices :focus-visible{outline-color:var(--green)}
+/* Browsers without such windows: the menu is open under the brand, WhatsApp opens with the first number. */
+@supports not selector(:popover-open){
+  .nav,.menu{position:static}
+  button[popovertarget],.wa-choices{display:none}
+  .wa-direct{display:inline-flex}
+  @media (min-width:1120px){.menu{display:none}}
+}
+
+/* "Request a booking" and "WhatsApp", always at hand on phones and tablets. */
+.contact-bar{position:fixed;inset:auto 0 0;z-index:15;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(max-content,1fr);gap:8px;padding:9px var(--gutter) calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--ivory)}
+.contact-bar>:only-child{grid-column:1/-1}
+.contact-bar .pill{min-height:48px;padding:4px 8px;line-height:1.2}
+/* Not while it is touched: its words are white then. */
+.contact-bar .pill-outline:not(:hover){background:#fff}
+/* Its room is kept at the end of the page: nothing stays under it. */
+body:has(.contact-bar){padding-bottom:calc(67px + env(safe-area-inset-bottom))}
+/* Without JavaScript, the end of the page stays in the hidden part where it arrived. */
+@media (scripting:none){body>div[hidden]:has(.footer){display:block!important}}
+/*
+ * A trip has its own bar, with its name in the message; a form needs the room for the keyboard.
+ * The page left by a link stays in the document, hidden by its style: it does not count.
+ */
+body:has(main:not([style*="none"]) :is(.contact-bar,form,.book-form)) .reach{display:none}
+body:has(main:not([style*="none"]) :is(form,.book-form)){padding-bottom:0}
+/* The last band of a page has the same two buttons: where the bar is shown, the bar is enough. */
+@media (max-width:899px){
+  body:not(:has(main:not([style*="none"]) :is(.contact-bar,form,.book-form))) .call .actions{display:none}
+}
+@media (min-width:900px){
+  .contact-bar{display:none}
+  body:has(.contact-bar){padding-bottom:0}
+}

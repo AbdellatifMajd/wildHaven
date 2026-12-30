@@ -1,437 +1,332 @@
-# Wild Heaven — site public et dashboard d'administration
+# Comprendre le site et le dashboard
 
-Une seule application Next.js sert le site public (`wildhaven.ma`) et le dashboard
-(`admin.wildhaven.ma`). Le site public remplace l'ancien site statique
-(`../wild-heaven-website`, généré par `build.py`) : ses données sont maintenant en base.
+Pour la personne qui reprend le code. L'installation est dans [README.md](README.md), la mise en ligne dans
+[deploy/README.md](deploy/README.md).
 
-Interface d'administration branchée sur l'API existante de la branche `backend`.
-Le backend n'a pas été modifié : les écarts constatés sont listés en fin de document,
-avec un correctif proposé pour chacun.
+- [Une application, deux adresses](#une-application-deux-adresses)
+- [Organisation du code](#organisation-du-code)
+- [Le site public](#le-site-public)
+- [Les contenus](#les-contenus)
+- [Itinéraires et cartes](#itinéraires-et-cartes)
+- [Assistant de rédaction](#assistant-de-rédaction)
+- [Demandes, WhatsApp et messages](#demandes-whatsapp-et-messages)
+- [Avis](#avis)
+- [Statistiques](#statistiques)
+- [Le dashboard](#le-dashboard)
+- [Sécurité](#sécurité)
+- [Services externes](#services-externes)
+- [Vérifier un changement](#vérifier-un-changement)
 
-## Démarrage
+## Une application, deux adresses
 
-```bash
-npm install
-npx prisma generate
-npx prisma migrate deploy   # schéma + import des données de l'ancien site
-npx prisma db seed          # premier administrateur
-npm run dev                 # site : http://localhost:3000 · dashboard : http://localhost:3000/login
+| Adresse | Contenu | Variable |
+|---|---|---|
+| `https://wildhaven.ma` | Le site, en anglais, français (`/fr`) et espagnol (`/es`) | `NEXT_PUBLIC_SITE_URL` |
+| `https://admin.wildhaven.ma` | Le dashboard et ses API | `ADMIN_URL` |
+
+`src/proxy.ts` reçoit toutes les requêtes et les répartit : le domaine public ne répond jamais aux API du
+dashboard, et l'inverse. Sans `ADMIN_URL`, en local, tout est servi sur la même adresse. Pour essayer les deux
+comme en production : `ADMIN_URL=http://admin.localhost:3000`.
+
+Le site et le dashboard ont chacun leur layout racine et leurs styles, `src/app/(site)` et
+`src/app/(dashboard)`. Tailwind ne sert qu'au dashboard.
+
+## Organisation du code
+
+```
+prisma/                  Schéma, migrations, premier administrateur et brouillons des guides
+src/
+├── proxy.ts             Domaines, langues, vraies pages 404, redirections, en-têtes de sécurité
+├── app/
+│   ├── (site)/          Pages publiques et leurs feuilles de style (styles/)
+│   ├── (dashboard)/     Écrans du dashboard et connexion
+│   ├── (preview)/       Aperçu d'une page avant publication, affiché dans le dashboard
+│   ├── api/             Routes : publiques, admin/ et auth/
+│   └── uploads/         Sert les photos envoyées
+├── modules/<sujet>/     Règles et données : schema (Zod), repository (Prisma), service, index
+├── components/
+│   ├── site/            Site public : pages, textes (i18n/), données (data.ts), référencement (seo.ts)
+│   ├── content/         Pièces communes aux formulaires : champs, langues, vérifications, assistant
+│   ├── map/             Carte commune au site et au dashboard
+│   └── …                Un dossier par écran du dashboard ; ui/ (shadcn) et shared/ pour tous
+├── lib/                 Base, cache, photos, sessions, limites d'appels, services externes
+├── store/               Appels aux API (RTK Query)
+├── i18n/                Textes du dashboard, en français et en anglais
+└── utils/, hooks/, types/
+tests/                   Le parcours complet d'une expérience, par les vraies API
 ```
 
-`npm run build` ne se connecte pas à la base : les pages du site public lisent les voyages
-et les coordonnées à la requête (`connection()` puis cache `use cache`), dans des
-`<Suspense>`. `DATABASE_URL` doit seulement être défini (`prisma.config.ts` l'exige).
+Dans un module, `index.ts` est l'entrée côté serveur. Les fichiers `*.schema.ts` et `*.texts.ts` n'importent rien
+du serveur : le dashboard valide avec les mêmes règles que l'API.
 
-Variables d'environnement (`.env`, inchangées côté backend) :
+## Le site public
 
-| Variable | Rôle |
+### Des pages complètes, gardées en cache
+
+Le HTML envoyé contient tout : titre, textes, liens, données structurées. Une page est fabriquée à sa première
+visite, puis gardée. Un changement dans le dashboard appelle `refreshPublicSite(CACHE_TAGS.…)`
+([src/lib/cache.ts](src/lib/cache.ts)) et la visite suivante la refait.
+
+Pour qu'une page le reste :
+
+- elle lit ses données par [src/components/site/data.ts](src/components/site/data.ts) et déclare `export const instant = false` ;
+- une page `[slug]` déclare aussi `generateStaticParams` avec une valeur fictive ;
+- aucun `<Suspense>` ni `loading.tsx` autour d'un titre ou d'un texte : React enverrait ce contenu caché, à la fin de la page ;
+- ni date du jour, ni valeur aléatoire, ni lecture sans cache ;
+- une fonction `"use cache"` ne lance jamais d'erreur : elle rend `null` et la page est refaite plus tard.
+
+La construction ne lit jamais la base (`BUILD_WITHOUT_DATABASE=1`, dans `npm run build` et dans le Dockerfile) : les
+pages sont faites à leur première visite, et `deploy.sh` les visite toutes après le démarrage. Sans cette variable,
+Next.js garderait les données du jour de la construction dans les pages `[slug]`, et le premier visiteur après
+chaque changement les verrait.
+
+### Adresses
+
+- L'anglais n'a pas de préfixe : `/treks`, `/fr/treks`, `/es/treks`.
+- L'adresse d'une page publiée ne change jamais toute seule. Si on la change dans le dashboard, l'ancienne est
+  gardée (table `FormerSlug`) et redirige avec un code 308. De même quand un trek devient une excursion.
+- Les codes 404 et 308 se décident dans `src/proxy.ts`, avec
+  [src/modules/shared/addresses.ts](src/modules/shared/addresses.ts), avant que la page soit envoyée.
+- Une liste vide n'existe pas : tant qu'aucune destination n'est publiée, `/destinations` répond 404 et aucun menu
+  n'y mène.
+
+### Langues
+
+Les textes fixes sont dans `src/components/site/i18n/`, les contenus dans la base. L'anglais est la langue de
+référence, dans les colonnes principales ; le français et l'espagnol sont dans `translations`.
+
+Une page qui n'est pas traduite reste accessible et le dit. Ses textes anglais portent `lang="en"`, son adresse
+canonique est la page anglaise, et elle ne figure ni dans le plan du site ni dans les `hreflang`. Elle n'a jamais
+de `noindex`. Les listes ajoutent « (en anglais) » à côté de son nom.
+
+### Référencement
+
+[seo.ts](src/components/site/seo.ts) écrit les balises et les données structurées,
+[seo-text.ts](src/components/site/seo-text.ts) les titres et les descriptions. Le dashboard utilise les mêmes
+fonctions pour montrer le résultat Google. Le plan du site contient les pages, leurs langues et leurs photos.
+
+Les données structurées ne disent que ce que la page montre. Il n'y a volontairement ni `Offer` (les prix ne sont
+pas publiés), ni `Review`, ni `AggregateRating` (Google refuse les avis qu'un site publie sur lui-même), ni
+`FAQPage`, ni `llms.txt`.
+
+### Photos
+
+`src/components/site/photo.tsx` et `next/image` : AVIF puis WebP, à la taille de l'écran, chaque taille gardée sur
+le disque. Une seule photo par page est prioritaire (`isMain`), les autres attendent. Une photo remplacée a
+toujours un nouveau nom. Supprimer une expérience laisse ses photos sur le disque : une sauvegarde restaurée les
+retrouve.
+
+Les photos de personnes (avis, équipe) font exception : elles sont gardées petites et montrées telles quelles, sans
+`next/image`, qui en garderait des copies ([personal-photos.ts](src/utils/personal-photos.ts)). Effacer le fichier les
+efface donc du site pour de bon : c'est ce qui arrive quand un voyageur retire son avis ou quand un membre de l'équipe
+reprend son accord.
+
+La photo de groupe retirée à la demande du propriétaire ne doit jamais revenir : `RETIRED_PHOTOS`, dans
+[content.ts](src/components/site/content.ts), l'écarte même si la base la contient encore.
+
+## Les contenus
+
+| Contenu | Table | Écran | Page publique |
+|---|---|---|---|
+| Trek ou excursion | `Experience`, `ExperienceMap` | Expériences | `/treks/…`, `/excursions/…` |
+| Destination | `Destination` | Destinations | `/destinations/…` |
+| Guide de voyage | `Blog` | Guides de voyage | `/travel-guides/…` |
+| Membre de l'équipe | `TeamMember` | Équipe | `/about` |
+| Avis | `Testimonial`, `ReviewInvite` | Avis | `/reviews` et la page du voyage |
+| Coordonnées, présentation, photo de l'accueil | `SiteSettings` (une ligne) | Paramètres | partout |
+
+### Trois étapes pour une expérience
+
+**L'essentiel**, **Le parcours**, **Vérifier et publier**. Un brouillon ne demande qu'un nom. Pour publier, il
+faut un titre et une description en anglais, et une photo : la règle est dans
+[publication.ts](src/modules/experiences/publication.ts), la même pour l'écran et pour l'API. Tout le reste est un
+conseil et ne bloque jamais.
+
+Chaque texte est déclaré une seule fois, avec sa longueur maximale, dans `*.texts.ts`
+([expériences](src/modules/experiences/experience.texts.ts),
+[destinations](src/modules/destinations/destination.texts.ts), [guides](src/modules/blogs/guide.texts.ts),
+[équipe](src/modules/team/team.texts.ts)). Les formulaires, les traductions, les contrôles et l'assistant lisent
+cette liste : pour ajouter un texte, on commence là.
+
+« Je rédige en » choisit la langue des champs : celle du dashboard au départ, puis la dernière choisie, gardée par
+le navigateur ([use-writing-locale.ts](src/hooks/use-writing-locale.ts)). Partout dans le dashboard, un contenu porte
+son nom dans cette langue, ou dans la seule où il est écrit ([names.ts](src/modules/shared/names.ts)).
+
+Le serveur remplit seul ce que le formulaire ne demande pas : adresse de la page, durée, titre et description pour
+Google, image de partage, ordre dans la liste.
+
+### Champs peu utiles à l'écran
+
+Adresse de la page, image de partage, mise en avant sur l'accueil et prix internes sont repliés dans « Options
+avancées ». L'ordre des expériences se change dans leur liste. Rien n'a été retiré de la base, et un enregistrement
+n'envoie que ce qui a changé : une valeur que l'écran ne montre pas, ou que personne n'a touchée, reste telle quelle.
+
+### Aperçu
+
+L'aperçu est la vraie page publique, dans un cadre du dashboard (`src/app/(preview)`), avec les valeurs en cours
+de saisie. Rien n'est envoyé au serveur.
+
+## Itinéraires et cartes
+
+`ExperienceMap` garde les étapes d'un voyage, dans l'ordre et par journée. Une étape a un nom, et souvent une
+position. Un tronçon relie deux étapes.
+
+| Ce que la page montre | D'où cela vient |
 |---|---|
-| `DATABASE_URL` | Connexion MySQL (backend) |
-| `JWT_SECRET` | Signature des tokens (backend) |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Premier administrateur (`npx prisma db seed`) |
-| `NEXT_PUBLIC_SITE_URL` | URL du site public, ex. `https://wildhaven.ma` (balises Open Graph, aperçus SEO, redirections) |
-| `ADMIN_URL` | URL du dashboard, ex. `https://admin.wildhaven.ma`. Sans elle (développement), tout est servi sur le même hôte |
-| `NEXT_PUBLIC_MAP_STYLE_URL` | Facultative. Style MapLibre du fond de carte (par défaut OpenFreeMap). Figée au build |
-| `GEOCODER_URL` | Facultative. Adresse `/search` d'un serveur Nominatim pour la recherche de lieux (par défaut celui d'OpenStreetMap) |
+| Un lieu sur la carte | Une personne a cliqué « C'est bien ici » (`verified`) |
+| La liste des étapes, sans tracé | Aucun tracé confirmé : la page parle d'un ordre des étapes, pas d'un chemin |
+| « Tracé GPS confirmé par notre équipe » | Un fichier GPX, confirmé (`recorded`) |
+| Un tracé « à titre indicatif » | Des points posés à la main (`drawn`) ou un service de calcul (`computed`), confirmé aussi |
 
-Pour tester les deux hôtes en local : `NEXT_PUBLIC_SITE_URL=http://localhost:3000` et
-`ADMIN_URL=http://admin.localhost:3000` (les navigateurs résolvent `*.localhost`).
+Une ligne droite n'est jamais présentée comme un chemin. [map.schema.ts](src/modules/experiences/map.schema.ts)
+refuse un tracé confirmé qui a moins de trois points ou un segment droit de plus de 2 km, sur l'écran comme dans
+l'API.
 
-## Site public et sous-domaine
+La recherche de lieux propose d'abord ceux que l'équipe a déjà confirmés, puis ceux d'OpenStreetMap par notre
+serveur. Un lieu introuvable se pose à la main sur la carte. Ni latitude, ni longitude, ni distance ne sont
+demandées.
 
-- **Deux layouts racines** : `src/app/(site)/[lang]` (site public en anglais, français et
-  espagnol, `site.css` repris de l'ancien site, polices auto-hébergées) et `src/app/(dashboard)` (dashboard, Tailwind).
-  Les styles ne se mélangent pas. `src/app/global-not-found.tsx` sert les 404.
-- **Hôtes** (`src/proxy.ts`) : sur `ADMIN_URL`, `/` redirige vers `/admin` et les pages
-  du site renvoient vers le domaine principal. Sur le domaine principal, `/admin` et
-  `/login` redirigent vers `ADMIN_URL`, et `/api/admin/*` et `/api/auth/*` répondent 404.
-  Le cookie de session est posé sur l'hôte admin uniquement. Derrière un reverse proxy,
-  l'en-tête `Host` (ou `X-Forwarded-Host`) d'origine doit être transmis.
-- **Langues** : anglais sans préfixe (`/treks`), français sous `/fr` et espagnol sous `/es`
-  (`/fr/treks`). `src/proxy.ts` réécrit les chemins sans préfixe vers `/en/…` et redirige
-  `/en/…` (308) vers l'URL sans préfixe : seuls `en`, `fr` et `es` atteignent `[lang]`
-  (`dynamicParams` n'existe pas avec Cache Components). Textes fixes :
-  `src/components/site/i18n/{en,fr,es}.ts` (l'anglais est la référence : une clé manquante
-  casse le build). Dans un titre, `*mot*` = accent italique, `\n` = retour à la ligne
-  (`<Rich>`). Sélecteur EN · FR · ES dans l'en-tête. Le message de réservation (WhatsApp,
-  email) est rédigé dans la langue du visiteur. La page 404 globale reste en anglais.
-- **Textes des voyages traduits** : colonne `translations` (JSON
-  `{ fr?: {...}, es?: {...} }` : titre, description, départ, jour par jour, inclus, texte
-  alternatif, titre et description SEO), onglet « Traductions » du formulaire
-  d'expérience. Un champ vide affiche le texte anglais. Sans SEO traduit, une page traduite
-  utilise son titre et son résumé traduits.
-- **Données** : les pages lisent la base via `src/components/site/data.ts` (`use cache`,
-  tags `experiences` et `settings`). Les routes admin qui modifient une expérience ou les
-  paramètres appellent `refreshPublicSite` (`src/lib/cache.ts`) : le changement est
-  visible au chargement suivant. La structure des textes fixes (photos, sections) est dans
-  `src/components/site/content.ts`, les mots dans `src/components/site/i18n/`.
-- **Excursions** : `/excursions` liste les expériences de type `EXCURSION`, chacune a sa
-  page `/excursions/<slug>`. Tant qu'aucune n'est publiée, la liste redirige vers `/treks`
-  (307) et le site ne montre ni filtre ni lien. Les six excursions de l'ancien site gardent
-  leur redirection permanente vers `/treks` (`next.config.ts`).
-- **Réservation** : avec un voyage choisi, le formulaire crée une réservation
-  (`POST /api/bookings`, visible dans Réservations) ; « pas encore sûr » crée un message
-  (`POST /api/contact`). WhatsApp et l'email restent proposés.
-- **Anti-spam** (`src/lib/public-form.ts`, sans captcha) : `POST /api/bookings` et
-  `POST /api/contact` exigent l'en-tête `Origin` du site public, refusent le champ caché
-  (honeypot) rempli et limitent chaque IP à 5 envois par formulaire toutes les 10 minutes
-  (compteur en mémoire : suffisant pour un seul conteneur ; Caddy remplace
-  `X-Forwarded-For`, l'IP n'est donc pas falsifiable).
-- **Référencement** : `src/app/robots.ts` et `src/app/sitemap.ts` (les pages publiques et
-  une page par voyage publié, dans les 3 langues avec leurs liens `hreflang`, lue à la requête).
-  `src/components/site/seo.ts` construit les métadonnées (canonique, `hreflang`, Open Graph, Twitter) et
-  le JSON-LD (TravelAgency, TouristTrip sans prix, BreadcrumbList). Les champs SEO d'une
-  expérience (titre, description, image Open Graph) servent à sa page. Un voyage inconnu,
-  non publié ou du mauvais type reçoit un vrai 404 depuis `src/proxy.ts` (avec Cache
-  Components, la page a déjà envoyé un 200 quand elle lit la base). Les anciennes URL
-  `*.html` redirigent (308, `next.config.ts`) ; `www.` redirige vers le domaine (Caddyfile,
-  enregistrement DNS A `www` nécessaire).
-  Sur l'hôte admin, Caddy répond un `robots.txt` qui interdit tout et un 404 pour
-  `sitemap.xml`, plus `X-Robots-Tag`.
-- **Paramètres du site** (ADMIN) : email, téléphones, WhatsApp et lieu affichés sur le site
-  (`SiteSettings`, une seule ligne, `GET`/`PUT /api/admin/settings`), et photo de la rubrique
-  « Repas » de l'accueil avec son texte alternatif (`mealsImage` : `NULL` = photo par défaut,
-  `""` = rubrique sans photo).
+Les cartes Google My Maps des voyages existants restent affichées. Aucune n'est nécessaire pour un nouveau voyage.
 
-### Page d'une excursion
+Sur le site, une carte se charge après un clic.
 
-Champs de l'onglet « Programme », tous facultatifs et traduits :
+## Assistant de rédaction
 
-| Champ | Saisie | Affichage |
-|---|---|---|
-| Formules (`formulas`) | Une par ligne | Choix obligatoire dans le formulaire de réservation, enregistré avec la demande et repris dans le message WhatsApp ou email |
-| Jour par jour (`itinerary`) | Pour une seule journée : un moment par ligne, « Titre : texte » | Des moments de la même journée, jamais « Jour 2 » |
-| En option, non inclus (`extras`, `notIncluded`) | Un élément par ligne | Listes séparées de « Inclus » |
-| Informations (`details`) | Blocs séparés par une ligne vide, la première ligne est le titre | Rubriques en bas de page |
+Bouton « Optimiser le contenu » ([côté serveur](src/modules/assistant), [à l'écran](src/components/content/assistant)). Il propose, la personne compare,
+modifie, accepte ou refuse, champ par champ. Rien n'est enregistré ni publié sans elle.
 
-### Migration des données de l'ancien site
+- **Sans clé, tout le reste fonctionne** : l'assistant dit simplement qu'il n'est pas configuré.
+- La clé reste sur le serveur. Fournisseur, modèle et limite par jour sont dans l'environnement (`ASSISTANT_*`).
+- Le texte à reformuler est traité comme une donnée, jamais comme une consigne.
+- La réponse doit suivre un format vérifié. Un chiffre, un lieu, une certification ou une promesse que vos textes ne
+  contiennent pas est signalé et ne peut pas être accepté sans être relu.
+- Demandes, messages, avis et comptes ne sont jamais envoyés à un fournisseur. Une photo part seulement si la personne la
+  choisit : réduite à 1 024 px, sans date ni lieu de prise de vue.
+- Aucun appel pendant la visite d'un touriste. 10 demandes par minute et par personne, 40 appels par jour au total
+  (`ASSISTANT_DAILY_LIMIT`). Seuls le nombre d'appels et leur taille sont gardés (table `AssistantUsage`).
 
-- `…_public_site_fields` : nouveaux champs d'expérience (`days` remplace `duration`, dont
-  le premier nombre est conservé ; niveau, point de départ, jour par jour, tarifs par
-  taille de groupe, réduction enfants, inclus, texte alternatif et cadrage de la photo,
-  mise en avant, ordre d'affichage) et table `SiteSettings`.
-- `…_import_website_data` : les 15 voyages de `data/trips.json` (publiés) et les
-  coordonnées de `data/site.json`. Les prix en livres sont convertis à
-  **1 £ = 12,5 MAD**, arrondis à 10 MAD (ex. 90 £ → 1 130 MAD). Un slug déjà présent en
-  base n'est pas modifié. Les photos sont dans `public/images/photos/`.
-- `…_treks_from_trekking_page` (18/12/2026, décision du propriétaire) : le site ne
-  montre plus que les 9 treks de la page « Trekking Atlas Mountains »
-  d'imlil-treks-toubkal.com, avec ses titres, son ordre et ses points de départ, sans
-  prix (`pricing` vide, `priceFrom` = 0) et sans niveau quand la page n'en donne pas.
-  Les treks sont mis à jour sur place (mêmes id, les réservations restent liées). Les
-  excursions sont supprimées, sauf celles qui ont des réservations, seulement
-  dépubliées.
-- `…_trip_translations` : colonne `translations` et textes français et espagnols des
-  9 treks (traduction fidèle des textes anglais, sans fait nouveau). À relire par le
-  propriétaire.
-- `…_trip_details_and_maps` (22/12/2026) : colonnes facultatives (formules, options, non
-  inclus, informations, formule d'une réservation, photo « Repas ») et table `ExperienceMap`.
-  Ajouts uniquement : la version précédente de l'application fonctionne sur ce schéma.
-- `…_retire_meals_photo` (22/12/2026, demande du propriétaire) : retire des galeries et des
-  images de partage la photo de groupe `hiking-ascent-mount-toubkal-02.jpg`, dont le fichier
-  est supprimé. Les autres photos ne changent pas.
-- `…_excursions_and_google_maps` (22/12/2026) : ajoute et **publie** les deux excursions, affiche leurs
-  cartes et relie les cartes Google My Maps des treks. `npm run import:experiences` n'est plus nécessaire.
-- `priceFrom` est calculé par le service : le plus bas des tarifs s'il y en a.
+Ce qui ne demande pas d'intelligence artificielle est fait par le code : adresse des pages, langues, plan du site,
+données structurées, champs manquants, liens cassés et liens à ajouter
+([page-links.ts](src/components/content/page-links.ts)).
 
-### Points à confirmer avec le propriétaire avant la mise en ligne
+## Demandes, WhatsApp et messages
 
-Repris de l'ancien site : prix (convertis en dirhams ici) ; téléphones et email (ce sont ceux d'Imlil
-Treks) ; dîners du circuit bien-être de 8 jours ; visites de la mosquée de Tin Mal
-(séisme de 2023) ; droit d'utiliser les photos (visages de clients) ; deux photos qui
-semblent être des images de banque (`atlas-mountains-valley-trek.jpg`,
-`atlas-morocco-well-being.jpg`) ; relecture des traductions françaises et espagnoles
-(site et voyages) par une personne de langue maternelle.
+Le formulaire du site crée une demande (`Booking`), ou un message (`ContactMessage`) quand aucun voyage n'est
+choisi ou que la date n'est pas encore fixée. La langue du visiteur est gardée pour lui répondre dans la sienne.
 
-## Cartes et itinéraires
+Dans Réservations : répondre sur WhatsApp ou par email avec un texte prêt dans la langue du voyageur (rien ne part
+tout seul), confirmer, annuler, remettre en attente, noter, ajouter une réservation prise par téléphone, exporter
+(CSV pour Excel), supprimer (menu « … », quand un voyageur le demande, comme le promet la page Confidentialité). Les
+filtres et les fenêtres ouvertes sont dans l'adresse ([src/hooks/use-address.ts](src/hooks/use-address.ts)). Le menu
+et l'onglet montrent les demandes et messages en attente, relus chaque minute (`GET /api/admin/bookings/waiting`).
 
-Rubrique « Explore Your Journey » de chaque voyage, préparée dans l'onglet « Carte et
-itinéraire » de l'expérience. Les données sont dans `ExperienceMap` (une ligne par expérience,
-étapes et tracés en JSON) : le programme texte n'est jamais modifié par la carte.
+Un clic sur WhatsApp n'est jamais compté comme une réservation. Le numéro vient des paramètres du site, jamais du
+code ; s'il y en a deux, le visiteur choisit.
 
-- **Publication** : une carte a son propre état (Brouillon, À relire, Vérifiée) et son propre
-  interrupteur, indépendants de l'expérience. Un brouillon n'est jamais public.
-- **Ce que voit le visiteur** : seulement les lieux et les tracés cochés « vérifié ». S'il en
-  manque, la mention « Itinéraire indicatif » s'affiche. Sans aucun lieu vérifié, la rubrique
-  disparaît. Un tracé manquant n'est jamais remplacé par une ligne droite.
-- **Règles** (`map.schema.ts`, appliquées par le serveur et par le formulaire) : coordonnées au
-  Maroc, départ en premier et arrivée en dernier, jours dans l'ordre et dans la durée du voyage,
-  80 étapes et 2 000 points par tracé au plus. Un tracé vérifié rejoint ses deux étapes (2 km
-  d'écart au plus) et n'a aucun segment droit de plus de 2 km.
-- **GPX et GeoJSON** : lus dans le navigateur (10 Mo au plus), coupés entre les deux étapes et
-  simplifiés. Le fichier n'est pas envoyé au serveur.
-- **Chargement** : la liste des étapes est rendue par le serveur, avec un croquis sans aucun
-  service externe. MapLibre et les tuiles se chargent quand la carte approche de l'écran. Si les tuiles tombent en
-  panne, les lieux et tracés restent affichés, avec un message.
+`teamNote` (note sur une demande) et `answeredAt` (message traité) sont réservés à l'équipe : aucune API publique
+ne les rend.
 
-- **Google My Maps** : si l'onglet contient un lien (`googleMap`), la page affiche cette carte à la
-  place de la carte du site. Les 8 cartes de l'ancien site sont déjà reliées à leurs treks.
+## Avis
 
-### Services externes et leurs conditions
+Le dashboard crée un lien personnel, `/review/…`, valable une fois et pendant 60 jours. Le voyageur écrit sans
+compte. L'équipe publie ou refuse avec une raison, et la note n'en est jamais une. Elle ne modifie pas les mots du
+voyageur. Le même lien permet ensuite de demander le retrait : l'avis est caché aussitôt. Un avis reçu autrement
+(email, papier) se saisit dans le dashboard et garde cette origine (`origin`).
+
+Un avis refusé ou retiré garde `status = PENDING`, pour que la version précédente du site, si on y revient, ne le
+publie pas. Son état se lit donc avec `reviewState()`
+([testimonial.rules.ts](src/modules/testimonials/testimonial.rules.ts)), jamais avec `status` seul.
+
+Le lien est signé avec une clé tirée de `JWT_SECRET`
+([signed-link.ts](src/lib/signed-link.ts)) : changer ce secret annule les liens déjà envoyés.
+
+Les avis de Google ou de Tripadvisor ne sont pas copiés : le site renvoie vers les profils officiels saisis dans
+les paramètres.
+
+## Statistiques
+
+Elles sont faites par le site lui-même ([src/modules/analytics](src/modules/analytics)), sans cookie ni service
+extérieur : `view_experience`, `view_destination`, `view_travel_guide`, `click_whatsapp`, `begin_booking`,
+`submit_booking`.
+
+- Pour ne pas compter deux fois une visite, un code du jour est calculé avec un sel aléatoire. Le sel et les codes
+  sont effacés le lendemain et ne sont pas dans les sauvegardes.
+- Le pays est estimé avec le fuseau horaire du navigateur et n'est montré qu'à partir de 10 visites.
+- « Do Not Track », « Global Privacy Control » et le refus proposé sur `/privacy` sont respectés.
+- Les totaux sont gardés 25 mois. Avant la première visite, l'écran dit qu'il n'y a encore rien.
+
+Si l'une de ces règles change, la page `/privacy` ([privacy.ts](src/components/site/i18n/privacy.ts)) change avec elle.
+
+## Le dashboard
+
+| Rôle | Accès |
+|---|---|
+| `ADMIN` | Tout |
+| `EDITOR` | Guides, destinations, demandes, messages, avis, statistiques ; lecture des expériences |
+| `USER` | Rien |
+
+- **Session** : un cookie `HttpOnly` de l'adresse du dashboard, envoyé en https seulement (sauf en local, où Safari le
+  refuserait). Chaque route vérifie le compte et son rôle dans la base (`adminHandler`) : un compte supprimé ou un mot de
+  passe changé ferme ses sessions aussitôt.
+- **Données** : RTK Query seulement (`src/store/api`). Une mutation invalide les listes qu'elle touche.
+- **Formulaires** : `useState`, sans bibliothèque ([use-form-session.ts](src/hooks/use-form-session.ts)). Un
+  enregistrement garde la page ouverte, et partir avec des changements pose la question. Ce qui vient d'être tapé, et
+  rien d'autre, est copié dans le navigateur, sans les photos : chaque onglet a sa copie.
+- **Une fiche ouverte à deux endroits** : le formulaire d'une expérience, d'une destination ou d'un guide envoie la date
+  de la version qu'il a ouverte ([version.ts](src/modules/shared/version.ts)). Si elle a changé entre-temps, l'API
+  répond 409 `CHANGED` et n'écrit rien. Un bouton charge alors la nouvelle version, avec ce que la personne avait tapé.
+- **Listes** : l'API rend toute la collection, la recherche et la pagination se font à l'écran. Cela convient à
+  quelques milliers de lignes.
+- **Textes** : `src/i18n/locales/{fr,en}`. Une clé absente d'un côté arrête la construction. Les mots techniques
+  (slug, meta, canonical…) n'apparaissent jamais à l'écran.
+- **Interface** : couleurs et tailles dans [globals.css](src/app/globals.css), ordre des couches flottantes dans
+  [layers.ts](src/components/ui/layers.ts).
+
+## Sécurité
+
+- Une route sous `api/admin/` s'écrit `adminHandler(TEAM | ["ADMIN"] | EVERY_ROLE, …)`. Un test échoue s'il en
+  manque une.
+- Une modification doit venir du dashboard (en-tête `Origin`), même avec un cookie valable.
+- Les photos envoyées sont décodées puis réécrites, sans leurs données cachées (position GPS, appareil), hors du
+  dossier `public/`.
+- Le HTML de l'éditeur est nettoyé à l'enregistrement ([clean-html.ts](src/lib/clean-html.ts)).
+- Les formulaires publics vérifient l'origine, un champ piège et le nombre d'envois par adresse IP
+  ([public-form.ts](src/lib/public-form.ts)). Ce compteur est en mémoire : il convient à un seul conteneur.
+- La Content-Security-Policy ([security-headers.ts](src/lib/security-headers.ts)) limite les adresses que le
+  navigateur peut appeler. Un nouveau service se branche côté serveur, ou s'ajoute là.
+- Une requête de plus de 10 Mo est refusée (413) : le dashboard réduit les photos avant de les envoyer.
+
+## Services externes
+
+Tous sont facultatifs, sauf le fond de carte. Une panne de l'un d'eux n'empêche ni de publier, ni de réserver.
 
 | Service | Usage | À respecter |
 |---|---|---|
-| [OpenFreeMap](https://openfreemap.org/) | Fond de carte | Gratuit, sans clé ni quota, usage commercial autorisé, **sans garantie de disponibilité**. Autre fournisseur : `NEXT_PUBLIC_MAP_STYLE_URL` |
-| [Sentinel-2 cloudless 2016](https://s2maps.eu) (EOX) | Vue satellite des pages publiques | CC BY 4.0, usage commercial autorisé, garder la mention. **Ne pas passer aux éditions 2018 et suivantes** : usage commercial interdit |
-| [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) (OpenStreetMap) | Recherche de lieux, dans le dashboard seulement | Voir ci-dessous |
-| OpenStreetMap | Données des cartes | Licence ODbL : garder la mention « © OpenStreetMap » |
+| [OpenFreeMap](https://openfreemap.org/) | Fond de carte | Gratuit, sans clé ni garantie de disponibilité. Autre fournisseur : `NEXT_PUBLIC_MAP_STYLE_URL` |
+| [Sentinel-2 cloudless 2016](https://s2maps.eu) (EOX) | Vue satellite | CC BY 4.0, garder la mention. Les éditions 2018 et suivantes interdisent l'usage commercial |
+| [Photon](https://photon.komoot.io) (Komoot) | Recherche de lieux pendant la frappe, dans le dashboard | Serveur public prévu pour un usage occasionnel. Autre serveur ou arrêt : `PHOTON_URL` |
+| [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) (OpenStreetMap) | Bouton « Chercher plus largement » | **Lire sa politique avant tout changement** : une requête par seconde pour toute l'application, jamais pendant la frappe. Autre serveur ou arrêt : `GEOCODER_URL` |
+| [openrouteservice](https://openrouteservice.org) ou [Valhalla](https://valhalla.github.io/valhalla/) | Tracés calculés | Éteint par défaut (`ROUTING_*`). Un tracé calculé est toujours à confirmer |
+| Anthropic, OpenAI, Gemini, Mistral ou un serveur compatible | Assistant de rédaction | Éteint par défaut (`ASSISTANT_*`), facturé par le fournisseur |
+| OpenStreetMap | Données des cartes et des lieux | Licence ODbL : garder « © OpenStreetMap » |
 
-**Lire la [politique d'usage de Nominatim](https://operations.osmfoundation.org/policies/nominatim/)
-avant toute modification de la recherche de lieux.** Le serveur public est partagé et peut
-bloquer une application qui ne la respecte pas :
-
-- une requête par seconde au plus pour toute l'application, tous administrateurs confondus ;
-- un `User-Agent` qui identifie le site, et la mention d'OpenStreetMap près des résultats ;
-- pas de recherche pendant la frappe, pas de requêtes systématiques ou en masse ;
-- les résultats sont gardés en mémoire au lieu d'être redemandés.
-
-`src/lib/geocoder.ts` applique ces règles avec une file d'attente en mémoire, valable pour un
-seul conteneur. Avec plusieurs instances ou un usage intensif, il faut un autre serveur
-(`GEOCODER_URL`).
-
-## Import des excursions et des cartes
-
-`npm run import:experiences` ajoute les deux excursions de décembre 2026 en brouillon et les
-cartes du catalogue, masquées. Mode d'emploi : [import/README.md](import/README.md). Sources et
-points à confirmer : [import/CARTES.md](import/CARTES.md).
-
-## Mise en production (Docker)
-
-Serveur `191.215.45.43` : les enregistrements A de `wildhaven.ma` et
-`admin.wildhaven.ma` pointent vers lui, les ports 80 et 443 sont ouverts.
+## Vérifier un changement
 
 ```bash
-# sur le serveur, dans Dashboard/ (Docker + plugin compose installés)
-./deploy.sh            # build, sauvegarde, migrations, seed, démarrage
-./deploy.sh backup     # sauvegarde de la base et des images envoyées dans backups/
-./deploy.sh status     # état des conteneurs
-./deploy.sh logs       # journaux de l'app et de Caddy
-```
-
-- Au premier lancement, `deploy.sh` crée `.env.production` (secrets aléatoires, voir
-  `deploy/production.env.example`) et affiche une seule fois le mot de passe du premier
-  admin (`admin@wildhaven.ma`). Modifier ce fichier avant de relancer pour changer l'email.
-- `docker-compose.yml` : `db` (MariaDB 10.11, non exposée), `migrate` (profil `tools` :
-  `prisma migrate deploy`, puis `prisma db seed`), `app` (Next.js `output: "standalone"`,
-  `node server.js`, port 3000 interne) et `caddy` (HTTPS Let's Encrypt automatique,
-  `deploy/Caddyfile`, en-tête `X-Robots-Tag: noindex` sur l'admin).
-- `Dockerfile` multi-étapes : `deps` → `builder` (aucune base nécessaire) → `runner`
-  (utilisateur `node`, healthcheck sur `/api/experiences`) ; `migrator` contient le CLI
-  Prisma. `NEXT_PUBLIC_SITE_URL` est figé au build (argument `SITE_URL`).
-- Volumes à conserver : `wildheaven_db-data` (base), `wildheaven_uploads` (images
-  envoyées), `wildheaven_caddy-data` (certificats). Chaque déploiement sauvegarde d'abord
-  la base et les uploads dans `backups/` (14 dernières copies). Restauration de la base :
-  `gunzip -c backups/db-….sql.gz | docker compose --env-file .env.production exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" wildheaven'`.
-
-## Architecture
-
-```
-src/
-├── app/
-│   ├── (site)/                      Site public (layout racine, 6 pages, site.css)
-│   ├── (dashboard)/(auth)/login/    Page de connexion
-│   ├── (dashboard)/admin/           Dashboard (layout + 1 page.tsx légère par écran)
-│   └── uploads/[...path]/           Sert les fichiers envoyés (storage/uploads)
-├── components/
-│   ├── site/                        Composants, données et textes du site public (journey/ : carte)
-│   ├── map/                         Carte MapLibre commune au site et à l'éditeur
-│   ├── ui/                          Primitives shadcn/ui (Radix + Tailwind)
-│   ├── layout/                      Sidebar, header, breadcrumbs, langue, menu profil
-│   ├── auth/                        Connexion, SessionGate, RoleGuard
-│   ├── providers/                   Store + i18n + toasts (rendu navigateur)
-│   ├── shared/                      DataTable, filtres, pagination, états, uploaders, SEO, Tiptap…
-│   └── experiences|blogs|bookings|testimonials|contact-messages|users/
-├── hooks/                           useListControls, usePermissions, useFormatters…
-├── store/                           Redux Toolkit : api/ (RTK Query), slices/ui-slice
-├── i18n/                            react-i18next, locales/{fr,en}/<domaine>.json
-├── types/                           DTO dérivés des modèles Prisma (imports de type uniquement)
-├── utils/                           Erreurs API, FormData, Intl, permissions, validation
-├── lib/ · modules/ · app/api/       Backend : services, Prisma, routes API
-```
-
-**Session.** Le JWT reste dans le cookie HttpOnly posé par `/api/auth/login` :
-`fetchBaseQuery({ baseUrl: "/api", credentials: "include" })`. La réponse de login est
-réduite à l'utilisateur, donc le token n'entre jamais dans Redux. `SessionGate` restaure
-la session via `GET /api/admin/me` (source du rôle). Une réponse 401 de n'importe quel
-endpoint invalide `CurrentUser`, ce qui provoque un nouveau contrôle puis la redirection
-vers `/login?next=…`. La déconnexion recharge la page pour vider tout l'état client.
-
-**Rendu.** Le dashboard dépend de la session du navigateur et des préférences en
-`localStorage` (langue, sidebar). `AppProviders` utilise `use(browser())` (React 19.3) :
-le build prérend un squelette statique, et l'interface se rend dans le navigateur.
-Comme ces pages ne peuvent pas être prérendues, elles déclarent `instant = false`
-(sinon la validation « instant navigation » de Cache Components signale une fausse erreur).
-
-**Données.** RTK Query est l'unique source des données serveur. Les endpoints sont
-injectés par entité (`injectEndpoints`), avec les tags `User`, `Experience`, `Blog`,
-`Booking`, `Testimonial`, `ContactMessage` et `CurrentUser`. Chaque mutation invalide
-les listes concernées, y compris les listes liées (titre d'expérience affiché dans les
-réservations et les avis, nom d'auteur affiché sur les blogs). Redux ne contient que
-l'état de la sidebar. Les formulaires utilisent `useState`.
-
-**Validation.** Les formulaires valident avec les schémas Zod du backend lorsqu'ils
-sont importables sans dépendance serveur (`auth`, `experiences`, `blogs`, `testimonials`).
-Pour les utilisateurs, c'est une copie du schéma, car l'original importe l'enum Prisma.
-Les messages sont traduits à partir du code de chaque erreur Zod. Les erreurs 422 du
-backend s'affichent sous les champs concernés.
-
-**Listes.** Les API renvoient des collections complètes : la recherche (sans accents ni
-casse), les filtres, le tri et la pagination se font côté client (`useListControls`).
-Chaque changement de filtre revient à la page 1. Cette stratégie convient à quelques
-milliers d'éléments. Au-delà, il faudra une pagination serveur, qui demande une
-évolution de l'API.
-
-## Interface (design system)
-
-- **Tokens** (`src/app/globals.css`) : palette neutre centralisée (`--app-background`,
-  `--background`, `--foreground`, `--foreground-secondary`, `--muted-foreground`,
-  `--border`, `--accent` pour le survol, `--selected` pour la navigation active). Le vert,
-  l'orange et le rouge sont réservés aux statuts, erreurs et actions destructives.
-  Échelle typographique 12 / 13 / 14 / 15 / 22 px, rayons de 4 à 6 px.
-- **Surfaces opaques** : aucun fond semi-transparent ni `backdrop-filter`. Les ombres
-  sont réservées aux éléments flottants (`shadow-popover`, `shadow-dialog`).
-- **Couches** (`src/components/ui/layers.ts`) : z-10 pour les éléments sticky de
-  l'espace de travail, z-50 pour les modales (overlay et panneau sont deux couches
-  sœurs du même portail), z-60 pour les menus, listes, popovers et tooltips. Toute
-  nouvelle couche flottante doit réutiliser ces constantes.
-- **Composition des pages** : tout est aligné à gauche sur les mêmes marges
-  (`--page-px`). En-tête : titre et description à gauche, action à droite sur la même
-  ligne (`PageHeader`, `CreateButton`). Recherche, filtres et tri sur une seule ligne
-  (`ListToolbar`), contenu pleine largeur, puis le nombre de résultats à gauche et la
-  pagination à droite (`Pagination`). Retour à la ligne seulement quand la place manque.
-- **Layout** : sidebar sur le fond de l'application, espace de travail blanc détaché
-  qui porte le défilement. Rétractable sur desktop, rail d'icônes sur tablette, Sheet
-  sur mobile.
-- **Formulaires Expériences / Blogs** : onglets Général, Images et SEO d'un seul
-  formulaire (`FormTabs`), plus Programme, Carte et itinéraire et Traductions pour une expérience. Les panneaux restent montés, et chaque champ est rattaché à
-  un onglet (`*_FIELD_TABS`) pour signaler les onglets en erreur et ouvrir le premier.
-
-## Fonctionnalités par module
-
-- **Vue d'ensemble** (`/admin`, page d'accueil après connexion) : demandes de réservation en attente, messages des 7 derniers jours, voyages publiés, prochains départs confirmés et dernières demandes. Lien « Voir le site » dans l'en-tête, et « Voir sur le site » sur un voyage publié.
-
-| Module | Accès | Fonctionnalités |
-|---|---|---|
-| Expériences | ADMIN (gestion), EDITOR (lecture) | Cartes, recherche, filtres type/statut, tri, pagination ; création et édition (FormData : ajout, remplacement, retrait et ordre des photos, cadrage de la couverture, image OG), carte et itinéraire, publication, suppression confirmée |
-| Blogs | ADMIN, EDITOR | Cartes, recherche, filtre statut, tri, pagination ; éditeur Tiptap (H2/H3, gras, italique, souligné, listes, liens, citations, annuler/rétablir) ; couverture, OG, publication / brouillon |
-| Réservations | ADMIN, EDITOR | Tableau trié/filtré, détail, confirmation et annulation explicites (pas de création, suppression ni modification) |
-| Avis | ADMIN, EDITOR | Tableau, notes en étoiles, création et édition en dialogue, approbation, lecture complète, suppression |
-| Messages | ADMIN, EDITOR | Tableau, recherche, filtre période, lecture, suppression |
-| Utilisateurs | ADMIN | Tableau, filtre rôle, création et édition en dialogue (mot de passe envoyé seulement s'il est saisi), suppression ; garde-fous UI sur son propre compte et le dernier ADMIN |
-
-Communs : interface FR/EN (choix mémorisé, dates et prix via `Intl`), états de
-chargement, d'erreur, de liste vide et de recherche sans résultat, notifications
-Sonner affichées après confirmation du serveur, AlertDialog avant chaque suppression,
-navigation au clavier, focus sur le premier champ en erreur, design responsive
-(sidebar en panneau sur mobile).
-
-## Dépendances ajoutées
-
-`@reduxjs/toolkit` 2.16, `react-redux` 9.3, `i18next` 27.2, `react-i18next` 18.0,
-`@tiptap/react|pm|starter-kit|extensions` 3.35, `@dnd-kit/core` 6.3,
-`@dnd-kit/sortable` 10.0, `@dnd-kit/utilities` 3.2, `radix-ui` 1.8, `maplibre-gl` 6.22,
-`class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` 1.87,
-`sonner` 2.0, `@fontsource-variable/inter` (Inter auto-hébergée via `next/font/local`,
-aucun appel à Google Fonts au build) ; en dev : `tw-animate-css`.
-
-## Tests
-
-```bash
-npm test          # cartes, galeries, formules, fichiers de l'import (Node 22 ou plus récent, sans base ni serveur)
 npm run lint
-npx next typegen && npx tsc --noEmit   # typegen crée les types des pages (PageProps) avant un premier build
+npx next typegen && npx tsc --noEmit
+npm test
+npm run build
 ```
 
-## Vérifications exécutées
+`npm test` vérifie les règles et les calculs, sans base ni serveur. Avec l'application démarrée en local
+(`npm run dev`), le parcours complet, d'un brouillon à la demande d'un voyageur, par les vraies API :
 
-Contrôles refaits sur un clone neuf de la branche `backend` après `git apply` du patch :
+```bash
+npm run test:scenario
+```
 
-- `npx tsc --noEmit` : 0 erreur dans le code du dashboard. Les 7 erreurs restantes
-  sont préexistantes dans `src/modules/users` et `src/modules/auth` (écart n° 2).
-  Avec `backend-typefix.patch` : 0 erreur.
-- `npx eslint .` : 0 erreur, 0 avertissement (règles React Compiler comprises).
-- `next build` : échoue uniquement sur ces erreurs backend. Avec `backend-typefix.patch`,
-  le build passe : pages admin statiques (○), pages d'édition en prérendu partiel (◐),
-  toutes les routes `/api` dynamiques (ƒ). Sans base de données accessible pendant le
-  build, Next affiche des erreurs Prisma en tentant de prérendre `GET /api/admin/contact-messages`
-  et `GET /api/blogs` ; ces routes restent dynamiques et le build réussit.
-- Tests de bout en bout dans Chrome headless, sur l'API réelle et MariaDB 10.11, en
-  développement puis en `next start` : connexion et redirections, restauration de
-  session, session expirée → `/login?next=…` → retour, déconnexion ; création,
-  édition, réordonnancement d'images au clavier, publication et suppression (dont le
-  refus 409) des expériences ; blogs avec Tiptap ; confirmation et annulation des
-  réservations ; avis (création, approbation, édition, suppression) ; messages ;
-  utilisateurs (validation, email déjà pris, garde-fous) ; permissions EDITOR et USER ;
-  bascule FR/EN persistante ; mobile 390 px sans débordement ; aucune erreur console
-  hors réponses HTTP attendues.
+Ce test refuse toute adresse qui n'est pas locale et efface ce qu'il a créé.
 
-## Écarts avec le prompt et le backend
-
-1. ~~**Les permissions ne sont pas toutes appliquées par l'API.**~~ Corrigé :
-   `GET`/`POST /api/admin/users` et `POST`/`PATCH`/`DELETE /api/admin/experiences`
-   exigent ADMIN (`requireRole`), comme la matrice `utils/permissions.ts`. Le proxy refuse
-   (403) le rôle USER sur `/api/admin/*`, sauf `/api/admin/me`, que le dashboard utilise
-   pour afficher son écran « accès refusé ».
-
-2. ~~**Le build échoue sur une erreur de typage préexistante.**~~ Corrigé (commit
-   « synchroniser les rôles avec Prisma »). `PublicUser.role`
-   (`user.repository.ts`) n'inclut pas `USER`, alors que l'enum Prisma l'inclut
-   (7 erreurs `tsc`). Une fois ce type corrigé, `Role` (`lib/auth/jwt.ts`) bloque à son
-   tour pour la même raison. `backend-typefix.patch` corrige les deux types (3 lignes).
-
-3. **`POST /api/admin/blogs` exige `authorId`** dans le schéma (422 sinon), alors que la
-   route le remplace par l'utilisateur du token. Le dashboard envoie l'id renvoyé par
-   `/api/admin/me`, sans jamais le demander à l'utilisateur. De plus, `updateBlogSchema`
-   autorise la modification de `authorId` ; le dashboard ne l'envoie jamais.
-   Correctif proposé : `createBlogSchema.omit({ authorId: true })` dans la route.
-
-4. **La route PATCH des blogs n'accepte que du JSON.** La couverture et l'image OG d'un
-   article ne peuvent pas être remplacées, et le dashboard l'indique dans le formulaire.
-   ~~Même limite pour les expériences.~~ Corrigé : `PATCH /api/admin/experiences/:id` accepte
-   du JSON comme avant, ou du `multipart/form-data` avec les règles de la création. Un champ
-   absent n'est jamais modifié.
-
-   | Champ multipart | Sens |
-   |---|---|
-   | `images` (répété) | Nouveaux fichiers |
-   | `imageOrder` | Galerie finale, en JSON : chemins conservés et `"file:<n>"` pour le n-ième fichier envoyé (à partir de 0). Obligatoire avec `images`. Un chemin omis est retiré |
-   | `ogImage` | Fichier : remplace. Vide : efface (`null` en JSON) |
-   | `map` | Carte et itinéraire, en JSON |
-
-   Si l'enregistrement échoue, les anciennes photos restent en place et seuls les nouveaux
-   fichiers sont supprimés. Une photo retirée n'est plus affichée, son fichier reste sur le
-   disque : il peut servir ailleurs.
-
-5. **Stockage des uploads.** ~~Un fichier ajouté après le build renvoyait 404.~~ Corrigé :
-   les fichiers sont écrits dans `storage/uploads/` (hors de `public/`, ignoré par git) et
-   servis par `src/app/uploads/[...path]` aux mêmes URL `/uploads/…`. En production,
-   `storage/` doit être persistant (volume `uploads` avec Docker). Les fichiers retirés ou
-   appartenant à une entité supprimée restent sur le disque.
-
-6. **Taille des requêtes.** Le proxy s'applique à `/api/admin/*` : Next.js ne garde en
-   mémoire que 10 Mo du corps d'une requête (`proxyClientMaxBodySize`) et tronque le reste
-   sans erreur. Le dashboard limite donc le total des nouveaux fichiers d'un envoi à
-   9,5 Mo (4 Mo maximum par image, comme `imageSchema`).
-
-7. **Messages de contact** : il n'y a ni statut (lu / non lu) ni endpoint de réponse, donc
-   pas de changement de statut dans le dashboard. Les adresses email et numéros sont de
-   simples liens `mailto:` / `tel:`.
-
-8. **Réservations** : l'API accepte n'importe quelle transition de statut et la
-   modification des données client. Le dashboard propose seulement
-   « En attente → Confirmée » et « En attente / Confirmée → Annulée ».
-
-9. **Avis** : un avis lié à une expérience ne peut pas redevenir général (`experienceId:
-   null` est refusé), donc l'option est désactivée en édition. Un pays effacé est envoyé
-   comme `""`, car `null` est refusé.
-
-10. **Utilisateurs** : l'API n'empêche ni de supprimer son propre compte, ni de supprimer
-    ou rétrograder le dernier ADMIN, ni de changer son propre rôle. Ces garde-fous
-    n'existent que dans l'interface. Supprimer un auteur d'articles renvoie 409 :
-    le dashboard affiche un message dédié.
-
-11. **Divers** : un compte supprimé dont le token est encore valide reçoit 404 sur
-    `/api/admin/me`, ce qui est traité comme une session invalide. La date de
-    publication d'un blog ne peut pas être effacée (`null` deviendrait 1970), donc un
-    champ vide la conserve. Sur `/login`, le contrôle de session produit un 401 dans la
-    console réseau lorsqu'on n'est pas connecté : c'est normal.
+Après un changement du schéma, vérifiez la migration sur MariaDB 10.11 **et** sur MySQL : ils n'acceptent pas les
+mêmes écritures, et la production est sur MariaDB.

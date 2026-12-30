@@ -7,7 +7,7 @@ import { cn } from "@/utils/cn";
 import { FLOATING_PANEL } from "./layers";
 
 const MENU_ITEM =
-  "relative flex min-h-8 cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-13 outline-hidden select-none focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
+  "relative flex min-h-8 touch:min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-13 outline-hidden select-none focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
 
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;

@@ -21,7 +21,7 @@ export function CreateButton({ label, href, onClick }: CreateButtonProps) {
       <span className="max-sm:sr-only">{label}</span>
     </>
   );
-  const compact = "max-sm:size-8.5 max-sm:px-0";
+  const compact = "max-sm:w-11 max-sm:px-0";
 
   if (href !== undefined) {
     return (

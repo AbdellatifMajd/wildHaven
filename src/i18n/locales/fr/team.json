@@ -1,0 +1,96 @@
+{
+  "title": "Équipe",
+  "description": "Les personnes présentées sur le site, avec leur accord.",
+  "add": "Ajouter une personne",
+  "newTitle": "Nouvelle personne",
+  "newDescription": "Un nom suffit pour enregistrer un brouillon. Rien n'apparaît sur le site avant la publication.",
+  "viewPage": "Voir la page",
+  "hidden": {
+    "text": "La page « Qui sommes-nous ? » n'est pas encore sur le site. Elle apparaît dès qu'une personne est en ligne, ou que la présentation de votre entreprise est écrite dans les paramètres.",
+    "link": "Écrire la présentation"
+  },
+  "empty": {
+    "title": "Personne pour le moment",
+    "description": "Présentez les guides et les personnes que les voyageurs rencontreront."
+  },
+  "actions": {
+    "label": "Actions pour {{name}}",
+    "edit": "Modifier",
+    "publish": "Publier",
+    "unpublish": "Retirer du site",
+    "delete": "Supprimer"
+  },
+  "notes": {
+    "missing": "Il manque pour publier : {{list}}.",
+    "toAdd": "À ajouter : {{list}}.",
+    "untranslated": "À traduire : {{list}}.",
+    "needs": {
+      "hasConsent": "l'accord de la personne",
+      "role": "la fonction en anglais",
+      "bio": "la présentation en anglais"
+    },
+    "languages": {
+      "en": "anglais",
+      "fr": "français",
+      "es": "espagnol"
+    }
+  },
+  "form": {
+    "person": "La personne",
+    "texts": "Ce que le site dit d'elle",
+    "translations": "Dans les autres langues",
+    "agreement": "Son accord",
+    "fields": {
+      "name": "Nom",
+      "photo": "Photo",
+      "languages": "Langues parlées",
+      "role": "Fonction",
+      "bio": "Présentation",
+      "certifications": "Certifications"
+    },
+    "hints": {
+      "photo": "Un portrait, plutôt en hauteur : le site le montre plus haut que large.",
+      "role": "Par exemple : guide, cuisinier, muletier.",
+      "bio": "Quelques phrases : son parcours, ce qu'elle aime montrer.",
+      "certifications": "Telles qu'elles sont écrites sur le document. Laissez vide s'il n'y en a pas."
+    },
+    "photoOf": "Portrait de {{name}}",
+    "consent": "Cette personne a donné son accord pour apparaître sur le site",
+    "consentHint": "Indispensable pour publier. Si elle change d'avis, décochez cette case et enregistrez : elle quitte aussitôt le site et sa photo est supprimée.",
+    "consentRemoved": "Dès que vous enregistrerez, elle quittera le site et sa photo sera supprimée."
+  },
+  "errors": {
+    "name": "Écrivez le nom de la personne pour l'enregistrer.",
+    "hasConsent": "Cochez cette case : sans l'accord de la personne, elle ne peut pas apparaître sur le site.",
+    "role": "Écrivez aussi la fonction en anglais : c'est la langue de référence du site.",
+    "bio": "Écrivez aussi la présentation en anglais : c'est la langue de référence du site."
+  },
+  "questions": {
+    "notReady": {
+      "title": "{{name}} : la fiche n'est pas prête",
+      "open": "Ouvrir la fiche"
+    },
+    "publish": {
+      "title": "Montrer {{name}} sur le site ?",
+      "description": "Sa fiche sera visible par tout le monde, sur la page « Qui sommes-nous ? »."
+    },
+    "unpublish": {
+      "title": "Retirer {{name}} du site ?",
+      "description": "Sa fiche reste ici, en brouillon."
+    },
+    "delete": {
+      "title": "Supprimer {{name}} ?",
+      "description": "Ses textes et sa photo seront effacés."
+    },
+    "guides_one": "Son nom ne sera plus affiché dans ce guide de voyage : {{list}}.",
+    "guides_other": "Son nom ne sera plus affiché dans ces guides de voyage : {{list}}."
+  },
+  "toasts": {
+    "draftSaved": "Brouillon enregistré",
+    "updated": "Modifications publiées",
+    "published": "Fiche publiée",
+    "unpublished": "Fiche retirée du site",
+    "deleted": "Fiche supprimée",
+    "notReady": "Complétez les champs signalés avant de publier."
+  }
+}

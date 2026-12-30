@@ -1,0 +1,114 @@
+{
+  "button": "Improve the content",
+  "description": "Suggestions to review: nothing changes without your approval.",
+  "opening": "One moment…",
+  "nothing": "Write a few texts first: the assistant works from what you have written.",
+  "noPhoto": "Save your photos first: the assistant only looks at the ones that are saved.",
+  "languages": {
+    "en": "English",
+    "fr": "French",
+    "es": "Spanish"
+  },
+  "tasks": {
+    "label": "What would you like to do?",
+    "improve": "Improve my texts",
+    "translate": "Translate my texts",
+    "search": "Prepare the Google result",
+    "faq": "Find questions and answers",
+    "alts": "Describe the photos"
+  },
+  "taskHints": {
+    "improve": "Clearer and more pleasant to read, with the same information.",
+    "translate": "As if they had been written in the other language.",
+    "search": "The title and the text that travellers see in Google.",
+    "faq": "The ones that your texts already answer.",
+    "alts": "For the people who cannot see them."
+  },
+  "choice": {
+    "target": "Into which language?",
+    "texts": "Which texts?",
+    "photos": "Which photos?",
+    "photo": "Photo {{number}}",
+    "allDone": "Nothing is missing: tick what you want to rewrite.",
+    "max": "Up to {{max}} photos at a time.",
+    "composed": "Empty: to be written from your other texts",
+    "start": "Prepare the suggestions"
+  },
+  "working": {
+    "title": "The assistant is writing its suggestions…",
+    "hint": "This can take a minute or two. Your texts do not change.",
+    "stop": "Stop"
+  },
+  "failed": {
+    "intact": "Your texts have not changed.",
+    "back": "Back to the choice"
+  },
+  "failures": {
+    "ASSISTANT_OFF": "The assistant is not set up yet: everything else works without it.",
+    "ASSISTANT_LIMIT": "Today's limit is reached. The assistant will be available again tomorrow.",
+    "ASSISTANT_TOO_MUCH": "There are not enough requests left today for all these texts. Choose fewer.",
+    "ASSISTANT_KEY": "The assistant is not set up correctly (key refused): tell the person who looks after the website.",
+    "ASSISTANT_CREDIT": "The assistant's credit has run out: tell the person who looks after the website.",
+    "ASSISTANT_SETTINGS": "The assistant is not set up correctly (name of the model): tell the person who looks after the website.",
+    "ASSISTANT_BUSY": "The service is very busy. Try again in a minute.",
+    "ASSISTANT_SILENT": "The assistant did not answer in time. Try again, with fewer texts if needed.",
+    "ASSISTANT_UNUSABLE": "The assistant could not answer for this text.",
+    "ASSISTANT_BLIND": "This assistant cannot look at photos: describe them yourself.",
+    "TOO_MANY_REQUESTS": "Too many requests in a row. Wait a minute, then try again.",
+    "VALIDATION_ERROR": "A text is too long, or a photo cannot be found. Correct the page, then try again.",
+    "SERVER_ERROR": "The assistant could not answer. Try again in a moment."
+  },
+  "results": {
+    "toRead_one": "{{count}} suggestion to review.",
+    "toRead_other": "{{count}} suggestions to review.",
+    "none": "No suggestions this time.",
+    "allRead": "You have reviewed everything.",
+    "save": "What you chose is in the form: save the page to keep it.",
+    "useReady": "Use the {{count}} suggestions with nothing to check",
+    "unchanged": "Nothing to change: {{fields}}.",
+    "unanswered": "Without a suggestion: {{fields}}.",
+    "askLeft": "Ask again",
+    "other": "New request",
+    "back": "Back to the suggestions",
+    "remaining_one": "{{count}} request left today",
+    "remaining_other": "{{count}} requests left today"
+  },
+  "missing": {
+    "title": "What your texts do not say",
+    "hint": "The assistant did not make it up. Add it if it is useful to travellers."
+  },
+  "card": {
+    "current": "Current text",
+    "source": "Text in {{language}}",
+    "proposal": "Suggestion in {{language}}",
+    "empty": "Empty",
+    "automatic": "Empty: the site uses its automatic text.",
+    "links": "Links added",
+    "edit": "Edit",
+    "compare": "See the differences",
+    "read": "Read again",
+    "again": "Another suggestion",
+    "writing": "The assistant is writing…",
+    "refuse": "Do not use",
+    "refused": "Suggestion set aside.",
+    "used": "It is in the form.",
+    "undo": "Undo",
+    "review": "See it again"
+  },
+  "use": {
+    "text": "Use this text",
+    "question": "Add this question",
+    "photo": "Use these descriptions",
+    "full": "There are already {{max}} questions, the maximum. Delete one in the form to add this one."
+  },
+  "doubts": {
+    "title": "To check",
+    "text": "Your texts do not say this. Tick each point that is correct, or edit the suggestion.",
+    "photo": "A photo is not enough to know this. Tick each point that is correct, or edit the description."
+  },
+  "photo": {
+    "in": "In {{language}}",
+    "current": "Currently: {{text}}",
+    "replaces": "These descriptions replace the ones of the photo, if it already has some."
+  }
+}

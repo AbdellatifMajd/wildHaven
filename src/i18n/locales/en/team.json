@@ -1,0 +1,96 @@
+{
+  "title": "Team",
+  "description": "The people shown on the site, with their agreement.",
+  "add": "Add a person",
+  "newTitle": "New person",
+  "newDescription": "A name is enough to save a draft. Nothing appears on the site before you publish.",
+  "viewPage": "View the page",
+  "hidden": {
+    "text": "The page “About us” is not on the site yet. It appears as soon as one person is online, or the presentation of your business is written in the settings.",
+    "link": "Write the presentation"
+  },
+  "empty": {
+    "title": "Nobody yet",
+    "description": "Introduce the guides and the people travellers will meet."
+  },
+  "actions": {
+    "label": "Actions for {{name}}",
+    "edit": "Edit",
+    "publish": "Publish",
+    "unpublish": "Take offline",
+    "delete": "Delete"
+  },
+  "notes": {
+    "missing": "Missing before publishing: {{list}}.",
+    "toAdd": "To add: {{list}}.",
+    "untranslated": "To translate: {{list}}.",
+    "needs": {
+      "hasConsent": "the person's agreement",
+      "role": "the role in English",
+      "bio": "the presentation in English"
+    },
+    "languages": {
+      "en": "English",
+      "fr": "French",
+      "es": "Spanish"
+    }
+  },
+  "form": {
+    "person": "The person",
+    "texts": "What the site says about them",
+    "translations": "In the other languages",
+    "agreement": "Their agreement",
+    "fields": {
+      "name": "Name",
+      "photo": "Photo",
+      "languages": "Languages spoken",
+      "role": "Role",
+      "bio": "Presentation",
+      "certifications": "Certifications"
+    },
+    "hints": {
+      "photo": "A portrait, preferably upright: the site shows it taller than wide.",
+      "role": "For example: guide, cook, muleteer.",
+      "bio": "A few sentences: their background, what they like to show.",
+      "certifications": "As they are written on the document. Leave it empty if there are none."
+    },
+    "photoOf": "Portrait of {{name}}",
+    "consent": "This person agreed to appear on the site",
+    "consentHint": "Needed to publish. If they change their mind, untick this box and save: they leave the site at once and their photo is deleted.",
+    "consentRemoved": "As soon as you save, they leave the site and their photo is deleted."
+  },
+  "errors": {
+    "name": "Write the person's name before saving.",
+    "hasConsent": "Tick this box: without their agreement, a person cannot appear on the site.",
+    "role": "Write the role in English too: it is the site's reference language.",
+    "bio": "Write the presentation in English too: it is the site's reference language."
+  },
+  "questions": {
+    "notReady": {
+      "title": "{{name}} is not ready yet",
+      "open": "Open the form"
+    },
+    "publish": {
+      "title": "Show {{name}} on the site?",
+      "description": "Everyone will be able to see them on the page “About us”."
+    },
+    "unpublish": {
+      "title": "Take {{name}} off the site?",
+      "description": "Their page stays here, as a draft."
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "description": "Their texts and their photo will be erased."
+    },
+    "guides_one": "Their name will no longer be shown in this travel guide: {{list}}.",
+    "guides_other": "Their name will no longer be shown in these travel guides: {{list}}."
+  },
+  "toasts": {
+    "draftSaved": "Draft saved",
+    "updated": "Changes published",
+    "published": "Profile published",
+    "unpublished": "Profile taken offline",
+    "deleted": "Profile deleted",
+    "notReady": "Complete the highlighted fields before publishing."
+  }
+}

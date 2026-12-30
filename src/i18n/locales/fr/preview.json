@@ -1,0 +1,37 @@
+{
+  "label": "Aperçu de la page",
+  "hint": "La page telle que les visiteurs la verront. Ici, ses liens ne mènent nulle part.",
+  "open": "Voir l'aperçu",
+  "fullScreen": "Plein écran",
+  "close": "Fermer l'aperçu",
+  "device": "Taille de l'écran",
+  "devices": {
+    "phone": "Téléphone",
+    "computer": "Ordinateur"
+  },
+  "language": "Langue de la page",
+  "frame": {
+    "phone": "La page sur un téléphone",
+    "computer": "La page sur un ordinateur"
+  },
+  "progress": {
+    "none": {
+      "fr": "En français : pas encore traduit.",
+      "en": "En anglais : pas encore traduit.",
+      "es": "En espagnol : pas encore traduit."
+    },
+    "partial": {
+      "fr": "En français : il manque encore des textes.",
+      "en": "En anglais : il manque encore des textes.",
+      "es": "En espagnol : il manque encore des textes."
+    }
+  },
+  "empty": {
+    "title": "Rien à montrer pour l'instant",
+    "description": "L'aperçu apparaît dès que la page a un nom."
+  },
+  "late": {
+    "title": "L'aperçu ne s'affiche pas",
+    "description": "Vérifiez votre connexion, puis réessayez."
+  }
+}

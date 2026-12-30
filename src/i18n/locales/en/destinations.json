@@ -1,0 +1,135 @@
+{
+  "title": "Destinations",
+  "description": "The places of your experiences: one page per destination.",
+  "add": "New destination",
+  "newTitle": "New destination",
+  "newDescription": "A name is enough to save a draft. Nothing appears on the website before you publish.",
+  "empty": {
+    "title": "No destinations",
+    "description": "Present the places where you take your travellers, one page for each."
+  },
+  "deleteDescription": "Its texts and photos will be erased. Its experiences and travel guides stay.",
+  "counts": {
+    "experiences_one": "{{count}} experience",
+    "experiences_other": "{{count}} experiences",
+    "guides_one": "{{count}} travel guide",
+    "guides_other": "{{count}} travel guides"
+  },
+  "fields": {
+    "name": "Name of the destination",
+    "description": "Description",
+    "faq": "Questions and answers",
+    "metaTitle": "Title in Google",
+    "metaDescription": "Text in Google"
+  },
+  "form": {
+    "place": "The place",
+    "namePlaceholder": "E.g. Imlil",
+    "descriptionHint": "What there is to see, how to get there, what makes it different. The beginning is also used as the text in Google.",
+    "photos": "Photos",
+    "photosLabel": "The photos of the page, in their order",
+    "photosHint": "The first one is the main photo.",
+    "position": "Position on the map",
+    "positionLabel": "Where is this destination?",
+    "positionHint": "Optional. The map appears on the page once the position is confirmed.",
+    "links": "Its experiences and travel guides",
+    "experiences": "Tick the experiences that go there",
+    "guides": "Travel guides about this destination",
+    "noGuide": "No travel guide is about this destination yet.",
+    "guidesHint": "The destination of a guide is chosen in the guide itself.",
+    "writeGuide": "Write a travel guide",
+    "faqHint": "Optional: what travellers ask you about this place."
+  },
+  "checks": {
+    "position": "No confirmed position: the page will have no map.",
+    "experiences": "No experience ticked: the page will not offer any.",
+    "done": {
+      "position": "Position on the map",
+      "experiences": "Experiences"
+    }
+  },
+  "page": {
+    "nameFirst": {
+      "destination": "Give the destination a name to save it.",
+      "guide": "Give the guide a title to save it."
+    },
+    "needs": {
+      "name": "Write the name in English: it is the reference language of the website.",
+      "description": "Write the description in English: it is the reference language of the website.",
+      "images": "Add at least one photo.",
+      "title": "Write the title in English: it is the reference language of the website.",
+      "content": "Write the text in English: it is the reference language of the website.",
+      "done": {
+        "name": "Name in English",
+        "description": "Description in English",
+        "images": "Photos",
+        "title": "Title in English",
+        "content": "Text in English"
+      }
+    },
+    "links": {
+      "broken": "The link “{{words}}” does not lead to any page online.",
+      "unlinked": "You mention “{{title}}”: a link to its page would help the reader."
+    },
+    "addressDraft": "It follows the name of the page until the first publication.",
+    "searchHint": {
+      "destination": "Made from the name and the description. You can write something else.",
+      "guide": "Made from the title and the short answer. You can write something else."
+    },
+    "experiences": {
+      "none": "No experiences yet.",
+      "open": "See the experiences",
+      "TOUR": "Treks",
+      "EXCURSION": "Excursions"
+    },
+    "list": {
+      "searchPlaceholder": "Search by name…",
+      "state": "State",
+      "all": "All states",
+      "draft": "Drafts",
+      "online": "Online",
+      "missing": "Missing before publishing: {{list}}.",
+      "toAdd": "To add: {{list}}.",
+      "untranslated": "To translate: {{list}}.",
+      "needs": {
+        "name": "the name in English",
+        "description": "the description in English",
+        "images": "a photo",
+        "title": "the title in English",
+        "content": "the text in English"
+      }
+    },
+    "actions": {
+      "label": "Actions for {{name}}",
+      "edit": "Edit",
+      "view": "View the page",
+      "publish": "Publish",
+      "unpublish": "Take offline",
+      "delete": "Delete"
+    },
+    "questions": {
+      "notReady": {
+        "title": "“{{name}}” is not ready to be published",
+        "open": "Complete the page"
+      },
+      "publish": {
+        "title": "Publish “{{name}}”?",
+        "description": "The page will be visible to everyone."
+      },
+      "unpublish": {
+        "title": "Take “{{name}}” offline?",
+        "description": "Your texts and photos are kept."
+      },
+      "delete": {
+        "title": "Delete “{{name}}”?"
+      }
+    },
+    "toasts": {
+      "draftSaved": "Draft saved",
+      "updated": "Changes published",
+      "published": "Page published",
+      "unpublished": "Page taken offline",
+      "deleted": "Page deleted"
+    }
+  }
+}

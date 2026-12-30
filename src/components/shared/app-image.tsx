@@ -1,12 +1,11 @@
 import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/utils/cn";
+import { isShownAsIs } from "@/utils/personal-photos";
 
 type AppImageProps = {
   src: string | null | undefined;
   alt: string;
-  /** Text shown (and announced) when there is no image. */
-  fallbackLabel?: string;
   sizes?: string;
   /** CSS object-position: the point kept visible when the image is cropped. */
   position?: string;
@@ -14,22 +13,18 @@ type AppImageProps = {
 };
 
 /**
- * Image filling a `relative` parent. Uploads are written to public/uploads by
- * the backend at runtime, after the build, so they are served as-is
- * (`unoptimized`) instead of through the Image Optimization API. Local
- * `blob:` previews are never optimised either.
+ * Image filling a `relative` parent, sent at the size it is shown.
  */
-export function AppImage({ src, alt, fallbackLabel, sizes = "320px", position, className }: AppImageProps) {
+export function AppImage({ src, alt, sizes = "320px", position, className }: AppImageProps) {
   if (!src) {
     return (
       <div
         className={cn(
-          "absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-muted text-muted-foreground",
+          "absolute inset-0 flex items-center justify-center bg-muted text-muted-foreground",
           className,
         )}
       >
         <ImageOff className="size-5" aria-hidden="true" />
-        {fallbackLabel && <span className="text-xs">{fallbackLabel}</span>}
       </div>
     );
   }
@@ -39,8 +34,8 @@ export function AppImage({ src, alt, fallbackLabel, sizes = "320px", position, c
       src={src}
       alt={alt}
       fill
-      unoptimized
       sizes={sizes}
+      unoptimized={isShownAsIs(src)}
       className={cn("object-cover", className)}
       style={{ objectPosition: position }}
     />

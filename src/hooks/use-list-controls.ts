@@ -20,8 +20,6 @@ export type ListConfig<T, F extends Record<string, string>, S extends string> = 
 
 export const ALL = "all";
 
-/** Page sizes: card grids and tables. */
-export const CARD_PAGE_SIZES = [12, 24, 48] as const;
 export const TABLE_PAGE_SIZES = [10, 20, 50] as const;
 
 /**
@@ -106,21 +104,13 @@ export function useListControls<T, F extends Record<string, string>, S extends s
     },
     pageCount,
     pageItems,
+    /** Every row left by the search and the filters, in the order shown, all pages. */
+    matches: sorted,
     totalCount: items?.length ?? 0,
     filteredCount: sorted.length,
     isFiltered,
   };
 }
-
-/** Named sort choice for card grids (a select instead of sortable headers). */
-export type SortOption<S extends string, Id extends string = string> = { id: Id; sort: SortState<S> };
-
-export const findSortOption = <S extends string, Id extends string>(
-  options: readonly SortOption<S, Id>[],
-  sort: SortState<S>,
-) =>
-  options.find((option) => option.sort.key === sort.key && option.sort.direction === sort.direction) ??
-  options[0];
 
 /** Comparators shared by several lists. */
 export const compareText = (a: string, b: string) =>

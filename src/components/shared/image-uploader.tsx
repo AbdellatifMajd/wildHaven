@@ -1,109 +1,92 @@
 "use client";
 
-import { useState } from "react";
-import { Info, X } from "lucide-react";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { flushSync } from "react-dom";
+import { ImageUp, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useFormatters } from "@/hooks/use-formatters";
+import { useFileDrop } from "@/hooks/use-file-drop";
 import { useImageFiles } from "@/hooks/use-image-files";
-import { imageName, imageSrc, type ImageValue } from "@/types/images";
+import { imageSrc, type ImageValue } from "@/types/images";
+import { isShownAsIs } from "@/utils/personal-photos";
 import { revokePreview } from "@/utils/images";
-import { AppImage } from "./app-image";
 import { ImageDropzone } from "./image-dropzone";
 import { ImageFileButton } from "./image-file-button";
+import { PhotoErrors } from "./photo-errors";
 
 type ImageUploaderProps = {
   id: string;
   value: ImageValue | null;
   onChange: (value: ImageValue | null) => void;
   alt: string;
-  /** Edit mode: the current image is shown but cannot be changed. */
-  locked?: boolean;
-  lockedNotice?: string;
-  emptyLabel?: string;
   /** Bytes already used by other files sent in the same request. */
   reservedBytes?: number;
   describedBy?: string;
 };
 
-/** Single optional image (cover, Open Graph). */
-export function ImageUploader({
-  id,
-  value,
-  onChange,
-  alt,
-  locked = false,
-  lockedNotice,
-  emptyLabel,
-  reservedBytes = 0,
-  describedBy,
-}: ImageUploaderProps) {
+/** A single photo, whole: a cover, a portrait, the one for sharing. */
+export function ImageUploader({ id, value, onChange, alt, reservedBytes = 0, describedBy }: ImageUploaderProps) {
   const { t } = useTranslation();
-  const format = useFormatters();
-  const readFiles = useImageFiles();
-  const [fileError, setFileError] = useState<string | null>(null);
+  const { prepare, progress } = useImageFiles();
+  const [errors, setErrors] = useState<string[]>([]);
+  const root = useRef<HTMLDivElement>(null);
+  const isWaiting = progress !== null;
 
-  const replace = (next: ImageValue | null) => {
+  /** The button that was used goes away with the photo, or with the place to add one: the next one takes the focus. */
+  const change = (next: ImageValue | null) => {
     if (value?.kind === "new") revokePreview(value.previewUrl);
-    onChange(next);
+    const hadFocus = root.current?.contains(document.activeElement);
+    flushSync(() => onChange(next));
+    if (hadFocus) document.getElementById(id)?.focus();
   };
 
-  const handleFiles = (files: File[]) => {
-    const { images, errors } = readFiles(files.slice(0, 1), reservedBytes);
-    setFileError(errors[0] ?? null);
-    if (images[0]) replace(images[0]);
+  const pick = async (files: File[]) => {
+    const { images, errors: refusals } = await prepare(files.slice(0, 1), () => reservedBytes);
+    setErrors(refusals);
+    if (images.length > 0) change(images[0]);
   };
+
+  const { isOver, dropProps } = useFileDrop((files) => void pick(files), isWaiting);
 
   return (
-    <div className="grid gap-3">
+    <div ref={root} {...dropProps} className="grid grid-cols-1 gap-3">
       {value && (
-        <figure className="grid gap-2">
-          <div className="relative aspect-[1.91/1] w-full max-w-md overflow-hidden rounded-md border bg-muted">
-            <AppImage src={imageSrc(value)} alt={alt} sizes="448px" />
-            {!locked && (
-              <div className="absolute top-2 right-2 flex gap-1">
-                <ImageFileButton label={t("uploader.replaceNamed", { name: imageName(value) })} onFile={(file) => handleFiles([file])} />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  onClick={() => replace(null)}
-                  aria-label={t("uploader.removeNamed", { name: imageName(value) })}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </div>
-            )}
+        <figure className="grid justify-items-start gap-2">
+          <Image src={imageSrc(value)} alt={alt} width={448} height={298} unoptimized={isShownAsIs(imageSrc(value))} className="h-auto max-h-72 w-auto max-w-full rounded-md border bg-muted" />
+          <div className="flex flex-wrap items-center gap-2">
+            <ImageFileButton
+              id={id}
+              aria-labelledby={`${id}-label ${id}`}
+              aria-describedby={describedBy}
+              size="sm"
+              isWaiting={isWaiting}
+              onFiles={(files) => void pick(files)}
+            >
+              <ImageUp aria-hidden="true" />
+              {t("uploader.replaceSingle")}
+            </ImageFileButton>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setErrors([]);
+                change(null);
+              }}
+            >
+              <X aria-hidden="true" />
+              {t("uploader.removeSingle")}
+            </Button>
+            <p role="status" className="text-xs text-muted-foreground">
+              {isWaiting ? t("uploader.preparingSingle") : value.kind === "new" && t("uploader.newSingle")}
+            </p>
           </div>
-          <figcaption className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant={value.kind === "new" ? "muted" : "outline"}>
-              {t(value.kind === "new" ? "uploader.newBadge" : "uploader.savedBadge")}
-            </Badge>
-            <span className="truncate">{imageName(value)}</span>
-            {value.kind === "new" && <span className="shrink-0">· {format.fileSize(value.file.size)}</span>}
-          </figcaption>
         </figure>
       )}
 
-      {!value && !locked && (
-        <ImageDropzone id={id} describedBy={describedBy} onFiles={handleFiles} />
-      )}
-
-      {!value && locked && emptyLabel && <p className="text-13 text-muted-foreground">{emptyLabel}</p>}
-
-      {locked && lockedNotice && (
-        <p className="flex items-start gap-2 text-xs text-muted-foreground">
-          <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-          {lockedNotice}
-        </p>
-      )}
-
-      {fileError && (
-        <p className="text-xs font-medium text-destructive" role="alert">
-          {fileError}
-        </p>
-      )}
+      {!value && <ImageDropzone id={id} isOver={isOver} progress={progress} describedBy={describedBy} onFiles={(files) => void pick(files)} />}
+      <PhotoErrors messages={errors} />
     </div>
   );
 }

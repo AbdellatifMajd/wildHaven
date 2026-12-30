@@ -2,7 +2,7 @@
 
 Une carte par expérience, dans `import/maps/<slug>.json`. Toutes sont importées **masquées** et
 « À relire » : rien n'apparaît sur le site tant qu'un administrateur ne l'a pas décidé
-(onglet « Carte et itinéraire »). Les visiteurs ne voient que les lieux et tracés vérifiés ;
+(étape « Le parcours » du formulaire). Les visiteurs ne voient que les lieux et tracés vérifiés ;
 tant qu'il en manque un, la carte porte la mention « Itinéraire indicatif ».
 
 ## Méthode

@@ -1,34 +1,47 @@
 {
-  "title": "Messages de contact",
-  "description": "Messages envoyés via le formulaire de contact du site.",
+  "title": "Messages",
+  "description": "Questions et demandes sans date, envoyées depuis le site.",
+  "status": {
+    "waiting": "À traiter",
+    "answered": "Répondu"
+  },
   "columns": {
     "sender": "Expéditeur",
-    "phone": "Téléphone",
     "message": "Message",
-    "receivedAt": "Reçu le"
+    "status": "Statut",
+    "receivedAt": "Reçu le",
+    "answer": "Répondre"
   },
   "filters": {
-    "searchPlaceholder": "Nom, email, téléphone ou message…",
+    "searchPlaceholder": "Nom, email, message…",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
     "period": "Période"
   },
   "actions": {
     "read": "Lire le message",
+    "mark": "Marquer comme répondu",
+    "reopen": "Remettre à traiter",
+    "book": "Créer une réservation",
     "delete": "Supprimer",
     "actionsFor": "Actions pour le message de {{name}}"
   },
   "details": {
     "title": "Message de {{name}}",
-    "description": "Reçu le {{date}}",
+    "received": "Reçu le {{date}}",
+    "answered": "Répondu le {{date}}",
     "email": "Email",
     "phone": "Téléphone",
     "noPhone": "Non renseigné",
-    "message": "Message"
+    "thenMark": "Une fois votre réponse envoyée, marquez ce message comme répondu."
   },
   "delete": {
     "title": "Supprimer le message de {{name}} ?",
     "description": "Le message sera supprimé définitivement."
   },
   "toasts": {
+    "answered": "Message marqué comme répondu",
+    "reopened": "Message remis à traiter",
     "deleted": "Message supprimé"
   },
   "empty": {

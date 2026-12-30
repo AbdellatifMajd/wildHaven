@@ -1,55 +1,51 @@
-import { Suspense } from "react";
-import { Conditions, PageHero } from "@/components/site/chrome";
-import { PAGE_HEROES } from "@/components/site/content";
-import { getTrips } from "@/components/site/data";
-import { localePath, photoOf, type Locale } from "@/components/site/i18n";
+import type { Metadata } from "next";
+import { BookingCall } from "@/components/site/chrome";
+import { PAGE_PHOTOS } from "@/components/site/content";
+import { getPlaces, getTrips } from "@/components/site/data";
+import { photoOf, type Locale } from "@/components/site/i18n";
 import { getI18n } from "@/components/site/i18n/server";
-import { JsonLd } from "@/components/site/json-ld";
-import { Rich, Section } from "@/components/site/parts";
-import { breadcrumbSchema, pageMetadata } from "@/components/site/seo";
+import { PageHead } from "@/components/site/parts";
+import { pageMetadata } from "@/components/site/seo";
+import { ownTitle, withNames } from "@/components/site/seo-text";
 import { TripCards } from "@/components/site/trip-card";
 
-export async function generateMetadata() {
+export const instant = false;
+
+const getExcursions = async (locale: Locale) => (await getTrips(locale)).filter((trip) => trip.kind === "excursion");
+
+export async function generateMetadata(): Promise<Metadata> {
   const { locale, dict } = await getI18n();
+  const names = (await getExcursions(locale)).map((trip) => trip.title);
   return pageMetadata({
     locale,
-    title: dict.meta.excursionsTitle,
-    description: dict.meta.excursionsDescription,
+    title: ownTitle(dict.meta.excursionsTitle),
+    description: names.length > 0 ? withNames(names, dict.meta.excursionsDescription, locale) : dict.excursions.lede,
     path: "/excursions",
-    image: photoOf(dict, PAGE_HEROES.excursions),
+    image: photoOf(dict, PAGE_PHOTOS.excursions),
   });
 }
 
-async function ExcursionCards({ locale }: { locale: Locale }) {
-  const trips = await getTrips(locale);
-  return <TripCards trips={trips.filter((trip) => trip.kind === "excursion")} locale={locale} />;
+async function Excursions({ locale }: { locale: Locale }) {
+  const [trips, places] = await Promise.all([getExcursions(locale), getPlaces(locale)]);
+  return <TripCards trips={trips} places={places} locale={locale} withText isFirst />;
 }
 
 /** Published excursions. While there are none, src/proxy.ts sends visitors to /treks. */
 export default async function ExcursionsPage() {
   const { locale, dict } = await getI18n();
   return (
-    <>
-      <JsonLd
-        data={breadcrumbSchema([
-          { name: dict.nav.home, path: localePath(locale, "/") },
-          { name: dict.excursions.title, path: localePath(locale, "/excursions") },
-        ])}
-      />
-      <PageHero
-        eyebrow={dict.excursions.eyebrow}
+    <main id="content">
+      <PageHead
+        crumbs={[{ name: dict.nav.excursions, path: "/excursions" }]}
         title={dict.excursions.title}
-        lede={dict.excursions.lede}
-        photo={photoOf(dict, PAGE_HEROES.excursions)}
+        lead={dict.excursions.lede}
+        locale={locale}
       />
-      <main id="content">
-        <Section title={<Rich text={dict.excursions.listTitle} />}>
-          <Suspense fallback={<div className="cards loading" />}>
-            <ExcursionCards locale={locale} />
-          </Suspense>
-        </Section>
-        <Conditions locale={locale} />
-      </main>
-    </>
+      <section className="band">
+        <h2 className="sr-only">{dict.nav.excursions}</h2>
+        <Excursions locale={locale} />
+      </section>
+      <BookingCall locale={locale} />
+    </main>
   );
 }

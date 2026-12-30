@@ -1,296 +1,370 @@
 {
   "title": "Experiences",
-  "description": "Excursions and tours offered on the website.",
-  "addButton": "New experience",
+  "description": "Excursions and treks offered on the website.",
   "newTitle": "New experience",
-  "newDescription": "Fill in the details of the excursion or tour.",
-  "editTitle": "Edit experience",
-  "editDescription": "Updating “{{title}}”.",
-  "readOnlyNotice": "Read-only: only administrators can create or edit experiences.",
+  "newDescription": "Only the name is needed to save a draft. Nothing appears on the site before you publish.",
   "types": {
     "EXCURSION": "Excursion",
-    "TOUR": "Tour"
+    "TOUR": "Trek"
   },
   "status": {
-    "published": "Published",
     "draft": "Draft"
   },
-  "filters": {
-    "searchPlaceholder": "Search by title…",
+  "list": {
+    "add": "New experience",
+    "readOnly": "Read-only: only administrators can create or edit experiences.",
+    "search": "Search by name…",
     "type": "Type",
     "allTypes": "All types",
-    "status": "Status",
-    "allStatuses": "All statuses"
-  },
-  "sort": {
-    "website": "Website order",
-    "recent": "Newest",
-    "oldest": "Oldest",
-    "title": "Title (A → Z)",
-    "priceAsc": "Price: low to high",
-    "priceDesc": "Price: high to low"
-  },
-  "card": {
-    "from": "From",
-    "noPrice": "Price not set",
-    "noImage": "No image",
-    "photos_one": "{{count}} photo",
-    "photos_other": "{{count}} photos",
-    "actionsFor": "Actions for {{title}}",
+    "state": "State",
+    "allStates": "All states",
+    "draft": "Drafts",
+    "online": "Online",
+    "sort": {
+      "website": "Website order",
+      "recent": "Newest",
+      "oldest": "Oldest",
+      "name": "Name (A → Z)"
+    },
+    "groups": {
+      "TOUR": "Treks",
+      "EXCURSION": "Excursions"
+    },
     "days_one": "{{count}} day",
-    "days_other": "{{count}} days"
-  },
-  "actions": {
-    "edit": "Edit",
-    "publish": "Publish",
-    "unpublish": "Unpublish",
-    "delete": "Delete"
-  },
-  "empty": {
-    "title": "No experiences",
-    "description": "Create your first excursion or tour.",
-    "readOnlyDescription": "No experience has been created yet."
-  },
-  "delete": {
-    "title": "Delete “{{title}}”?",
-    "description": "The experience will be permanently deleted and linked testimonials will become general testimonials. Image files stay on the server.",
-    "inUse": "This experience has bookings and cannot be deleted. Unpublish it instead."
-  },
-  "toasts": {
-    "created": "Experience created",
-    "updated": "Experience updated",
-    "deleted": "Experience deleted",
-    "published": "Experience published",
-    "unpublished": "Experience unpublished",
-    "slugConflict": "This slug is already used by another experience."
-  },
-  "form": {
-    "sections": {
-      "general": "General information",
-      "generalDescription": "What visitors read first.",
-      "pricing": "Price",
-      "pricingDescription": "Price per person in dirhams. The website shows the lowest one as a “from” price.",
-      "gallery": "Image gallery",
-      "galleryDescription": "Photos of the experience, in display order.",
-      "cover": "Cover photo",
-      "coverDescription": "The first photo of the gallery: it illustrates the lists, the page's banner and, by default, shared links.",
-      "publication": "Publication",
-      "publicationDescription": "An unpublished experience stays hidden on the website.",
-      "length": "Length",
-      "lengthDescription": "Tours are grouped by length on the website.",
-      "program": "Program",
-      "programDescription": "Shown on the experience card of the website.",
-      "practical": "Practical details",
-      "practicalDescription": "Level and starting point shown on the card."
+    "days_other": "{{count}} days",
+    "featured": "Featured on the home page",
+    "missing": "Missing before publishing: {{list}}.",
+    "incomplete": "Texts incomplete {{list}}.",
+    "needs": {
+      "title": "the name in English",
+      "description": "the description in English",
+      "shortDescription": "a longer description in English",
+      "images": "a photo"
     },
-    "fields": {
-      "title": "Title",
-      "titlePlaceholder": "e.g. Ouirgane – Imlil excursion",
-      "type": "Type",
-      "typePlaceholder": "Choose a type",
-      "description": "Description",
-      "descriptionPlaceholder": "Describe the programme, highlights, difficulty…",
-      "priceFrom": "Price from (MAD)",
-      "priceFromHint": "Whole amount in dirhams. 0: price not set.",
-      "published": "Publish on the website",
-      "publishedHint": "The page becomes visible as soon as it is saved.",
-      "descriptionHint": "Summary shown on the website card.",
-      "pricing": "Price by group size",
-      "pricingHint": "One row per group size (e.g. 1 to 1 person, 2 to 15 people). Leave empty for a single price.",
-      "tierFrom": "From (people)",
-      "tierTo": "To (people)",
-      "tierPrice": "Price / person (MAD)",
-      "addTier": "Add a group size",
-      "removeTier": "Remove group size {{index}}",
-      "priceFromDerived": "“From” price (lowest of the tiers):",
-      "childrenDiscount": "Children discount",
-      "childrenDiscountHint": "Shows “Under 6 free. Ages 6 to 12 half price.”",
-      "days": "Number of days",
-      "featured": "Feature",
-      "featuredHint": "The first two featured excursions are shown large on the home page.",
-      "sortOrder": "Display order",
-      "sortOrderHint": "Lower numbers come first on the website.",
-      "level": "Level",
-      "startPoint": "Starting point",
-      "startPointHint": "Shown as “Starts: …” on the website.",
-      "startPointPlaceholder": "e.g. Ouirgane",
-      "formulas": "Options to choose from",
-      "formulasHint": "One line per option (e.g. “2-hour ride”). Visitors choose one and it goes with their request. Empty: no choice.",
-      "itinerary": "Day by day",
-      "itineraryHint": "One line per day. For a one-day trip: one line per step, written as “Title: text”.",
-      "included": "What is included",
-      "includedHint": "One sentence, or one line per item.",
-      "extras": "Optional services",
-      "extrasHint": "Services offered on request, one per line.",
-      "notIncluded": "What is not included",
-      "notIncludedHint": "One item per line. Empty: the website shows its usual text.",
-      "details": "Other sections",
-      "detailsHint": "An empty line separates the sections. The first line is the title; the next ones make a paragraph or a list.",
-      "imageAlt": "Alt text of the first image",
-      "imageAltHint": "Describes the photo for screen readers.",
-      "imagePosition": "Focal point",
-      "imagePositionHint": "Click on the whole photo: this point stays visible when it is cropped."
+    "actions": {
+      "label": "Actions for {{name}}",
+      "edit": "Edit",
+      "feature": "Feature",
+      "unfeature": "Stop featuring",
+      "copy": "Duplicate",
+      "delete": "Delete"
     },
-    "removedFilesNotice": "Removed images are no longer displayed, but their files stay on the server.",
-    "ogFallback": "the first gallery image",
-    "focalPoint": {
-      "label": "Focal point: {{x}}% across, {{y}}% down. Use the arrow keys to move it.",
-      "card": "Preview in the lists",
-      "banner": "Preview as a banner"
+    "questions": {
+      "publish": "Publish “{{name}}”?",
+      "unpublish": "Take “{{name}}” offline?",
+      "delete": "Delete “{{name}}”?",
+      "notReady": "“{{name}}” is not ready to be published",
+      "open": "Open the form"
     },
-    "submitCreate": "Create experience",
-    "submitEdit": "Save changes",
-    "translations": {
-      "notice": "The other tabs hold the English texts, the site's default language. Here are their French (/fr pages) and Spanish (/es pages) versions. An empty field shows the English text, repeated in grey.",
-      "fr": "French",
-      "frDescription": "Texts of the experience page on /fr.",
-      "es": "Spanish",
-      "esDescription": "Texts of the experience page on /es.",
-      "lineByLineHint": "One line for each line of the English text, in the same order."
+    "deleteNote": "Its page and its map will disappear. The reviews linked to it will become general reviews.",
+    "inUse": "This experience has bookings, or a review written with a personal link, and cannot be deleted. Take it offline instead.",
+    "copying": "Copying…",
+    "empty": {
+      "title": "No experiences",
+      "description": "Create your first excursion or trek.",
+      "readOnly": "No experience has been created yet."
     }
   },
-  "levels": {
-    "0": "Not shown",
-    "1": "Easy",
-    "2": "Gentle climbs",
-    "3": "A full mountain effort",
-    "4": "Demanding"
+  "toasts": {
+    "updated": "Changes published",
+    "deleted": "Experience deleted",
+    "published": "Experience published",
+    "unpublished": "Experience taken offline",
+    "copied": "Copy saved as a draft",
+    "featured": "It now comes first on the home page",
+    "unfeatured": "It is no longer featured on the home page",
+    "draftSaved": "Draft saved",
+    "notReady": "Complete the highlighted fields before publishing."
   },
-  "viewOnSite": "View on website",
-  "map": {
-    "title": "Map & Itinerary",
-    "description": "Places and routes of “Explore your journey”, under the programme. The text programme stays in the Program tab.",
-    "recentre": "Recentre",
-    "invalid": "The map has errors.",
-    "problem": "Stop {{number}}: {{message}}",
-    "statuses": {
-      "DRAFT": "Draft",
-      "REVIEW": "To review",
-      "VERIFIED": "Verified"
+  "form": {
+    "nameFirst": "Give the experience a name to save it.",
+    "mapInvalid_one": "Route: {{count}} point to correct.",
+    "mapInvalid_other": "Route: {{count}} points to correct.",
+    "viewPage": "View the page",
+    "steps": {
+      "label": "Steps of the form",
+      "essentials": "The essentials",
+      "route": "The route",
+      "review": "Check and publish"
     },
-    "roles": {
-      "start": "Start",
-      "stop": "Stop",
-      "end": "Finish"
+    "state": {
+      "draft": "Draft",
+      "online": "Online",
+      "unsaved": "Unsaved changes",
+      "saving": "Saving…",
+      "saved": "Everything is saved"
     },
-    "modes": {
-      "car": "By car",
-      "walk": "On foot",
-      "horse": "On horseback"
+    "actions": {
+      "saveDraft": "Save draft",
+      "continue": "Continue",
+      "publish": "Publish",
+      "publishChanges": "Publish changes",
+      "publishAndLeave": "Publish and leave",
+      "unpublish": "Take offline"
     },
-    "google": {
-      "title": "Google My Maps",
-      "description": "When a link is set, the website shows this map instead of the one drawn below.",
-      "label": "Map link",
-      "hint": "In Google My Maps: Share, then copy the link. The map must be visible to everyone. Empty: the map below is used.",
-      "invalid": "Paste a Google My Maps link (google.com/maps/d/…mid=…)."
-    },
-    "publication": {
-      "title": "Publication of the map",
-      "description": "Independent from the publication of the experience.",
-      "status": "Status",
-      "visible": "Show the map on the website",
-      "visibleHint": "A draft is never shown. Visitors only see the verified places and routes."
-    },
-    "preview": {
-      "toggle": "Visitor preview",
-      "summary": "Visitors will see {{places}} place(s) and {{routes}} route(s).",
-      "illustrative": "“Illustrative itinerary” will be shown: part of the way is not verified."
-    },
-    "canvas": {
-      "hint": "Drag a marker to move it. Click on the map to place a stop that has no position yet. White marker or pale route: still to be checked.",
-      "basemap": "The background map is not available: markers and routes can still be edited.",
-      "map": "This browser cannot show the map: type the coordinates and import the routes."
-    },
-    "stops": {
-      "title": "Stops",
-      "description": "In the order of the route. Choose a stop to edit it.",
-      "unnamed": "Unnamed",
-      "day": "Day {{day}}",
-      "placeVerified": "place verified",
-      "placeToCheck": "place to check",
-      "placeMissing": "no position",
-      "routeVerified": "route verified",
-      "routeToCheck": "route to check",
-      "routeMissing": "no route",
-      "moveUp": "Move {{name}} up",
-      "moveDown": "Move {{name}} down",
-      "remove": "Delete {{name}}",
-      "add": "Add a stop",
-      "addAfter": "Add a stop after this one"
-    },
-    "search": {
-      "label": "Find a place",
-      "hint": "OpenStreetMap search (Nominatim), © OpenStreetMap contributors. One search at a time, on request.",
-      "placeholder": "e.g. Tizi Oussem",
-      "action": "Search",
-      "results": "Places found",
-      "empty": "No place found. Put the marker on the map or type its coordinates.",
-      "failed": "The search is not responding. Put the marker on the map or type its coordinates."
+    "unreadable": {
+      "map": "The saved map could not be read. It stays in place until you create a new one.",
+      "translations": "Some of the French or Spanish texts could not be read. They stay in place until you change the texts in these languages."
     },
     "fields": {
-      "title": "Stop {{number}}",
-      "titleDescription": "Texts in English (EN), then in French and Spanish. An empty field shows the English one.",
-      "language": "Language of the texts",
-      "name": "Name of the place",
+      "title": "Experience name",
       "description": "Description",
-      "role": "Role",
-      "day": "Day",
-      "altitude": "Altitude (m)",
-      "coordinates": "Coordinates (latitude, longitude)",
-      "coordinatesHint": "You can paste them from Google Maps.",
-      "coordinatesError": "Two numbers expected, e.g. 31.13682, -7.92076.",
-      "verified": "Place verified",
-      "verifiedHint": "Tick it once the position is checked. Otherwise the place stays in the list, without a marker.",
-      "photo": "Photo",
-      "photoHint": "A photo of the Images tab.",
-      "noPhoto": "No photo",
-      "photoNumber": "Photo {{number}}",
-      "otherPhoto": "Website photo",
-      "source": "Source and notes",
-      "sourceHint": "For the team: never shown on the website."
+      "photos": "Photos",
+      "level": "Difficulty",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "highlights": "Highlights",
+      "guideTip": "Guide's tip",
+      "destinations": "Destinations",
+      "faq": "Questions and answers",
+      "details": "Other sections",
+      "formulas": "Options to choose from",
+      "extras": "Paid options",
+      "itinerary": "Programme",
+      "startPoint": "Meeting point",
+      "endPoint": "End of the trip",
+      "metaTitle": "Title in Google",
+      "metaDescription": "Text in Google"
     },
-    "leg": {
-      "title": "Way to this stop",
-      "description": "From “{{from}}” to “{{to}}”.",
-      "mode": "Way of travelling",
-      "noRoute": "No route: the map does not link the two stops.",
-      "points_one": "Route of {{count}} point.",
-      "points_other": "Route of {{count}} points.",
-      "import": "Import a GPX or GeoJSON",
-      "importHint": "The file may cover the whole day: only the part between the two stops is kept.",
-      "draw": "Draw the route",
-      "edit": "Edit the route",
-      "finish": "Finish the route",
-      "clear": "Delete the route",
-      "editHint": "Click on the map to add a point, drag it to move it, double-click on it to remove it.",
-      "fileSource": "File {{name}}",
-      "verified": "Route verified",
-      "verifiedHint": "Tick it if the route really follows the path and fits the activity. Otherwise it is not shown.",
-      "distanceKm": "Distance (km)",
-      "durationMin": "Duration (min)",
-      "ascentM": "Climb (m)",
-      "descentM": "Descent (m)"
+    "name": {
+      "placeholder": "E.g. Lake Ifni in 3 days",
+      "reuse": "Use “{{name}}”",
+      "sameAddress": "The address of the page does not change: {{path}}"
     },
-    "errors": {
-      "nameMissing": "the name is required.",
-      "outside": "the coordinates are outside Morocco (latitude, then longitude).",
-      "positionMissing": "a verified place needs a position.",
-      "startFirst": "the start must be the first stop.",
-      "endLast": "the finish must be the last stop.",
-      "dayOrder": "the days must follow each other.",
-      "dayTooLate": "this day is after the end of the experience.",
-      "routeMissing": "a verified route must have a route.",
-      "routeStraight": "a verified route cannot be a straight line: follow the path.",
-      "routeGap": "the route does not reach both stops (2 km apart at most).",
-      "invalid": "a value is invalid."
+    "type": {
+      "label": "What do you offer?",
+      "EXCURSION": "A day excursion",
+      "TOUR": "A trek of several days"
     },
-    "fileErrors": {
-      "size": "File too large (10 MB at most).",
-      "format": "Unreadable file: a GPX or GeoJSON is expected.",
-      "empty": "This file has no route.",
-      "outside": "This route leaves Morocco, or its coordinates are swapped.",
-      "gap": "This route has a jump of more than 2 km: export a continuous one."
+    "days": {
+      "label": "Number of days",
+      "less": "One day less",
+      "more": "One day more",
+      "value_one": "{{count}} day",
+      "value_other": "{{count}} days",
+      "moved_one": "The text and the places of day {{days}} are now at the end of day {{to}}.",
+      "moved_other": "The texts and the places of days {{days}} are now at the end of day {{to}}.",
+      "movedToOne_one": "The text and the places of day {{days}} are now at the end of the day.",
+      "movedToOne_other": "The texts and the places of days {{days}} are now at the end of the day."
+    },
+    "hints": {
+      "description": "Shown under the title and in the lists. Its beginning is also the text in Google.",
+      "notIncluded": "If you leave it empty, the site shows: “{{usual}}”"
+    },
+    "photos": {
+      "hint": "The first one is the main photo.",
+      "description": "Description of the photo",
+      "descriptionIn": "Description of the photo {{language}}",
+      "frame": "Frame the main photo",
+      "frameHint": "The site shows this photo wide. If it is tall or square, its edges are cut: choose on the photo the spot that must stay visible.",
+      "suggest": "Suggest the descriptions"
+    },
+    "focalPoint": {
+      "label": "Spot always visible: {{x}}% from the left and {{y}}% from the top. The arrow keys move it.",
+      "result": "On the site"
+    },
+    "levels": {
+      "none": "Not specified",
+      "0": "The page says nothing about the difficulty.",
+      "1": "2 to 4 hours of walking a day, little climbing, good paths.",
+      "2": "4 to 6 hours of walking a day, steady climbs.",
+      "3": "5 to 7 hours of walking a day, long climbs, paths that can be stony.",
+      "4": "7 hours of walking or more, steep climbs or altitude: you need to be well trained."
+    },
+    "optional": {
+      "title": "To enrich the page (optional)",
+      "highlights": "What travellers will remember, in a few lines.",
+      "guideTip": "A tip from your guide, in one or two sentences.",
+      "destinations": "The places where this experience happens.",
+      "faq": "What travellers often ask you.",
+      "details": "Equipment, safety, conditions… Each section has a title and a text.",
+      "formulas": "Durations or variants: visitors choose one when they book.",
+      "extras": "What travellers can add, at an extra cost."
+    },
+    "labels": {
+      "highlights": "The highlights of this experience",
+      "guideTip": "The tip from your guide",
+      "destinations": "Choose one or more destinations",
+      "faq": "Travellers' questions",
+      "details": "Your sections, in the order of the page",
+      "formulas": "Your options, in the order of the page",
+      "extras": "Your paid options"
+    },
+    "suggestQuestions": "Suggest questions",
+    "destinations": {
+      "none": "No destinations yet.",
+      "create": "Create a destination"
+    },
+    "sections": {
+      "number": "Section {{number}}",
+      "add": "Add a section",
+      "title": "Title",
+      "titlePlaceholder": "E.g. Equipment",
+      "text": "Text",
+      "textHint": "A paragraph, or one item per line for a list.",
+      "noText": "Without a text, this section will not be shown.",
+      "noTitle": "Without a title, the first line of the text becomes the title."
+    },
+    "choices": {
+      "hint": "Each row is one option, the same in the three languages.",
+      "number": "Option {{number}}",
+      "add": "Add an option",
+      "placeholder": "E.g. Half a day"
+    },
+    "rows": {
+      "up": "Move up: {{name}}",
+      "down": "Move down: {{name}}",
+      "remove": "Delete: {{name}}",
+      "moved": "{{name}}: moved to position {{number}}.",
+      "removed": "Row deleted.",
+      "undo": "Undo",
+      "full": "{{max}} at most."
+    },
+    "advanced": {
+      "title": "Advanced options",
+      "hint": "Address of the page, sharing photo, home page, internal prices."
+    },
+    "address": {
+      "label": "Address of the page",
+      "automatic": "Leave it empty: the address is made from the name.",
+      "draft": "It follows the name of the experience until it is first published.",
+      "online": "If you change it, the former address will automatically lead to the new one.",
+      "willChange": "The address will change from {{from}} to {{to}}. The former address will automatically lead to the new one."
+    },
+    "sharePhoto": {
+      "label": "Sharing photo",
+      "hint": "Shown when the page is shared, on WhatsApp for example. If you choose none, it is the first photo."
+    },
+    "featured": {
+      "label": "Feature on the home page",
+      "hint": "Featured experiences come first on the home page.",
+      "others": "Already featured: {{names}}.",
+      "noOther": "No other one is featured for now."
+    },
+    "place": {
+      "label": "Place in the lists",
+      "TOUR": "{{place}} of {{total}} among the treks.",
+      "EXCURSION": "{{place}} of {{total}} among the excursions.",
+      "new": "A new experience takes the last place.",
+      "change": "The order is changed in the list of experiences"
+    },
+    "prices": {
+      "label": "Internal prices",
+      "hint": "For the team: never shown on the site.",
+      "number": "Price {{number}}",
+      "add": "Add a price by group size",
+      "minPeople": "From (people)",
+      "maxPeople": "To (people)",
+      "price": "Price per person (MAD)",
+      "unfinished": "Fill in the three boxes: otherwise, this row will not be saved.",
+      "single": "Single price per person (MAD)",
+      "children": "Children's discount",
+      "childrenHint": "Under 6 free, 6 to 12 half price."
+    }
+  },
+  "languages": {
+    "name": {
+      "en": "English",
+      "fr": "French",
+      "es": "Spanish"
+    },
+    "in": {
+      "en": "in English",
+      "fr": "in French",
+      "es": "in Spanish"
+    },
+    "version": {
+      "en": "English version",
+      "fr": "French version",
+      "es": "Spanish version"
+    }
+  },
+  "recap": {
+    "noType": "Type not chosen yet",
+    "excursion": "Day excursion",
+    "trek_one": "{{count}}-day trek",
+    "trek_other": "{{count}}-day trek",
+    "route": "from {{start}} to {{end}}",
+    "routeFromVowel": "from {{start}} to {{end}}",
+    "start": "start: {{start}}",
+    "photos_zero": "no photo",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos"
+  },
+  "review": {
+    "title": "Before publishing",
+    "titleOnline": "Your page",
+    "preview": "Preview of the page",
+    "previewHint": "What your visitors will see, with your unsaved changes.",
+    "translations": "Other languages",
+    "translationsHint": "Your text and its translations, side by side.",
+    "suggestTranslation": "Suggest the translation",
+    "search": "Google result",
+    "searchHint": "Made from the name and the description. You can write something else.",
+    "searchEmpty": "The result appears as soon as the page has a name.",
+    "suggestSearch": "Suggest a title and a text"
+  },
+  "questions": {
+    "publish": {
+      "title": "Publish this page?",
+      "description": "Everyone will be able to see it."
+    },
+    "unpublish": {
+      "title": "Take this page offline?",
+      "description": "Your texts and your photos are kept."
+    },
+    "address": {
+      "title": "Change the address of the page?",
+      "change": "Change the address",
+      "keep": "Keep the current address"
+    }
+  },
+  "checks": {
+    "type": "Choose a day excursion or a trek of several days.",
+    "title": "Write the name in English: it is the site's reference language.",
+    "description": "Write the description in English: it is the site's reference language.",
+    "shortDescription": "The description in English is too short: write at least one sentence.",
+    "images": "Add at least one photo.",
+    "address": "This address leads to another page of the site. Choose another one.",
+    "sameName": "The English name is the same as the {{language}} one. Is that intended?",
+    "programme": "The programme of the day has no text yet.",
+    "days_one": "Day {{days}} has no text yet.",
+    "days_other": "Days {{days}} have no text yet.",
+    "included": "Say what is included: it is one of the first things travellers ask.",
+    "level": "Add the difficulty: it helps people choose.",
+    "noPlace": "The page will have no map: it takes two confirmed places, or a path.",
+    "unconfirmed_one": "{{count}} place is not confirmed: it will not appear on the map.",
+    "unconfirmed_other": "{{count}} places are not confirmed: they will not appear on the map.",
+    "hiddenMap": "The map is hidden: visitors will not see it.",
+    "destination": "No destination chosen: the page will not appear in any destination.",
+    "alts_one": "{{count}} photo without a description in {{language}}.",
+    "alts_other": "{{count}} photos without a description in {{language}}.",
+    "sections": "The section “{{title}}” has no text in {{language}}: it will not be shown.",
+    "answers": "Question {{number}} is not finished in {{language}}: it will not be shown.",
+    "prices": "An internal price is not finished: it will not be saved.",
+    "language_one": "{{version}}: {{count}} text to write. Until then, the page shows it in English and does not appear in Google in {{language}}.",
+    "language_other": "{{version}}: {{count}} texts to write. Until then, the page shows them in English and does not appear in Google in {{language}}.",
+    "translation_one": "{{version}}: {{count}} text to write. Until then, the page shows it in English.",
+    "translation_other": "{{version}}: {{count}} texts to write. Until then, the page shows them in English.",
+    "languageUntold_one": "{{version}}: {{count}} text to write. Until then, the page does not show it and does not appear in Google in {{language}}.",
+    "languageUntold_other": "{{version}}: {{count}} texts to write. Until then, the page only shows the ones that exist in English and does not appear in Google in {{language}}.",
+    "translationUntold_one": "{{version}}: {{count}} text to write. Until then, the page does not show it.",
+    "translationUntold_other": "{{version}}: {{count}} texts to write. Until then, the page only shows the ones that exist in English.",
+    "english_one": "{{version}}: {{count}} text to write. Until then, the page in English does not show it.",
+    "english_other": "{{version}}: {{count}} texts to write. Until then, the page in English does not show them.",
+    "done": {
+      "type": "Type of experience",
+      "title": "Name in English",
+      "description": "Description in English",
+      "images": "Photos",
+      "programme": "Programme of the day",
+      "days": "Text of each day",
+      "included": "What is included",
+      "level": "Difficulty",
+      "noPlace": "Map of the route",
+      "destination": "Destinations",
+      "alts": "Description of the photos",
+      "translation": "{{version}}"
     }
   }
 }

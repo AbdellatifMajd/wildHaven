@@ -17,15 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteNotFound() {
   const { locale, dict } = await getI18n();
   return (
-    <main className="section notfound">
-      <p className="eyebrow">{dict.notFound.eyebrow}</p>
-      <h1 className="title-center">
+    <main id="content" className="notfound">
+      <h1 className="display">
         <Rich text={dict.notFound.title} />
       </h1>
-      <p className="lede-center">{dict.notFound.text}</p>
-      <Link className="pill pill-dark" href={localePath(locale, "/")}>
-        {dict.notFound.back}
-      </Link>
+      <p className="lead">{dict.notFound.text}</p>
+      <div className="actions">
+        <Link className="pill pill-dark" href={localePath(locale, "/treks")}>
+          {dict.home.seeTreks}
+        </Link>
+        <Link className="pill pill-outline" href={localePath(locale, "/")}>
+          {dict.notFound.back}
+        </Link>
+      </div>
     </main>
   );
 }

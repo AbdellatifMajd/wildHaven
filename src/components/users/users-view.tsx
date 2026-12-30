@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Pencil, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -25,12 +24,12 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { ALL, TABLE_PAGE_SIZES, useListControls } from "@/hooks/use-list-controls";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useDeleteUserMutation, useGetUsersQuery } from "@/store/api/users-api";
-import { ROLES, type UserDTO } from "@/types/entities";
+import type { UserDTO } from "@/types/entities";
 import { initials } from "@/utils/text";
-import { userListConfig, type UserFilters, type UserSortKey } from "./list-config";
+import { GIVEN_ROLES, userListConfig, type UserFilters, type UserSortKey } from "./list-config";
 import { UserFormDialog } from "./user-form-dialog";
 
-/** ADMIN only (also enforced by the API on /api/admin/users/:id, see the README). */
+/** The accounts of the dashboard, for the administrators. */
 export function UsersView() {
   return (
     <RoleGuard permission="users.manage">
@@ -49,36 +48,22 @@ function UsersContent() {
   const { data, isLoading, isError, refetch } = useGetUsersQuery();
   const list = useListControls(data, userListConfig);
   const deletion = useDialogTarget<UserDTO>();
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<UserDTO | null>(null);
+  /** Null: a new account. */
+  const edition = useDialogTarget<UserDTO | null>();
   const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
 
   const adminCount = (data ?? []).filter((user) => user.role === "ADMIN").length;
   const isSelf = (user: UserDTO) => user.id === currentUser?.id;
   const isLastAdmin = (user: UserDTO) => user.role === "ADMIN" && adminCount <= 1;
 
-  // UI safeguards: the backend does not prevent these (see README-DASHBOARD.md).
-  const roleLockReason = (user: UserDTO | null) => {
-    if (!user) return null;
-    if (isSelf(user)) return t("form.selfRoleLocked");
-    if (isLastAdmin(user)) return t("form.lastAdminLocked");
-    return null;
+  const roleLockOf = (user: UserDTO) => {
+    if (isLastAdmin(user)) return t("form.lastAdmin");
+    return isSelf(user) ? t("form.ownRole") : null;
   };
 
-  const deleteLockReason = (user: UserDTO) => {
-    if (isSelf(user)) return t("delete.selfLocked");
-    if (isLastAdmin(user)) return t("delete.lastAdminLocked");
-    return null;
-  };
-
-  const openForm = (user: UserDTO | null) => {
-    setEditing(user);
-    setFormOpen(true);
-  };
-
-  const requestDelete = (user: UserDTO) => {
-    const reason = deleteLockReason(user);
-    if (reason) toast.error(reason);
+  const askToDelete = (user: UserDTO) => {
+    if (isLastAdmin(user)) toast.error(t("delete.lastAdmin"));
+    else if (isSelf(user)) toast.error(t("delete.self"));
     else deletion.show(user);
   };
 
@@ -144,16 +129,16 @@ function UsersContent() {
       className: "w-10 text-right",
       cell: (user) => (
         <RowActions
-          label={t("actions.actionsFor", { name: user.name })}
+          label={t("actions.label", { name: user.name })}
           actions={[
-            { key: "edit", label: t("actions.edit"), icon: Pencil, onSelect: () => openForm(user) },
+            { key: "edit", label: t("actions.edit"), icon: Pencil, onSelect: () => edition.show(user) },
             {
               key: "delete",
               label: t("actions.delete"),
               icon: Trash2,
               destructive: true,
               separated: true,
-              onSelect: () => requestDelete(user),
+              onSelect: () => askToDelete(user),
             },
           ]}
         />
@@ -167,7 +152,7 @@ function UsersContent() {
         title={t("title")}
         description={t("description")}
         actions={
-          <CreateButton onClick={() => openForm(null)} label={t("addButton")} />
+          <CreateButton onClick={() => edition.show(null)} label={t("add")} />
         }
       />
 
@@ -188,7 +173,7 @@ function UsersContent() {
             onValueChange={(value) => list.setFilter("role", value)}
             options={[
               { value: ALL, label: t("filters.allRoles") },
-              ...ROLES.map((role) => ({ value: role, label: tc(`roles.${role}`) })),
+              ...GIVEN_ROLES.map((role) => ({ value: role, label: tc(`roles.${role}`) })),
             ]}
           />
         }
@@ -225,10 +210,11 @@ function UsersContent() {
       </CollectionState>
 
       <UserFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        user={editing}
-        roleLockReason={roleLockReason(editing)}
+        open={edition.open}
+        onClose={edition.close}
+        user={edition.target}
+        isSelf={!!edition.target && isSelf(edition.target)}
+        roleLock={edition.target && roleLockOf(edition.target)}
       />
 
       <ConfirmDeleteDialog

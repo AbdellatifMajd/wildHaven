@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
+import { useReturnFocus } from "@/hooks/use-return-focus";
 import { cn } from "@/utils/cn";
 import { MODAL_ANIMATION, MODAL_OVERLAY, MODAL_PANEL } from "./layers";
 
@@ -12,8 +13,11 @@ function AlertDialog(props: React.ComponentProps<typeof AlertDialogPrimitive.Roo
 /** Same layering as Dialog: opaque panel and overlay as two distinct sibling layers. */
 function AlertDialogContent({
   className,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  const returnFocus = useReturnFocus(onOpenAutoFocus);
+
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay
@@ -28,6 +32,7 @@ function AlertDialogContent({
           "max-w-[420px]",
           className,
         )}
+        {...returnFocus}
         {...props}
       />
     </AlertDialogPrimitive.Portal>
@@ -38,7 +43,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn("flex min-h-0 flex-col gap-1.5 overflow-y-auto px-5 pt-5 pb-4", className)}
+      className={cn("relative flex min-h-0 flex-col gap-1.5 overflow-y-auto px-5 pt-5 pb-4", className)}
       {...props}
     />
   );
@@ -49,7 +54,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-5 py-3 max-sm:[&>button]:flex-1",
+        "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-5 py-3 max-sm:[&>button]:flex-auto",
         className,
       )}
       {...props}

@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { AdminShellSkeleton } from "@/components/shared/skeletons";
 import { ErrorState } from "@/components/shared/states";
+import { hasCopies } from "@/hooks/draft-copy";
 import { useLogout } from "@/hooks/use-logout";
 import { useGetMeQuery } from "@/store/api/auth-api";
 import type { Role } from "@/types/entities";
@@ -32,10 +33,16 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const expired = sessionInvalid && user !== undefined;
 
   useEffect(() => {
-    if (!sessionInvalid) return;
-    if (expired) toast.info(t("toasts.sessionExpired"));
-    router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [sessionInvalid, expired, pathname, router, t]);
+    if (!expired) return;
+    // One sentence instead of those of the requests that have just been refused.
+    toast.dismiss();
+    toast.info(t(hasCopies() ? "errors.sessionKept" : "errors.UNAUTHORIZED"), { id: "session" });
+  }, [expired, t]);
+
+  // Again when the page that was asked meanwhile arrives: the sign-in comes back to that one.
+  useEffect(() => {
+    if (sessionInvalid) router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
+  }, [sessionInvalid, pathname, router]);
 
   if (isLoading || sessionInvalid) return <AdminShellSkeleton />;
 

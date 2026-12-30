@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import type { BlogStatus, BookingStatus, TestimonialStatus } from "@/types/entities";
+import type { BookingStatus } from "@/types/entities";
 import { cn } from "@/utils/cn";
 
 export type StatusTone = "success" | "warning" | "danger" | "neutral";
@@ -31,16 +31,6 @@ export const BOOKING_TONES: Record<BookingStatus, StatusTone> = {
   PENDING: "warning",
   CONFIRMED: "success",
   CANCELLED: "danger",
-};
-
-export const BLOG_TONES: Record<BlogStatus, StatusTone> = {
-  DRAFT: "neutral",
-  PUBLISHED: "success",
-};
-
-export const TESTIMONIAL_TONES: Record<TestimonialStatus, StatusTone> = {
-  PENDING: "warning",
-  APPROVED: "success",
 };
 
 export const publicationTone = (published: boolean): StatusTone =>

@@ -8,7 +8,8 @@ import { imageSchema, pendingUpload, type PendingUpload } from "@/lib/storage";
  * - `imageOrder`: the whole gallery in its final order, a JSON array of stored paths and of
  *   "file:<n>" for the n-th new file. A creation may leave it out: files keep their order;
  * - `ogImage`: a file replaces the share image, "" removes it, absent leaves it as it is;
- * - `map`: JSON, where the `image` of a stop may also be "file:<n>";
+ * - `map`: JSON, where the `image` of a stop may also be "file:<n>", like the paths of
+ *   `imageAlts`;
  * - every other field as text (arrays and objects as JSON). Absent: unchanged.
  */
 const filesSchema = z.object({
@@ -52,14 +53,18 @@ export function readExperienceForm(form: FormData, { isUpdate = false } = {}) {
   });
   const files = images.map((file) => pendingUpload(file, "experiences"));
   const share = ogImage ? [pendingUpload(ogImage, "experiences")] : [];
-  const map = textField(form, "map");
+  const withUrls = (name: string) => {
+    const json = textField(form, name);
+    return json && withFileUrls(json, files);
+  };
 
   return {
     fields: {
       ...Object.fromEntries(
         [...form].filter(([name]) => !FILE_FIELDS.includes(name)).map(([name, value]) => [name, asTyped(value)]),
       ),
-      map: map && withFileUrls(map, files),
+      map: withUrls("map"),
+      imageAlts: withUrls("imageAlts"),
       images: galleryJson(form, files, isUpdate),
       ogImage: ogImage === "" ? null : share[0]?.url,
     },

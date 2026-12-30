@@ -15,14 +15,16 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(EDITOR)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  blogs     Blog[]
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  password       String
+  role           Role     @default(EDITOR)
+  /// Goes up when the password or the role changes: the sessions started before end.
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  blogs          Blog[]
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -43,6 +45,12 @@ model Experience {
   level            Int            @default(0)
   /// "Starts: …" line on the public site.
   startPoint       String?
+  /// Where the trip ends. Empty: not shown.
+  endPoint         String?
+  /// Distance on foot (km) and total climb (m), confirmed by the owner or measured on a
+  /// confirmed track. Null: not shown, never estimated.
+  distanceKm       Float?
+  ascentM          Int?
   /// Day-by-day plan: string[] (one entry per day).
   itinerary        Json?
   /// Price per person by group size: { minPeople, maxPeople, price }[] (MAD).
@@ -59,21 +67,32 @@ model Experience {
   notIncluded      String?        @db.Text
   /// More sections of the trip page: blocks separated by an empty line, title on the first line.
   details          String?        @db.Text
+  /// Strong points, one per line.
+  highlights       String?        @db.Text
+  /// Optional advice, in the guide's own words.
+  guideTip         String?        @db.Text
+  /// Questions of travellers: { question, answer }[].
+  faq              Json?
   images           Json
   /// Alt text and CSS object-position of the first image.
   imageAlt         String?
+  /// Alt texts of the photos by path: { "/uploads/…": { en?, fr?, es? } }.
+  imageAlts        Json?
   imagePosition    String         @default("50% 50%") @db.VarChar(20)
   /// Featured excursions are shown on the home page.
   featured         Boolean        @default(false)
   /// Display order on the public site (ascending).
   sortOrder        Int            @default(0)
   published        Boolean        @default(false)
+  /// First publication: from then on, the slug no longer follows the title.
+  publishedAt      DateTime?
   metaTitle        String?
   metaDescription  String?        @db.VarChar(160)
   ogImage          String?
   /// French and Spanish texts of the public site: { fr?: {...}, es?: {...} } with
-  /// title, description, startPoint, itinerary, formulas, included, extras, notIncluded,
-  /// details, imageAlt, metaTitle, metaDescription. A missing field shows the English one.
+  /// title, description, startPoint, endPoint, itinerary, formulas, included, extras,
+  /// notIncluded, details, highlights, guideTip, faq, imageAlt, metaTitle, metaDescription.
+  /// A missing field shows the English one.
   translations     Json?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -82,6 +101,9 @@ model Experience {
   map              ExperienceMap?
   /// Link of a Google My Maps map: shown on the trip page instead of `map`.
   googleMap        String?        @db.VarChar(300)
+  destinations     Destination[]
+  guides           Blog[]
+  reviewInvites    ReviewInvite[]
 
   @@index([type, published])
   @@index([published, sortOrder])
@@ -108,26 +130,103 @@ model ExperienceMap {
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// A place of the offer (Toubkal, Imlil, Ouirgane…): brings its experiences and guides together.
+model Destination {
+  id              String       @id @default(cuid())
+  name            String
+  slug            String       @unique
+  /// HTML of the dashboard's editor.
+  description     String       @db.LongText
+  /// [longitude, latitude], confirmed on the map. Null: no map.
+  position        Json?
+  images          Json
+  /// Same shape as Experience.imageAlts.
+  imageAlts       Json?
+  /// { question, answer }[].
+  faq             Json?
+  metaTitle       String?
+  metaDescription String?      @db.VarChar(160)
+  /// { fr?: {...}, es?: {...} } with name, description, faq, metaTitle, metaDescription.
+  translations    Json?
+  published       Boolean      @default(false)
+  publishedAt     DateTime?
+  sortOrder       Int          @default(0)
+  experiences     Experience[]
+  guides          Blog[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// A person of the team, shown on the site with their agreement.
+model TeamMember {
+  id             String   @id @default(cuid())
+  name           String
+  /// "Mountain guide", "Cook"…
+  role           String?
+  bio            String?  @db.Text
+  photo          String?
+  /// Codes of the languages spoken: ["ber", "ar", "fr", "en"].
+  languages      Json?
+  /// Real certifications, one per line, as written on the document.
+  certifications String?  @db.Text
+  /// { fr?: {...}, es?: {...} } with role, bio, certifications.
+  translations   Json?
+  /// The person agreed to appear on the site: required to publish.
+  hasConsent     Boolean  @default(false)
+  published      Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  writtenGuides  Blog[]   @relation("GuideWriter")
+  reviewedGuides Blog[]   @relation("GuideReviewer")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 enum BlogStatus {
   DRAFT
   PUBLISHED
 }
 
+/// A travel guide of the public site (/travel-guides).
 model Blog {
-  id              String     @id @default(cuid())
-  title           String
-  slug            String     @unique
-  content         String     @db.LongText
-  coverImage      String?
-  status          BlogStatus @default(DRAFT)
-  publishedAt     DateTime?
-  metaTitle       String?
-  metaDescription String?    @db.VarChar(160)
-  ogImage         String?
-  authorId        String
-  author          User       @relation(fields: [authorId], references: [id])
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  id               String       @id @default(cuid())
+  title            String
+  slug             String       @unique
+  /// Short answer shown at the top of the guide and on its card.
+  summary          String?      @db.Text
+  content          String       @db.LongText
+  coverImage       String?
+  coverAlt         String?
+  /// { question, answer }[].
+  faq              Json?
+  status           BlogStatus   @default(DRAFT)
+  publishedAt      DateTime?
+  metaTitle        String?
+  metaDescription  String?      @db.VarChar(160)
+  ogImage          String?
+  /// { fr?: {...}, es?: {...} } with title, summary, content, coverAlt, faq, metaTitle, metaDescription.
+  translations     Json?
+  /// Dashboard account that created the guide. The site names `writer` and `reviewer`.
+  authorId         String
+  author           User         @relation(fields: [authorId], references: [id])
+  destinationId    String?
+  destination      Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  writerId         String?
+  writer           TeamMember?  @relation("GuideWriter", fields: [writerId], references: [id], onDelete: SetNull)
+  /// Who checked the content, and when.
+  reviewerId       String?
+  reviewer         TeamMember?  @relation("GuideReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewedAt       DateTime?
+  /// Last change of the text itself (`updatedAt` also moves with the other fields).
+  contentUpdatedAt DateTime?
+  experiences      Experience[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   @@index([status, publishedAt])
 }
@@ -140,22 +239,28 @@ enum BookingStatus {
 }
 
 model Booking {
-  id           String        @id @default(cuid())
-  reference    String        @unique
-  date         DateTime      @db.Date
-  adults       Int
-  children     Int           @default(0)
-  fullName     String
-  email        String
-  phone        String        @db.VarChar(20)
-  message      String?       @db.Text
+  id            String         @id @default(cuid())
+  reference     String         @unique
+  date          DateTime       @db.Date
+  adults        Int
+  children      Int            @default(0)
+  fullName      String
+  email         String
+  /// Empty when the visitor gave none.
+  phone         String         @db.VarChar(20)
+  message       String?        @db.Text
   /// The experience's formula chosen by the visitor (its English label).
-  formula      String?
-  status       BookingStatus @default(PENDING)
-  experienceId String
-  experience   Experience    @relation(fields: [experienceId], references: [id])
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  formula       String?
+  /// Language of the page the request was sent from (to answer in it).
+  locale        String?        @db.VarChar(5)
+  /// Private note of the team (a phone call, an agreement…): seen in the dashboard only.
+  teamNote      String?        @db.Text
+  status        BookingStatus  @default(PENDING)
+  experienceId  String
+  experience    Experience     @relation(fields: [experienceId], references: [id])
+  reviewInvites ReviewInvite[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   @@index([status, date])
 }
@@ -166,29 +271,86 @@ enum TestimonialStatus {
   APPROVED
 }
 
+/// How a review reached us: written next to it on the site.
+enum ReviewOrigin {
+  /// Written by the traveller through a personal link sent after the trip.
+  INVITE
+  /// Given to the team (card, message…) and typed in the dashboard.
+  TEAM
+}
+
+/// Why a review is not shown. The rating is never a reason.
+enum ReviewRejection {
+  SPAM
+  OFFENSIVE
+  PERSONAL_DATA
+  OFF_TOPIC
+  NOT_A_CUSTOMER
+  DUPLICATE
+  WITHDRAWN
+}
+
 model Testimonial {
-  id           String            @id @default(cuid())
-  authorName   String
-  country      String?
-  rating       Int
-  content      String            @db.Text
-  status       TestimonialStatus @default(PENDING)
-  experienceId String?
-  experience   Experience?       @relation(fields: [experienceId], references: [id], onDelete: SetNull)
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id                    String            @id @default(cuid())
+  authorName            String
+  country               String?
+  rating                Int
+  content               String            @db.Text
+  status                TestimonialStatus @default(PENDING)
+  experienceId          String?
+  experience            Experience?       @relation(fields: [experienceId], references: [id], onDelete: SetNull)
+  /// Null: before the review links existed.
+  origin                ReviewOrigin?
+  /// Language of the text.
+  locale                String?           @db.VarChar(5)
+  /// Paths of the traveller's photos: string[].
+  photos                Json?
+  inviteId              String?           @unique
+  invite                ReviewInvite?     @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  /// Refused or taken down, and why: `status` stays PENDING.
+  rejectedAt            DateTime?
+  rejectionReason       ReviewRejection?
+  /// The author asked to take the review down (through their link).
+  withdrawalRequestedAt DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
 
   @@index([status])
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Personal link given to a traveller after a trip: one review, without an account. The link
+/// is signed with the server's secret and is not stored.
+model ReviewInvite {
+  id           String       @id @default(cuid())
+  experienceId String
+  experience   Experience   @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  bookingId    String?
+  booking      Booking?     @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  /// Who it is for (first name…): seen in the dashboard only.
+  recipient    String?
+  locale       String       @default("en") @db.VarChar(5)
+  expiresAt    DateTime
+  usedAt       DateTime?
+  revokedAt    DateTime?
+  testimonial  Testimonial?
+  createdAt    DateTime     @default(now())
+
+  @@index([createdAt])
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 model ContactMessage {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  phone     String?  @db.VarChar(20)
-  message   String   @db.Text
-  createdAt DateTime @default(now())
+  id         String    @id @default(cuid())
+  name       String
+  email      String
+  phone      String?   @db.VarChar(20)
+  message    String    @db.Text
+  /// Language of the page the message was sent from (to answer in it).
+  locale     String?   @db.VarChar(5)
+  /// When somebody of the team marked it as answered.
+  answeredAt DateTime?
+  createdAt  DateTime  @default(now())
 
   @@index([createdAt])
 }
@@ -207,6 +369,65 @@ model SiteSettings {
   /// Photo of the "Meals" row of the home page. Null: the site's own photo; empty: no photo.
   mealsImage    String?
   mealsImageAlt String?
+  /// Official pages of the business: { google?, tripadvisor?, instagram?, facebook?, youtube? }.
+  profiles      Json?
+  /// Presentation of the team on the "About" page: { en?, fr?, es? }. Empty: the site's own text.
+  about         Json?
+  /// Registration or licence, as it must be displayed. Empty: not shown.
+  licence       String?
+  /// Who answers for the personal data: { name, address, cndp, hosting }. What is empty is not shown.
+  legal         Json?
 
   updatedAt DateTime @updatedAt
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Daily totals of the public site: nothing about one visitor.
+model AnalyticsCount {
+  day     DateTime @db.Date
+  /// One of ANALYTICS_EVENTS (src/modules/analytics): a text, so that a new event needs no migration.
+  event   String   @db.VarChar(40)
+  /// Id of the experience, destination or guide; "" for the whole site.
+  subject String   @default("")
+  /// ISO country code; "" when unknown.
+  country String   @default("") @db.VarChar(2)
+  count   Int      @default(0)
+
+  @@id([day, event, subject, country])
+}
+
+/// What was counted today, so that nothing is counted twice: hashes that mean nothing once
+/// the day's salt is deleted.
+model AnalyticsSeen {
+  day  DateTime @db.Date
+  hash String   @db.Char(64)
+
+  @@id([day, hash])
+}
+
+model AnalyticsSalt {
+  day  DateTime @id @db.Date
+  salt String   @db.Char(64)
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Calls to the writing assistant, per day (cost control).
+model AssistantUsage {
+  day          DateTime @id @db.Date
+  calls        Int      @default(0)
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Former address of a published page: it leads to the current one with a permanent redirect.
+model FormerSlug {
+  /// "experience", "destination" or "guide".
+  kind      String   @db.VarChar(20)
+  slug      String
+  /// Id of the page now served at another address.
+  targetId  String
+  createdAt DateTime @default(now())
+
+  @@id([kind, slug])
 }

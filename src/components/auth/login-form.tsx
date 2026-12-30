@@ -17,15 +17,12 @@ import { useAppDispatch } from "@/store/hooks";
 import { firstFieldErrors, getApiError } from "@/utils/api-error";
 import { can } from "@/utils/permissions";
 import { clearError, fieldA11y, validateWith, type FieldErrors } from "@/utils/validation";
+import { returnPath } from "./return-path";
 
 const FORM_ID = "login";
 const FIELDS = ["email", "password"] as const;
 
-/** Only internal dashboard paths are accepted as a post-login destination. */
-function nextPath() {
-  const next = new URLSearchParams(window.location.search).get("next");
-  return next && next.startsWith("/admin") && !next.startsWith("//") ? next : HOME_PATH;
-}
+const nextPath = () => returnPath(new URLSearchParams(window.location.search).get("next"), window.location.origin) ?? HOME_PATH;
 
 export function LoginForm() {
   const { t } = useTranslation("auth");
@@ -81,9 +78,8 @@ export function LoginForm() {
       dispatch(baseApi.util.resetApiState());
       router.replace(nextPath());
     } catch (error) {
-      const info = getApiError(error);
-      if (info.code === "VALIDATION_ERROR") setErrors(firstFieldErrors(info.fieldErrors));
-      setFormError(errorMessage(error));
+      setErrors(firstFieldErrors(getApiError(error).fieldErrors));
+      setFormError(errorMessage(error, { TOO_MANY_REQUESTS: t("login.tooMany"), SERVER_ERROR: t("login.serverError") }));
     }
   };
 

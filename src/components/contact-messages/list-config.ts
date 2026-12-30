@@ -1,5 +1,24 @@
 import { ALL, compareDate, compareText, type ListConfig } from "@/hooks/use-list-controls";
 import type { ContactMessageDTO } from "@/types/entities";
+import { excerpt, toLines } from "@/utils/text";
+
+/** Kept in the address of the page (?status=waiting). */
+export const MESSAGE_STATUSES = ["waiting", "answered"] as const;
+export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
+
+export const statusOf = (message: ContactMessageDTO): MessageStatus => (message.answeredAt ? "answered" : "waiting");
+
+/**
+ * A message on one line. The form writes the trip, its address, the date and the people above the
+ * words of the visitor: without the address, those words are seen too.
+ */
+export const summaryOf = ({ message }: ContactMessageDTO, max: number) =>
+  excerpt(
+    toLines(message)
+      .filter((line) => !/^https?:\/\/\S+$/.test(line))
+      .join(" · "),
+    max,
+  );
 
 export type ContactMessageFilters = {
   /** ALL, or a timestamp (ms) computed when the period is chosen. */

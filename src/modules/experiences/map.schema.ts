@@ -1,6 +1,10 @@
 import { z } from "zod";
+import { pointSchema } from "@/modules/shared/content.schema";
 import { distanceKm } from "@/utils/geo";
 import { imagePath } from "@/utils/image-path";
+import { isStraight, MAP_STATUSES, MAX_ROUTE_GAP_KM, MAX_ROUTE_POINTS, MAX_STOPS, ROUTE_KINDS, STOP_ROLES, TRAVEL_MODES } from "./map-kinds";
+
+export * from "./map-kinds";
 
 /**
  * "Map & Itinerary" of an experience: ordered stops, each with the leg that leads to it
@@ -10,36 +14,17 @@ import { imagePath } from "@/utils/image-path";
  * and only draws verified routes (src/components/site/journey/journey.ts).
  */
 
-export const MAP_STATUSES = ["DRAFT", "REVIEW", "VERIFIED"] as const;
-export const TRAVEL_MODES = ["car", "walk", "horse"] as const;
-export const STOP_ROLES = ["start", "stop", "end"] as const;
-
-export type MapStatus = (typeof MAP_STATUSES)[number];
-export type TravelMode = (typeof TRAVEL_MODES)[number];
-export type StopRole = (typeof STOP_ROLES)[number];
-
-export const MAX_STOPS = 80;
-/** Points of one route (the dashboard simplifies longer tracks when it imports them). */
-export const MAX_ROUTE_POINTS = 2000;
-/**
- * A verified route begins and ends this close to its two stops (tracks often start beside a
- * village) and has no straight line longer than this: it follows the ground.
- */
-export const MAX_ROUTE_GAP_KM = 2;
-
-/** Around Morocco: also catches a latitude and a longitude typed the wrong way round. */
-const point = z.tuple(
-  [z.number().min(-18).max(0), z.number().min(20).max(37)],
-  "Coordonnées hors du Maroc : [longitude, latitude] attendu",
-);
-
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 
-const legSchema = z.object({
+export const legSchema = z.object({
   mode: z.enum(TRAVEL_MODES),
-  route: z.array(point).min(2).max(MAX_ROUTE_POINTS).optional(),
+  route: z.array(pointSchema).min(2).max(MAX_ROUTE_POINTS).optional(),
+  /** Unknown for the maps stored before it existed: see `routeKind`. */
+  kind: z.enum(ROUTE_KINDS).optional(),
   verified: z.boolean(),
   source: optionalText(500),
+  /** Shown on the site with a computed route, when the licence of its service asks for it. */
+  credit: optionalText(120),
   // Shown only when filled in: never estimated.
   distanceKm: z.number().positive().max(1000).optional(),
   durationMin: z.number().int().positive().max(10_080).optional(),
@@ -49,14 +34,14 @@ const legSchema = z.object({
 
 const stopTextSchema = z.object({ name: optionalText(120), description: optionalText(1000) });
 
-const stopSchema = z.object({
+export const stopSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,40}$/),
   role: z.enum(STOP_ROLES),
   day: z.number().int().min(1).max(60),
   name: z.string().trim().min(1).max(120),
   description: optionalText(1000),
   translations: z.object({ fr: stopTextSchema.optional(), es: stopTextSchema.optional() }).optional(),
-  position: point.optional(),
+  position: pointSchema.optional(),
   verified: z.boolean(),
   source: optionalText(500),
   altitudeM: z.number().int().min(0).max(9000).optional(),
@@ -67,7 +52,7 @@ const stopSchema = z.object({
 export type MapLeg = z.infer<typeof legSchema>;
 export type MapStop = z.infer<typeof stopSchema>;
 
-/** Why a map is refused. The dashboard translates `reason` (experiences.json: map.errors). */
+/** Why a map is refused. The dashboard translates `reason` (route.json: problems). */
 type Problem = { index: number; field: string; reason: string; message: string };
 
 function stopProblems(stop: MapStop, index: number, stops: readonly MapStop[]): Omit<Problem, "index">[] {
@@ -99,11 +84,6 @@ function stopProblems(stop: MapStop, index: number, stops: readonly MapStop[]): 
     },
   ].filter((problem) => !!problem);
 }
-
-/** Whether a route is, at least in part, a straight line drawn across the mountain. */
-const isStraight = (route: MapLeg["route"]) =>
-  !!route &&
-  (route.length < 3 || route.slice(1).some((point, index) => distanceKm(route[index], point) > MAX_ROUTE_GAP_KM));
 
 /** Whether a verified route goes from the previous stop to this one (true when it cannot be checked). */
 function routeJoins(from: MapStop, to: MapStop) {

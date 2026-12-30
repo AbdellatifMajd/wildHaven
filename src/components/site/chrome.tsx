@@ -1,173 +1,259 @@
-import { Fragment, Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import type { SiteSettingsData } from "@/modules/settings/settings.schema";
 import { telHref, whatsappNumbers, whatsappUrl } from "@/utils/phone";
-import { BRAND, CONDITIONS, NAV } from "./content";
+import { BRAND, NAV } from "./content";
+import { getSections, getSiteSettings, type Sections } from "./data";
 import { bookPath } from "./format";
-import { getDictionary, localePath, type Locale } from "./i18n";
-import { LanguageSwitcher, LanguageSwitcherFallback } from "./language-switcher";
-import { ParallaxHero, StickyNav } from "./motion";
-import { NavLinks, NavLinksFallback } from "./nav-links";
-import { LogoMark, Photo, Rich } from "./parts";
+import { getDictionary, LOCALES, localePath, type Dictionary, type Locale } from "./i18n";
+import { Icon, LogoMark } from "./icon";
+import { Rich } from "./parts";
+import { officialPages } from "./profile-links";
+import { localPlace } from "./seo-text";
+import {
+  BookLink,
+  BookLinkFallback,
+  LanguageLinks,
+  LanguageLinksFallback,
+  NavLinks,
+  NavLinksFallback,
+  type Languages,
+  type NavItem,
+} from "./site-nav";
+import { WhatsappButton } from "./whatsapp";
 
-/** Links on the left, brand in the middle, languages and "Book a trip" on the right (phones: links below). */
-export function SiteHeader({ locale }: { locale: Locale }) {
-  const dict = getDictionary(locale);
+/**
+ * Header, footer and the ways to write to us that every page of the site has. <Suspense> only around
+ * what needs the address of the page: React sends the content of a large boundary hidden, at the end
+ * of the page (src/components/site/data.ts).
+ */
+
+const LANGUAGES = Object.fromEntries(LOCALES.map((locale) => [locale, getDictionary(locale).name])) as Languages;
+
+/** The pages that have something to show (`sections`: null when it is not known). */
+const pagesOf = (dict: Dictionary, sections: Sections | null): NavItem[] =>
+  NAV.filter((item) => !("needs" in item) || sections?.[item.needs]).map(({ key, href }) => ({ href, label: dict.nav[key] }));
+
+async function PageLinks({ locale, menuId }: { locale: Locale; menuId?: string }) {
+  const items = pagesOf(getDictionary(locale), await getSections());
   return (
-    <StickyNav label={dict.nav.main}>
-      <Suspense fallback={<NavLinksFallback locale={locale} />}>
-        <NavLinks locale={locale} />
-      </Suspense>
-      <Link className="brand" href={localePath(locale, "/")} aria-label={dict.nav.homeLabel}>
-        <LogoMark />
-        <span>{BRAND}</span>
-      </Link>
-      <div className="nav-end">
-        <Suspense fallback={<LanguageSwitcherFallback locale={locale} />}>
-          <LanguageSwitcher locale={locale} />
-        </Suspense>
-        <Link className="pill pill-outline nav-cta" href={bookPath(locale)}>
-          <span className="cta-long">{dict.nav.book}</span>
-          <span className="cta-short">{dict.nav.bookShort}</span>
-        </Link>
-      </div>
-    </StickyNav>
+    <Suspense fallback={<NavLinksFallback items={items} locale={locale} />}>
+      <NavLinks items={items} locale={locale} menuId={menuId} />
+    </Suspense>
   );
 }
 
-/** "+212 672 470 231 or +212 682 966 567" as tel: links. */
-export function PhoneLinks({ phones, or }: { phones: readonly string[]; or: string }) {
-  return phones.map((phone, index) => (
-    <Fragment key={phone}>
-      {index > 0 && or}
-      <a href={telHref(phone)}>{phone}</a>
-    </Fragment>
-  ));
+/** `toHome`: the links lead to the home pages, not to the same page in the other language. */
+function LanguageMenu({ locale, toHome = false }: { locale: Locale; toHome?: boolean }) {
+  const props = { names: LANGUAGES, label: getDictionary(locale).nav.language, locale };
+  if (toHome) return <LanguageLinksFallback {...props} />;
+  return (
+    <Suspense fallback={<LanguageLinksFallback {...props} />}>
+      <LanguageLinks {...props} />
+    </Suspense>
+  );
 }
 
-export function SiteFooter({ settings, locale }: { settings: SiteSettingsData; locale: Locale }) {
-  const { place, phones, email } = settings;
-  const numbers = whatsappNumbers(settings.whatsapp, settings.whatsapp2);
-  const dict = getDictionary(locale);
+function Brand({ locale }: { locale: Locale }) {
   return (
-    <footer className="footer">
-      <div className="footer-top">
-        <p className="eyebrow eyebrow-light">{dict.footer.eyebrow}</p>
-        <h2>
-          <Rich text={dict.footer.title} />
-        </h2>
-        <div className="footer-actions">
-          <Link className="pill pill-light" href={bookPath(locale)}>
-            {dict.nav.book}
-          </Link>
-          {numbers.map((number) => (
-            <a key={number} className="pill pill-ghost" href={whatsappUrl(number, dict.whatsappHello)} target="_blank" rel="noopener">
-              {dict.footer.whatsapp}{numbers.length > 1 && " · " + number}
-            </a>
-          ))}
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <Link className="brand brand-light" href={localePath(locale, "/")}>
-          <LogoMark />
-          <span>{BRAND}</span>
-        </Link>
-        <nav className="footer-links" aria-label={dict.nav.footer}>
-          <Link href={localePath(locale, "/")}>{dict.nav.home}</Link>
-          {NAV.map((item) => (
-            <Link key={item.href} href={localePath(locale, item.href)}>
-              {dict.nav[item.key]}
-            </Link>
-          ))}
-          <Link href={bookPath(locale)}>{dict.nav.book}</Link>
+    <Link className="brand" href={localePath(locale, "/")} aria-label={getDictionary(locale).nav.homeLabel}>
+      <LogoMark />
+      <span>{BRAND}</span>
+    </Link>
+  );
+}
+
+/** WhatsApp in the header of the computers: always at hand, never over the page. */
+async function HeaderWhatsapp({ dict }: { dict: Dictionary }) {
+  const { whatsapp, whatsapp2 } = await getSiteSettings();
+  return (
+    <WhatsappButton
+      numbers={whatsappNumbers(whatsapp, whatsapp2)}
+      message={dict.whatsapp.hello}
+      dict={dict}
+      menuId="wa-nav"
+      className="pill pill-outline nav-whatsapp"
+    >
+      <span>{dict.whatsapp.name}</span>
+    </WhatsappButton>
+  );
+}
+
+/**
+ * Brand, pages, languages and the ways to write to us. Under 1120 px the pages and the languages are
+ * in a menu; under 900 px the ways to write are in the bar at the bottom of the screen.
+ * `isNotFound`: the 404 page is the same for every address and never reads the database.
+ */
+export function SiteHeader({ locale, isNotFound = false }: { locale: Locale; isNotFound?: boolean }) {
+  const dict = getDictionary(locale);
+  const { nav } = dict;
+  const menu = `menu-${locale}`;
+  const book = { locale, className: "pill pill-dark", children: nav.book };
+  const links = (menuId?: string) =>
+    isNotFound ? (
+      <NavLinksFallback items={pagesOf(dict, null)} locale={locale} />
+    ) : (
+      <PageLinks locale={locale} menuId={menuId} />
+    );
+  return (
+    <header className="nav">
+      <div className="nav-row">
+        <Brand locale={locale} />
+        <nav className="nav-main" aria-label={nav.main}>
+          {links()}
+          <LanguageMenu locale={locale} toHome={isNotFound} />
         </nav>
-        <address className="footer-contact">
-          {place && <span>{place}</span>}
-          {phones.length > 0 && (
-            <span>
-              {dict.footer.phone} <PhoneLinks phones={phones} or={dict.or} />
-            </span>
+        <div className={isNotFound ? "nav-actions nav-alone" : "nav-actions"}>
+          {isNotFound ? (
+            <BookLinkFallback {...book} />
+          ) : (
+            <>
+              <HeaderWhatsapp dict={dict} />
+              <Suspense fallback={<BookLinkFallback {...book} />}>
+                <BookLink {...book} />
+              </Suspense>
+            </>
           )}
-          {numbers.length > 0 && (
-            <span>
-              WhatsApp{" "}
-              {numbers.map((number, index) => (
-                <Fragment key={number}>
-                  {index > 0 && dict.or}
-                  <a href={whatsappUrl(number, dict.whatsappHello)} target="_blank" rel="noopener">
-                    {number}
-                  </a>
-                </Fragment>
-              ))}
-            </span>
-          )}
-          {email && (
-            <span>
-              {dict.footer.email} <a href={`mailto:${email}`}>{email}</a>
-            </span>
-          )}
-        </address>
+        </div>
+        <button type="button" className="menu-button" popoverTarget={menu}>
+          <Icon name="menu" />
+          <span>{nav.menu}</span>
+        </button>
+      </div>
+      <nav id={menu} popover="auto" className="menu" aria-label={nav.menu}>
+        {links(menu)}
+        <LanguageMenu locale={locale} toHome={isNotFound} />
+      </nav>
+    </header>
+  );
+}
+
+function FooterContact({ settings, dict }: { settings: SiteSettingsData; dict: Dictionary }) {
+  const { phones, email } = settings;
+  return (
+    <div>
+      <h2>{dict.footer.contact}</h2>
+      <ul>
+        {whatsappNumbers(settings.whatsapp, settings.whatsapp2).map((number) => (
+          <li key={number}>
+            <a href={whatsappUrl(number, dict.whatsapp.hello)} target="_blank" rel="noopener">
+              WhatsApp {number}
+            </a>
+          </li>
+        ))}
+        {phones.map((phone) => (
+          <li key={phone}>
+            <a href={telHref(phone)}>
+              {dict.footer.phone} {phone}
+            </a>
+          </li>
+        ))}
+        {email && (
+          <li>
+            <a href={`mailto:${email}`}>{email}</a>
+          </li>
+        )}
+        {officialPages(settings.profiles).map(({ name, url }) => (
+          <li key={name}>
+            <a href={url} target="_blank" rel="noopener">
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SiteFooter({ settings, sections, locale }: { settings: SiteSettingsData; sections: Sections; locale: Locale }) {
+  const dict = getDictionary(locale);
+  const { footer, nav } = dict;
+  const pages = [...pagesOf(dict, sections), ...(sections.reviews ? [{ href: "/reviews", label: nav.reviews }] : [])];
+  return (
+    <footer className="footer on-dark">
+      <div className="footer-grid">
+        <div className="footer-about">
+          <Brand locale={locale} />
+          <p>{footer.tagline}</p>
+          {settings.place && <address>{localPlace(settings.place, locale)}</address>}
+        </div>
+        <nav aria-label={nav.footer}>
+          <h2>{footer.explore}</h2>
+          <ul>
+            {pages.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={localePath(locale, href)}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <FooterContact settings={settings} dict={dict} />
+      </div>
+      <div className="footer-end">
+        <p>
+          {BRAND}
+          {settings.licence && ` · ${footer.licence} ${settings.licence}`}
+        </p>
+        <Link href={localePath(locale, "/privacy")}>{footer.privacy}</Link>
+        <LanguageMenu locale={locale} />
       </div>
     </footer>
   );
 }
 
-export function PageHero({
-  title,
-  lede,
-  photo,
-  eyebrow,
-  compact = false,
-}: {
-  title: string;
-  /** Text under the title; may hold a <Suspense> part that streams in (e.g. a count from the database). */
-  lede: ReactNode;
-  /** Photo with its alt text in the page's language (`photoOf` for the site's fixed photos). */
-  photo: { src: string; alt: string; position?: string };
-  eyebrow?: string;
-  /** Short banner, for pages where the content (a form) must start above the fold. */
-  compact?: boolean;
-}) {
+/** Footer, then the bar that stays at the bottom of the phones: "Request a booking" and WhatsApp. */
+export async function SiteEnd({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
+  const [settings, sections] = await Promise.all([getSiteSettings(), getSections()]);
   return (
-    <ParallaxHero className={compact ? "hero hero-page hero-compact" : "hero hero-page"}>
-      <div className="hero-media">
-        <Photo
-          src={photo.src}
-          alt={photo.alt}
-          position={photo.position}
-          sizes="100vw"
-          eager
-          preload
-          className="hero-zoom"
+    <>
+      <SiteFooter settings={settings} sections={sections} locale={locale} />
+      <aside className="reach contact-bar" aria-label={dict.footer.contact}>
+        <Link className="pill pill-dark" href={bookPath(locale)}>
+          {dict.trip.book}
+        </Link>
+        <WhatsappButton
+          numbers={whatsappNumbers(settings.whatsapp, settings.whatsapp2)}
+          message={dict.whatsapp.hello}
+          dict={dict}
+          menuId="wa-bar"
+          className="pill pill-outline"
         />
-      </div>
-      <div className="hero-shade" />
-      <div className="hero-text">
-        {eyebrow && <p className="eyebrow eyebrow-light">{eyebrow}</p>}
-        <h1>{title}</h1>
-        <p className="hero-lede">{lede}</p>
-      </div>
-    </ParallaxHero>
+      </aside>
+    </>
   );
 }
 
-export function Conditions({ locale }: { locale: Locale }) {
-  const { conditions } = getDictionary(locale);
+/** Last band of the pages: how to write to us. */
+export function BookingCall({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
   return (
-    <section className="section conditions">
-      <p className="eyebrow">{conditions.eyebrow}</p>
-      <h2 className="title-center">
-        <Rich text={conditions.title} />
-      </h2>
-      <div className="cols">
-        {CONDITIONS.map((key, index) => (
-          <div key={key} className="col">
-            <span className="col-index">{String(index + 1).padStart(2, "0")}</span>
-            <h3>{conditions[key].title}</h3>
-            <p>{conditions[key].text}</p>
-          </div>
-        ))}
+    <section className="call on-dark">
+      <div>
+        <h2>
+          <Rich text={dict.call.title} />
+        </h2>
+        <p>{dict.call.text}</p>
+      </div>
+      <div className="actions">
+        <Link className="pill pill-light" href={bookPath(locale)}>
+          {dict.call.book}
+        </Link>
+        <CallWhatsapp dict={dict} />
       </div>
     </section>
+  );
+}
+
+async function CallWhatsapp({ dict }: { dict: Dictionary }) {
+  const { whatsapp, whatsapp2 } = await getSiteSettings();
+  return (
+    <WhatsappButton
+      numbers={whatsappNumbers(whatsapp, whatsapp2)}
+      message={dict.whatsapp.hello}
+      dict={dict}
+      menuId="wa-call"
+      className="pill pill-ghost"
+    />
   );
 }

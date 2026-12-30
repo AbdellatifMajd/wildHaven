@@ -21,6 +21,9 @@ export const routeLengthKm = (route: readonly LngLat[]) =>
 /** Five decimals: about one metre. */
 export const roundPoint = ([lng, lat]: LngLat): LngLat => [Number(lng.toFixed(5)), Number(lat.toFixed(5))];
 
+/** The box in which the API accepts a position (`pointSchema`). */
+export const isInMorocco = ([lng, lat]: LngLat) => lng >= -18 && lng <= 0 && lat >= 20 && lat <= 37;
+
 /** [[west, south], [east, north]] around the points (at least one). */
 export function boundsOf(points: readonly LngLat[]): [LngLat, LngLat] {
   const lngs = points.map(([lng]) => lng);
@@ -31,8 +34,8 @@ export function boundsOf(points: readonly LngLat[]): [LngLat, LngLat] {
   ];
 }
 
-/** Distance in metres from `point` to the segment [start, end], on a local flat projection. */
-export function distanceToSegmentM(point: LngLat, start: LngLat, end: LngLat) {
+/** Where the segment [start, end] is the closest to `point`, on a local flat projection: share of its length, and distance. */
+function closestOnSegment(point: LngLat, start: LngLat, end: LngLat) {
   const scale = Math.cos(radians(point[1]));
   const project = ([lng, lat]: LngLat) => [
     (lng - point[0]) * scale * METRES_PER_DEGREE,
@@ -41,8 +44,19 @@ export function distanceToSegmentM(point: LngLat, start: LngLat, end: LngLat) {
   const [ax, ay] = project(start);
   const [bx, by] = project(end);
   const length = (bx - ax) ** 2 + (by - ay) ** 2;
-  const t = length === 0 ? 0 : Math.min(1, Math.max(0, -(ax * (bx - ax) + ay * (by - ay)) / length));
-  return Math.hypot(ax + t * (bx - ax), ay + t * (by - ay));
+  const share = length === 0 ? 0 : Math.min(1, Math.max(0, -(ax * (bx - ax) + ay * (by - ay)) / length));
+  return { share, metres: Math.hypot(ax + share * (bx - ax), ay + share * (by - ay)) };
+}
+
+/** Distance in metres from `point` to the segment [start, end]. */
+export const distanceToSegmentM = (point: LngLat, start: LngLat, end: LngLat) => closestOnSegment(point, start, end).metres;
+
+/** Where a route is the closest to `point`: on the segment that begins at `index`. */
+export function closestOnRoute(route: readonly LngLat[], point: LngLat) {
+  const segments = route.slice(1).map((end, index) => ({ index, ...closestOnSegment(point, route[index], end) }));
+  const { index, share, metres } = segments.reduce((best, segment) => (segment.metres < best.metres ? segment : best));
+  const [[lng, lat], [toLng, toLat]] = [route[index], route[index + 1]];
+  return { index, metres, point: [lng + share * (toLng - lng), lat + share * (toLat - lat)] as LngLat };
 }
 
 /** Drops the points closer than `stepM` to the one kept before them (a GPS writes one per second). */
@@ -56,8 +70,11 @@ function thinRoute(route: readonly LngLat[], stepM: number) {
   return thinned;
 }
 
-/** Drops the points that change the line by less than `toleranceM` (Douglas-Peucker). */
-export function simplifyRoute(track: readonly LngLat[], toleranceM: number): LngLat[] {
+/**
+ * Drops the points that change the line by less than `toleranceM` (Douglas-Peucker). No segment
+ * gets longer than `maxStepKm`, even on a straight road, as long as the track has points on it.
+ */
+export function simplifyRoute(track: readonly LngLat[], toleranceM: number, maxStepKm = Infinity): LngLat[] {
   if (track.length < 3) return [...track];
   const route = thinRoute(track, toleranceM);
   const kept = new Set([0, route.length - 1]);
@@ -71,7 +88,10 @@ export function simplifyRoute(track: readonly LngLat[], toleranceM: number): Lng
       const distance = distanceToSegmentM(route[i], route[first], route[last]);
       if (distance > farthest) [farthest, index] = [distance, i];
     }
-    if (farthest <= toleranceM) continue;
+    if (farthest <= toleranceM) {
+      if (last - first < 2 || distanceKm(route[first], route[last]) <= maxStepKm) continue;
+      index = Math.floor((first + last) / 2);
+    }
     kept.add(index);
     spans.push([first, index], [index, last]);
   }

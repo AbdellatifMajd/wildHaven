@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Phones, and any screen used with a finger: controls are 44px high there (`touch:min-h-11`). */
+@custom-variant touch {
+  @media (width < 48rem), (pointer: coarse) {
+    @slot;
+  }
+}
+
 /*
  * Wild Haven — design system (light mode only).
  *
@@ -49,6 +56,9 @@
   --destructive: #dc2626;
   --destructive-hover: #b91c1c;
   --destructive-subtle: #fef2f2;
+
+  /* Bars of the statistics: the only colour that means nothing by itself. */
+  --chart: #257de0;
 }
 
 @theme inline {
@@ -82,6 +92,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-hover: var(--destructive-hover);
   --color-destructive-subtle: var(--destructive-subtle);
+  --color-chart: var(--chart);
 }
 
 @theme {
@@ -120,6 +131,48 @@
   ::selection {
     background-color: var(--selected);
   }
+
+  /* A finger needs 44px, whatever the size drawn for a mouse. A button that opens a menu or a panel is a "…-trigger". */
+  @media (width < 48rem), (pointer: coarse) {
+    [data-slot="button"],
+    button[data-slot$="-trigger"],
+    [data-slot="input"] {
+      min-height: 2.75rem;
+    }
+    /* For an icon alone: on a button with words, it would allow a width smaller than the words. */
+    :is([data-slot="button"], button[data-slot$="-trigger"])[aria-label] {
+      min-width: 2.75rem;
+    }
+  }
+}
+
+/*
+ * Bars that stay on the screen while a long form scrolls. What is brought into view (a field to
+ * correct, the next one with the Tab key) stops before them. On a screen too low for them, a
+ * telephone held sideways, the bar of the buttons goes back to its place.
+ */
+#main-content {
+  scroll-padding: 1rem 0;
+}
+#main-content:has(.form-bar) {
+  scroll-padding-bottom: 5.5rem;
+}
+@media (width >= 48rem) {
+  #main-content:has(.step-bar) {
+    scroll-padding-top: 4rem;
+  }
+  /* Under the steps, for the toolbar of a long text. */
+  :has(> .step-bar) {
+    --sticky-top: 2.8125rem;
+  }
+}
+@media (height < 30rem) {
+  .form-bar {
+    position: static;
+  }
+  #main-content:has(.form-bar) {
+    scroll-padding-bottom: 1rem;
+  }
 }
 
 /* Transitions stay functional and short; users who ask for less motion get none. */
@@ -134,10 +187,37 @@
   }
 }
 
+/* A text area as high as its text, where the browser does not know `field-sizing` yet. */
+@supports not (field-sizing: content) {
+  .growing-text {
+    display: grid;
+  }
+  .growing-text::after {
+    @apply invisible border px-2.5 py-2 text-base leading-relaxed whitespace-pre-wrap md:text-sm;
+    content: attr(data-text) " ";
+    overflow-wrap: anywhere;
+  }
+  .growing-text::after,
+  .growing-text > textarea {
+    grid-area: 1 / 1;
+  }
+}
+
+/* The editor brings its own letters: those of the other fields come back. */
+.ProseMirror.rich-text {
+  font-feature-settings: inherit;
+}
+
 /* Rich text (Tiptap content) — readable defaults without a typography plugin. */
 @layer components {
   .rich-text {
     @apply text-sm leading-6 text-foreground;
+    overflow-wrap: break-word;
+    font-variant-ligatures: none;
+  }
+  /* As in the editor: a text that is only read has the same lines. */
+  .rich-text :is(p, h2, h3) {
+    white-space: break-spaces;
   }
   .rich-text > * + * {
     @apply mt-3;
@@ -160,8 +240,30 @@
   .rich-text a {
     @apply font-medium underline underline-offset-4;
   }
-  .rich-text p.is-editor-empty:first-child::before {
+  /* A wide table scrolls in its own frame, and never makes the page wider. */
+  .rich-text .table-frame {
+    @apply overflow-x-auto;
+    contain: inline-size;
+  }
+  .rich-text table {
+    @apply w-full border-collapse text-13 leading-5;
+  }
+  .rich-text :is(th, td) {
+    @apply min-w-28 border border-border-strong px-2.5 py-1.5 text-left align-top;
+  }
+  .rich-text th {
+    @apply bg-muted font-semibold;
+  }
+  .rich-text .selectedCell {
+    @apply bg-selected;
+  }
+  .rich-text > p.is-editor-empty:first-child::before {
     @apply pointer-events-none float-left h-0 text-muted-foreground;
     content: attr(data-placeholder);
+  }
+  /* A title that is not written yet. */
+  .rich-text[contenteditable="true"] th > p:only-child:has(> br:only-child)::before {
+    @apply pointer-events-none float-left h-0 font-normal text-muted-foreground;
+    content: var(--column-title);
   }
 }

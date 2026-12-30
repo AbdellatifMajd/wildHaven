@@ -14,6 +14,10 @@ export const TAG_TYPES = [
   "Booking",
   "Testimonial",
   "ContactMessage",
+  "Destination",
+  "TeamMember",
+  "ReviewInvite",
+  "Analytics",
   "Settings",
   "CurrentUser",
 ] as const;

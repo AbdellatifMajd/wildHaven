@@ -1,90 +1,64 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
-import { UploadCloud } from "lucide-react";
+import { ImagePlus, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useFormatters } from "@/hooks/use-formatters";
-import { ACCEPTED_IMAGE_INPUT, MAX_IMAGE_BYTES } from "@/utils/images";
+import type { PhotoProgress } from "@/hooks/use-image-files";
 import { cn } from "@/utils/cn";
+import { ImageFileButton } from "./image-file-button";
 
 type ImageDropzoneProps = {
+  /** Id of the button, named by the label `<id>-label` too. */
   id: string;
   multiple?: boolean;
-  disabled?: boolean;
+  /** Files are above the picker, about to be dropped (`useFileDrop`). */
+  isOver: boolean;
+  progress: PhotoProgress | null;
   describedBy?: string;
   onFiles: (files: File[]) => void;
 };
 
-/** Drag-and-drop area with a classic file picker as a keyboard-friendly fallback. */
-export function ImageDropzone({ id, multiple = false, disabled, describedBy, onFiles }: ImageDropzoneProps) {
+/** Where photos are added: a button, and the place where they can be dropped. */
+export function ImageDropzone({ id, multiple = false, isOver, progress, describedBy, onFiles }: ImageDropzoneProps) {
   const { t } = useTranslation();
-  const format = useFormatters();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
-    if (disabled) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "copy";
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false);
-  };
-
-  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    if (disabled) return;
-    const files = Array.from(event.dataTransfer.files);
-    if (files.length > 0) onFiles(multiple ? files : files.slice(0, 1));
-  };
+  const kind = multiple ? "Multiple" : "Single";
 
   return (
     <div
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
       className={cn(
-        "flex flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-border-strong bg-background px-4 py-6 text-center transition-colors duration-150",
-        isDragging && "border-ring bg-muted",
-        disabled && "opacity-60",
+        "grid justify-items-center gap-2 rounded-md border border-dashed border-border-strong bg-background px-4 py-5 text-center transition-colors duration-150",
+        isOver && "border-ring bg-muted",
       )}
     >
-      <UploadCloud className="size-5 text-muted-foreground" aria-hidden="true" />
-      <p className="text-13">
-        {t(multiple ? "uploader.dropMultiple" : "uploader.dropSingle")}{" "}
-        <span className="text-muted-foreground">{t("uploader.or")}</span>{" "}
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => inputRef.current?.click()}
+      <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+        <ImageFileButton
+          id={id}
+          aria-labelledby={`${id}-label ${id}`}
           aria-describedby={describedBy}
-          className="rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed"
+          multiple={multiple}
+          isWaiting={progress !== null}
+          onFiles={onFiles}
         >
-          {t("uploader.browse")}
-        </button>
-      </p>
-      <p className="text-xs text-muted-foreground">
-        {t("uploader.formats", { max: format.fileSize(MAX_IMAGE_BYTES) })}
-      </p>
-      <input
-        ref={inputRef}
-        id={id}
-        type="file"
-        accept={ACCEPTED_IMAGE_INPUT}
-        multiple={multiple}
-        disabled={disabled}
-        tabIndex={-1}
-        className="sr-only"
-        onChange={(event) => {
-          const files = Array.from(event.target.files ?? []);
-          // Allow picking the same file again after removing it.
-          event.target.value = "";
-          if (files.length > 0) onFiles(files);
-        }}
-      />
+          <ImagePlus aria-hidden="true" />
+          {t(`uploader.choose${kind}`)}
+        </ImageFileButton>
+        <span className="text-13 text-muted-foreground touch:hidden">{t(`uploader.drop${kind}`)}</span>
+      </div>
+      <div className="text-xs text-muted-foreground">
+        <div role="status">
+          {progress && (
+            <p className="flex items-center gap-1.5">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              {t(`uploader.preparing${progress.total > 1 ? "Multiple" : "Single"}`)}
+              {progress.total > 1 && (
+                <span className="tabular-nums" aria-hidden="true">
+                  {t("uploader.progress", progress)}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+        {!progress && <p>{t("uploader.formats")}</p>}
+      </div>
     </div>
   );
 }

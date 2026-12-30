@@ -1,0 +1,19 @@
+/* Reviews of travellers. */
+.reviews{display:grid;gap:36px 40px;list-style:none}
+@media (min-width:760px){.reviews{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
+/* More than three: in columns, so that a long one leaves no hole next to it. */
+.reviews:has(>:nth-child(4)){display:block;columns:300px 3;column-gap:40px}
+.reviews:has(>:nth-child(4))>*{margin-bottom:36px;break-inside:avoid}
+.review{display:grid;align-content:start;justify-items:start;gap:12px;min-width:0;padding-top:20px;border-top:1px solid var(--line)}
+/* The one that a "Read the whole review" link leads to. */
+.review:target{background:var(--paper);box-shadow:0 0 0 14px var(--paper)}
+.review blockquote{display:grid;gap:10px;min-width:0;max-width:var(--text);margin:0;font-size:17px;line-height:1.6}
+.review-about{display:grid;gap:2px;font-size:14.5px;line-height:1.55;color:var(--grey)}
+.review-about strong{color:var(--ink)}
+.review-about a{color:inherit;text-underline-offset:3px}
+.review-about a:hover{color:var(--green)}
+.stars{width:110px;height:22px}
+.stars .on{fill:var(--gold)}
+.stars .off{fill:var(--line)}
+.thumbnails{display:flex;flex-wrap:wrap;gap:8px}
+.thumbnails .photo{width:88px;aspect-ratio:1;padding:0;border:0}

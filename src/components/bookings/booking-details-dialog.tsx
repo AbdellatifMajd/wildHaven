@@ -1,151 +1,233 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { CircleCheck, CircleX } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { DetailList } from "@/components/shared/detail-list";
+import { FormField } from "@/components/shared/form-field";
+import { GrowingTextarea } from "@/components/shared/growing-textarea";
+import type { RowAction } from "@/components/shared/row-actions";
+import { BOOKING_TONES, StatusBadge } from "@/components/shared/status-badge";
+import { isLocale } from "@/components/site/i18n/config";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogBody,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DetailList } from "@/components/shared/detail-list";
-import { BOOKING_TONES, StatusBadge } from "@/components/shared/status-badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useErrorMessage } from "@/hooks/use-error-message";
 import { useFormatters } from "@/hooks/use-formatters";
-import type { BookingDTO } from "@/types/entities";
-import { canCancel, canConfirm } from "./list-config";
+import { useTripName } from "@/hooks/use-trip-name";
+import { useUpdateBookingMutation } from "@/store/api/bookings-api";
+import type { BookingDTO, BookingStatus } from "@/types/entities";
+import { cn } from "@/utils/cn";
+import { telHref } from "@/utils/phone";
+import { fieldA11y } from "@/utils/validation";
+import { ANSWER_KINDS, bookingAnswer, KIND_OF_STATUS, travellerOf, type AnswerKind } from "./answer";
+import { AnswerPanel } from "./answer-panel";
 import { ParticipantsSummary } from "./participants-summary";
 
 type BookingDetailsDialogProps = {
-  booking: BookingDTO | null;
+  booking: BookingDTO;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onConfirm: (booking: BookingDTO) => void;
-  onCancel: (booking: BookingDTO) => void;
+  onClose: () => void;
+  /** Confirm, put back to waiting, cancel: those that this booking allows. */
+  actions: readonly RowAction[];
 };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+const LINK = "break-all underline underline-offset-4 hover:no-underline";
+
+/** One booking: what was asked, the answer ready to be sent, and the note of the team. */
+export function BookingDetailsDialog({ booking, open, onClose, actions }: BookingDetailsDialogProps) {
+  const { t } = useTranslation("bookings");
+  const { t: tc } = useTranslation();
+  const format = useFormatters();
+  const [received, changed] = [booking.createdAt, booking.updatedAt].map(format.dateTime);
+
   return (
-    <section className="grid gap-3">
-      <h3 className="text-13 font-semibold">{title}</h3>
-      {children}
-    </section>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-2xl" closeLabel={tc("actions.close")}>
+        <DialogHeader>
+          <DialogTitle className="flex flex-wrap items-center gap-2">
+            {t("details.title", { name: booking.fullName })}
+            <StatusBadge tone={BOOKING_TONES[booking.status]}>{t(`status.${booking.status}`)}</StatusBadge>
+          </DialogTitle>
+          <DialogDescription className="tabular-nums">
+            {booking.reference} · {t("details.received", { date: received })}
+            {changed !== received && <> · {t("details.changed", { date: changed })}</>}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody className="grid gap-6">
+          <Request booking={booking} />
+          <BookingAnswer booking={booking} />
+          <TeamNote booking={booking} isOpen={open} />
+        </DialogBody>
+        <DialogFooter>
+          {actions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (
+            <Button
+              key={key}
+              variant={key === "confirm" ? "default" : "outline"}
+              className={cn(
+                "max-sm:basis-full!",
+                destructive && "text-destructive hover:text-destructive sm:order-first sm:mr-auto",
+              )}
+              disabled={disabled}
+              onClick={onSelect}
+            >
+              {Icon && <Icon aria-hidden="true" />}
+              {label}
+            </Button>
+          ))}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-/** Read-only booking details; the only actions are confirm and cancel. */
-export function BookingDetailsDialog({
-  booking,
-  open,
-  onOpenChange,
-  onConfirm,
-  onCancel,
-}: BookingDetailsDialogProps) {
+function Request({ booking }: { booking: BookingDTO }) {
   const { t } = useTranslation("bookings");
-  const { t: tc } = useTranslation();
+  const { t: tContent } = useTranslation("content");
   const { t: tExperiences } = useTranslation("experiences");
   const format = useFormatters();
+  const { email, phone, locale, experience, date, message } = booking;
+  const { title, formula } = useTripName()(booking);
+  const contacts = [
+    { label: t("details.phone"), text: phone, href: telHref(phone) },
+    { label: t("details.email"), text: email, href: `mailto:${email}` },
+  ].filter(({ text }) => text);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl" closeLabel={tc("actions.close")}>
-        {booking && (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex flex-wrap items-center gap-2">
-                <span className="tabular-nums">{t("details.title", { reference: booking.reference })}</span>
-                <StatusBadge tone={BOOKING_TONES[booking.status]}>{t(`status.${booking.status}`)}</StatusBadge>
-              </DialogTitle>
-              <DialogDescription>
-                {t("details.description", { date: format.dateTime(booking.createdAt) })}
-                {" · "}
-                {t("details.updatedAt", { date: format.dateTime(booking.updatedAt) })}
-              </DialogDescription>
-            </DialogHeader>
+    <DetailList
+      items={[
+        {
+          label: t("details.experience"),
+          value: (
+            <>
+              {title}
+              <span className="block text-xs text-muted-foreground">{formula ?? tExperiences(`types.${experience.type}`)}</span>
+            </>
+          ),
+        },
+        {
+          label: t("details.language"),
+          value: isLocale(locale) ? tContent(`languages.${locale}`) : t("details.unknownLanguage"),
+        },
+        { label: t("details.date"), value: format.calendarDate(date) },
+        { label: t("details.participants"), value: <ParticipantsSummary booking={booking} /> },
+        ...contacts.map(({ label, text, href }) => ({
+          label,
+          value: (
+            <a href={href} className={LINK}>
+              {text}
+            </a>
+          ),
+        })),
+        ...(message
+          ? [{ label: t("details.message"), value: <span className="whitespace-pre-wrap">{message}</span>, wide: true }]
+          : []),
+      ]}
+    />
+  );
+}
 
-            <DialogBody className="grid gap-6">
-              <Section title={t("details.customer")}>
-                <DetailList
-                  items={[
-                    { label: t("details.fullName"), value: booking.fullName, wide: true },
-                    {
-                      label: t("details.email"),
-                      value: (
-                        <a href={`mailto:${booking.email}`} className="underline-offset-4 hover:underline">
-                          {booking.email}
-                        </a>
-                      ),
-                    },
-                    {
-                      label: t("details.phone"),
-                      value: (
-                        <a href={`tel:${booking.phone}`} className="tabular-nums underline-offset-4 hover:underline">
-                          {booking.phone}
-                        </a>
-                      ),
-                    },
-                  ]}
-                />
-              </Section>
+/** The text follows the status of the booking, until another one is chosen. */
+function BookingAnswer({ booking }: { booking: BookingDTO }) {
+  const { t } = useTranslation("bookings");
+  const [updateBooking] = useUpdateBookingMutation();
+  const [choice, setChoice] = useState<{ status: BookingStatus; kind: AnswerKind } | null>(null);
+  const { status } = booking;
+  const kind = choice?.status === status ? choice.kind : KIND_OF_STATUS[status];
+  /** The traveller would read that it is confirmed, or cancelled, and the dashboard would not say so. */
+  const isAhead = kind !== "question" && kind !== KIND_OF_STATUS[status];
+  const templateId = "booking-answer-template";
 
-              <Section title={t("details.trip")}>
-                <DetailList
-                  items={[
-                    {
-                      label: t("details.experience"),
-                      value: (
-                        <>
-                          {booking.experience.title}
-                          <span className="block text-xs text-muted-foreground">
-                            {tExperiences(`types.${booking.experience.type}`)}
-                          </span>
-                        </>
-                      ),
-                      wide: true,
-                    },
-                    ...(booking.formula ? [{ label: t("details.formula"), value: booking.formula, wide: true }] : []),
-                    { label: t("details.date"), value: format.calendarDate(booking.date) },
-                    { label: t("details.participants"), value: <ParticipantsSummary booking={booking} /> },
-                  ]}
-                />
-              </Section>
+  const choose = (value: string) => {
+    const next = ANSWER_KINDS.find((item) => item === value);
+    if (next) setChoice({ status, kind: next });
+  };
 
-              <Section title={t("details.message")}>
-                <p className="text-13 whitespace-pre-wrap text-foreground">
-                  {booking.message || <span className="text-muted-foreground">{t("details.noMessage")}</span>}
-                </p>
-              </Section>
-            </DialogBody>
+  return (
+    <AnswerPanel
+      id="booking-answer"
+      person={travellerOf(booking)}
+      template={kind}
+      write={(locale) => bookingAnswer(booking, kind, locale)}
+      onPhone={(phone) => updateBooking({ id: booking.id, changes: { phone } }).unwrap()}
+    >
+      <FormField
+        id={templateId}
+        label={t("answer.template")}
+        hint={isAhead && t("answer.otherStatus", { status: t(`status.${status}`) })}
+      >
+        <Select value={kind} onValueChange={choose}>
+          <SelectTrigger {...fieldA11y(templateId, { hint: isAhead })}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ANSWER_KINDS.map((item) => (
+              <SelectItem key={item} value={item}>
+                {t(`answer.templates.${item}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormField>
+    </AnswerPanel>
+  );
+}
 
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">{tc("actions.close")}</Button>
-              </DialogClose>
-              {canCancel(booking) && (
-                <Button
-                  variant="outline"
-                  className="text-destructive hover:text-destructive"
-                  onClick={() => onCancel(booking)}
-                >
-                  <CircleX aria-hidden="true" />
-                  {t("actions.cancel")}
-                </Button>
-              )}
-              {canConfirm(booking) && (
-                <Button onClick={() => onConfirm(booking)}>
-                  <CircleCheck aria-hidden="true" />
-                  {t("actions.confirm")}
-                </Button>
-              )}
-            </DialogFooter>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+/** What the team wants to remember. Saved when the window closes too: nothing typed is lost. */
+function TeamNote({ booking, isOpen }: { booking: BookingDTO; isOpen: boolean }) {
+  const { t } = useTranslation("bookings");
+  const errorMessage = useErrorMessage();
+  const [updateBooking, { isLoading }] = useUpdateBookingMutation();
+  const [typed, setTyped] = useState<string | null>(null);
+  const saved = booking.teamNote ?? "";
+  const note = typed ?? saved;
+  const isChanged = note.trim() !== saved;
+
+  const send = async () => {
+    try {
+      await updateBooking({ id: booking.id, changes: { teamNote: note } }).unwrap();
+      toast.success(t("note.saved"));
+      return true;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return false;
+    }
+  };
+  const save = async () => {
+    if (await send()) setTyped((now) => (now === note ? null : now));
+  };
+
+  const saveOnClose = useEffectEvent(() => {
+    if (isChanged) void send();
+  });
+  useEffect(() => {
+    if (!isOpen) saveOnClose();
+  }, [isOpen]);
+
+  return (
+    <div className="grid gap-2">
+      <FormField id="booking-note" label={t("note.label")} hint={t("note.hint")}>
+        <GrowingTextarea
+          {...fieldA11y("booking-note", { hint: true })}
+          minRows={2}
+          maxLength={2000}
+          value={note}
+          onChange={({ target }) => setTyped(target.value)}
+        />
+      </FormField>
+      {isChanged && (
+        <Button variant="outline" className="justify-self-start" isLoading={isLoading} onClick={() => void save()}>
+          {t("note.save")}
+        </Button>
+      )}
+    </div>
   );
 }

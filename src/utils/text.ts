@@ -7,20 +7,20 @@ const ENTITIES: Record<string, string> = {
   "&#39;": "'",
 };
 
-/** Converts stored HTML (Tiptap output) to plain text for excerpts and previews. */
+/** Converts stored HTML (Tiptap output) to plain text for excerpts and previews. Non-breaking spaces are kept. */
 export function stripHtml(html: string) {
   return html
-    .replace(/<\/(p|h[1-6]|li|blockquote)>/gi, " ")
+    .replace(/<\/(p|h[1-6]|li|blockquote|td|th)>/gi, " ")
     .replace(/<br\s*\/?>/gi, " ")
     .replace(/<[^>]*>/g, "")
     .replace(/&[a-z#0-9]+;/gi, (entity) => ENTITIES[entity] ?? " ")
-    .replace(/\s+/g, " ")
+    .replace(/[^\S\u00A0]+/g, " ")
     .trim();
 }
 
 /** Truncates text on a word boundary. */
 export function excerpt(text: string, max: number) {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = text.replace(/[^\S\u00A0]+/g, " ").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max);
   const lastSpace = cut.lastIndexOf(" ");

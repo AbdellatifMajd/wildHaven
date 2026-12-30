@@ -1,5 +1,4 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { CARD_GRID } from "./card-grid";
 
 /** Placeholders shaped like the real pages (no text: also used as static shells). */
 
@@ -21,26 +20,6 @@ export function ToolbarSkeleton() {
       <Skeleton className="h-8.5 w-full sm:w-64" />
       <Skeleton className="h-8.5 w-40" />
       <Skeleton className="h-8.5 w-40" />
-    </div>
-  );
-}
-
-export function CardGridSkeleton({ count = 8 }: { count?: number }) {
-  return (
-    <div className={CARD_GRID} aria-busy="true" aria-hidden="true">
-      {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="overflow-hidden rounded-md border">
-          <Skeleton className="aspect-video rounded-none" />
-          <div className="space-y-2.5 p-3">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-1/2" />
-            <div className="flex justify-between pt-1">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-5 w-16" />
-            </div>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -105,7 +84,7 @@ export function AdminShellSkeleton() {
           <div className="flex flex-col gap-4 px-4 pt-4 sm:px-6 sm:pt-5">
             <PageHeaderSkeleton />
             <ToolbarSkeleton />
-            <CardGridSkeleton count={4} />
+            <TableSkeleton rows={6} columns={4} />
           </div>
         </div>
       </div>

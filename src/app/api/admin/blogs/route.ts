@@ -1,46 +1,16 @@
-import { handler, json, searchParams } from "@/lib/http";
-import { currentUser } from "@/lib/auth/current-user";
-import {
-  blogService,
-  createBlogSchema,
-  blogFiltersSchema,
-} from "@/modules/blogs";
-import { uploadImage, imageSchema } from "@/lib/storage";
+import { adminHandler, TEAM } from "@/lib/auth/admin-handler";
+import { CACHE_TAGS, refreshPublicSite } from "@/lib/cache";
+import { json } from "@/lib/http";
+import { withUploads } from "@/lib/storage";
+import { blogService, createBlogSchema } from "@/modules/blogs";
+import { readWithPhoto } from "@/modules/shared/photo-form";
 
-export const GET = handler(async (req) => {
-  const filters = blogFiltersSchema.parse(searchParams(req));
-  return json(await blogService.list(filters));
-});
+export const GET = adminHandler(TEAM, async () => json(await blogService.list()));
 
-export const POST = handler(async (req) => {
-  const { id: authorId } = currentUser(req);
-
-  const form = await req.formData();
-
-  const { coverImage, ogImage, ...fields } =
-    Object.fromEntries(form.entries());
-
+export const POST = adminHandler(TEAM, async (req, _ctx, user) => {
+  const { fields, uploads } = await readWithPhoto(req, "coverImage", "blogs");
   const input = createBlogSchema.parse(fields);
-
-  const cover = imageSchema.optional().parse(coverImage);
-  const og = imageSchema.optional().parse(ogImage);
-
-  const coverPath = cover
-    ? await uploadImage(cover, "blogs")
-    : undefined;
-
-  const ogPath = og
-    ? await uploadImage(og, "blogs")
-    : coverPath;
-
-  const blog = await blogService.create(
-    {
-      ...input,
-      coverImage: coverPath,
-      ogImage: ogPath,
-    },
-    authorId
-  );
-
+  const blog = await withUploads(uploads, () => blogService.create(input, user.id));
+  refreshPublicSite(CACHE_TAGS.guides);
   return json(blog, 201);
 });

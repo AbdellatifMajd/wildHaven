@@ -7,9 +7,11 @@ import type { BookingDTO } from "@/types/entities";
 export function ParticipantsSummary({ booking }: { booking: BookingDTO }) {
   const { t } = useTranslation("bookings");
   return (
-    <span className="whitespace-nowrap">
-      {t("participants.adults", { count: booking.adults })}
-      {booking.children > 0 && ` · ${t("participants.children", { count: booking.children })}`}
+    <span>
+      <span className="whitespace-nowrap">{t("participants.adults", { count: booking.adults })}</span>
+      {booking.children > 0 && (
+        <span className="whitespace-nowrap"> · {t("participants.children", { count: booking.children })}</span>
+      )}
     </span>
   );
 }

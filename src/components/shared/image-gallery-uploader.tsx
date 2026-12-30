@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import {
   closestCenter,
   DndContext,
@@ -11,105 +12,125 @@ import {
   type Announcements,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import {
-  arrayMove,
-  rectSortingStrategy,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Info, Star, Undo2, X } from "lucide-react";
+import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { Info, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useFileDrop } from "@/hooks/use-file-drop";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useImageFiles } from "@/hooks/use-image-files";
-import { imageName, imageSrc, newImageBytes, type GalleryItem } from "@/types/images";
+import { newImageBytes, type GalleryItem } from "@/types/images";
 import { MAX_REQUEST_FILES_BYTES, revokePreview } from "@/utils/images";
-import { cn } from "@/utils/cn";
-import { AppImage } from "./app-image";
+import { GalleryPhoto } from "./gallery-photo";
 import { ImageDropzone } from "./image-dropzone";
-import { ImageFileButton } from "./image-file-button";
+import { PhotoErrors } from "./photo-errors";
 
 type ImageGalleryUploaderProps = {
   id: string;
   items: GalleryItem[];
   onChange: (items: GalleryItem[]) => void;
-  /** Back to the saved images; absent when nothing changed. */
+  /** Back to the saved images. Absent when nothing changed: a photo removed before a save cannot be taken back after it. */
   onUndo?: () => void;
   notice?: string;
-  /** Bytes used by other files of the same request (e.g. the Open Graph image). */
+  /** Bytes used by other files of the same request (e.g. the photo for sharing). */
   reservedBytes?: number;
   describedBy?: string;
+  /** The fields drawn under each photo (its description), with their own labels. */
+  renderField?: (item: GalleryItem, index: number) => ReactNode;
 };
 
+const withId = <T,>(image: T) => ({ ...image, id: crypto.randomUUID() });
+
 /**
- * Ordered gallery: add several files, drag & drop (pointer or keyboard) to reorder, and for
- * each image: replace, remove or make it the cover. Saved and new images are visually
- * distinguished; the order of `items` is the order sent to the backend.
+ * Photos in their order, the first one being the main one: add several files at once, move them
+ * (mouse, finger, arrows, keyboard), replace, remove and take back. Large photos are made
+ * smaller here, before they are sent.
  */
-export function ImageGalleryUploader({
-  id,
-  items,
-  onChange,
-  onUndo,
-  notice,
-  reservedBytes = 0,
-  describedBy,
-}: ImageGalleryUploaderProps) {
+export function ImageGalleryUploader({ id, items, onChange, onUndo, notice, reservedBytes = 0, describedBy, renderField }: ImageGalleryUploaderProps) {
   const { t } = useTranslation();
   const format = useFormatters();
-  const readFiles = useImageFiles();
+  const { prepare, progress } = useImageFiles();
   const dndId = useId();
-  const [fileErrors, setFileErrors] = useState<string[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [removed, setRemoved] = useState<{ item: GalleryItem; index: number } | null>(null);
+  const [news, setNews] = useState("");
+  if (removed && !onUndo) setRemoved(null);
+  /** The photos as they are once the new ones are prepared: some may have been moved or removed meanwhile. */
+  const latest = useRef(items);
+  useEffect(() => {
+    latest.current = items;
+  }, [items]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const position = (itemId: string | number) => items.findIndex((item) => item.id === itemId) + 1;
-
+  const indexOf = (itemId: string | number) => items.findIndex((item) => item.id === itemId);
+  const positionOf = (itemId: string | number) => ({ position: indexOf(itemId) + 1 });
   const announcements: Announcements = {
-    onDragStart: ({ active }) => t("uploader.announcements.pickedUp", { position: position(active.id) }),
-    onDragOver: ({ over }) =>
-      over ? t("uploader.announcements.movedOver", { position: position(over.id) }) : undefined,
-    onDragEnd: ({ over }) =>
-      over ? t("uploader.announcements.dropped", { position: position(over.id) }) : undefined,
+    onDragStart: ({ active }) => t("uploader.announcements.pickedUp", positionOf(active.id)),
+    onDragOver: ({ over }) => (over ? t("uploader.announcements.movedOver", positionOf(over.id)) : undefined),
+    onDragEnd: ({ over }) => (over ? t("uploader.announcements.moved", positionOf(over.id)) : undefined),
     onDragCancel: () => t("uploader.announcements.cancelled"),
   };
 
+  /** Shows the new order, then moves the focus: the button that was used may be gone. */
+  const show = (next: GalleryItem[], focusId: string) => {
+    flushSync(() => onChange(next));
+    document.getElementById(focusId)?.focus();
+  };
+
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return;
-    onChange(arrayMove(items, position(active.id) - 1, position(over.id) - 1));
+    if (over && active.id !== over.id) onChange(arrayMove(items, indexOf(active.id), indexOf(over.id)));
   };
 
-  const usedBytes = newImageBytes(items) + reservedBytes;
-
-  const add = (files: File[]) => {
-    const { images, errors } = readFiles(files, usedBytes);
-    setFileErrors(errors);
-    if (images.length > 0) onChange([...items, ...images.map((image) => ({ ...image, id: crypto.randomUUID() }))]);
+  const move = (item: GalleryItem, to: number) => {
+    const from = indexOf(item.id);
+    setNews(t("uploader.announcements.moved", { position: to + 1 }));
+    // The first photo has no "earlier", the last one no "later".
+    const isAtEnd = to === 0 || to === items.length - 1;
+    const direction = to < from === isAtEnd ? "later" : "earlier";
+    show(arrayMove(items, from, to), `${id}.${item.id}.${direction}`);
   };
 
-  const replace = (item: GalleryItem, file: File) => {
-    const { images, errors } = readFiles([file], usedBytes - newImageBytes([item]));
-    setFileErrors(errors);
+  const add = async (files: File[]) => {
+    const { images, errors: refusals } = await prepare(files, () => newImageBytes(latest.current) + reservedBytes);
+    setErrors(refusals);
+    if (images.length === 0) return;
+    setNews(t("uploader.added", { count: images.length }));
+    onChange([...latest.current, ...images.map(withId)]);
+  };
+
+  const replace = async (item: GalleryItem, files: File[]) => {
+    const { images, errors: refusals } = await prepare(files.slice(0, 1), () => newImageBytes(latest.current.filter((other) => other.id !== item.id)) + reservedBytes);
+    setErrors(refusals);
     if (images.length === 0) return;
     if (item.kind === "new") revokePreview(item.previewUrl);
-    onChange(items.map((current) => (current.id === item.id ? { ...images[0], id: crypto.randomUUID() } : current)));
+    // Another photo, with another description: a new id. Its button takes the focus of the former one.
+    const photo = withId(images[0]);
+    const hadFocus = document.activeElement?.id === `${id}.${item.id}.replace`;
+    flushSync(() => onChange(latest.current.map((current) => (current.id === item.id ? photo : current))));
+    if (hadFocus) document.getElementById(`${id}.${photo.id}.replace`)?.focus();
   };
 
   const remove = (item: GalleryItem) => {
-    if (item.kind === "new") revokePreview(item.previewUrl);
-    onChange(items.filter((current) => current.id !== item.id));
+    if (removed?.item.kind === "new") revokePreview(removed.item.previewUrl);
+    setErrors([]);
+    setRemoved({ item, index: indexOf(item.id) });
+    show(items.filter((current) => current.id !== item.id), `${id}.undo`);
   };
 
-  const makeCover = (item: GalleryItem) => onChange([item, ...items.filter((current) => current.id !== item.id)]);
+  const takeBack = ({ item, index }: NonNullable<typeof removed>) => {
+    setRemoved(null);
+    show(items.toSpliced(index, 0, item), `${id}.${item.id}.remove`);
+  };
+
+  const { isOver, dropProps } = useFileDrop((files) => void add(files), progress !== null);
+  const newBytes = newImageBytes(items) + reservedBytes;
 
   return (
-    <div className="grid gap-3">
+    <div {...dropProps} className="@container grid grid-cols-1 gap-3">
       {onUndo && (
         <Button
           type="button"
@@ -117,7 +138,7 @@ export function ImageGalleryUploader({
           size="sm"
           className="justify-self-start"
           onClick={() => {
-            setFileErrors([]);
+            setErrors([]);
             onUndo();
           }}
         >
@@ -126,135 +147,65 @@ export function ImageGalleryUploader({
         </Button>
       )}
 
+      {items.length > 1 && <p className="text-xs text-muted-foreground">{t("uploader.reorderHint")}</p>}
       {items.length > 0 && (
-        <>
-          <p className="text-xs text-muted-foreground">{t("uploader.reorderHint")}</p>
-          <DndContext
-            id={dndId}
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-            accessibility={{
-              announcements,
-              screenReaderInstructions: { draggable: t("uploader.keyboardHint") },
-            }}
-          >
-            <SortableContext items={items.map((item) => item.id)} strategy={rectSortingStrategy}>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-                {items.map((item, index) => (
-                  <SortableThumb
-                    key={item.id}
-                    item={item}
-                    position={index + 1}
-                    onMakeCover={() => makeCover(item)}
-                    onReplace={(file) => replace(item, file)}
-                    onRemove={() => remove(item)}
-                  />
-                ))}
-              </ul>
-            </SortableContext>
-          </DndContext>
-        </>
+        <DndContext
+          id={dndId}
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+          accessibility={{ announcements, screenReaderInstructions: { draggable: t("uploader.keyboardHint") } }}
+        >
+          <SortableContext items={items.map((item) => item.id)} strategy={rectSortingStrategy}>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
+              {items.map((item, index) => (
+                <GalleryPhoto
+                  key={item.id}
+                  id={`${id}.${item.id}`}
+                  item={item}
+                  index={index}
+                  isLast={index === items.length - 1}
+                  isWaiting={progress !== null}
+                  onMove={(to) => move(item, to)}
+                  onReplace={(files) => void replace(item, files)}
+                  onRemove={() => remove(item)}
+                >
+                  {renderField?.(item, index)}
+                </GalleryPhoto>
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
 
-      <ImageDropzone id={id} multiple describedBy={describedBy} onFiles={add} />
-      {usedBytes > 0 && (
+      {removed && (
+        <div className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-1.5">
+          <p role="status" className="text-13">
+            {t("uploader.removed")}
+          </p>
+          <Button type="button" variant="outline" size="sm" id={`${id}.undo`} onClick={() => takeBack(removed)}>
+            <Undo2 aria-hidden="true" />
+            {t("uploader.takeBack")}
+          </Button>
+        </div>
+      )}
+
+      <ImageDropzone id={id} multiple isOver={isOver} progress={progress} describedBy={describedBy} onFiles={(files) => void add(files)} />
+      {newBytes > 0 && (
         <p className="text-xs text-muted-foreground tabular-nums">
-          {t("uploader.totalSize", {
-            size: format.fileSize(usedBytes),
-            max: format.fileSize(MAX_REQUEST_FILES_BYTES),
-          })}
+          {t("uploader.totalSize", { size: format.fileSize(newBytes), max: format.fileSize(MAX_REQUEST_FILES_BYTES) })}
         </p>
       )}
-
       {notice && (
         <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
           {notice}
         </p>
       )}
-
-      {fileErrors.length > 0 && (
-        <ul className="grid gap-1 text-xs font-medium text-destructive" role="alert">
-          {fileErrors.map((message) => (
-            <li key={message}>{message}</li>
-          ))}
-        </ul>
-      )}
+      <PhotoErrors messages={errors} />
+      <p role="status" className="sr-only">
+        {news}
+      </p>
     </div>
-  );
-}
-
-function SortableThumb({
-  item,
-  position,
-  onMakeCover,
-  onReplace,
-  onRemove,
-}: {
-  item: GalleryItem;
-  position: number;
-  onMakeCover: () => void;
-  onReplace: (file: File) => void;
-  onRemove: () => void;
-}) {
-  const { t } = useTranslation();
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: item.id });
-
-  return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(
-        "relative aspect-video overflow-hidden rounded-md border bg-muted",
-        isDragging && "z-10 shadow-popover ring-2 ring-ring/40",
-      )}
-    >
-      <AppImage src={imageSrc(item)} alt={t("uploader.imageAlt", { position })} sizes="240px" />
-      <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5">
-        <div className="flex flex-wrap gap-1">
-          {position === 1 && <Badge variant="solid">{t("uploader.mainBadge")}</Badge>}
-          <Badge variant={item.kind === "new" ? "muted" : "outline"}>
-            {t(item.kind === "new" ? "uploader.newBadge" : "uploader.savedBadge")}
-          </Badge>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          onClick={onRemove}
-          aria-label={t("uploader.removeNamed", { name: imageName(item) })}
-          className="shrink-0"
-        >
-          <X aria-hidden="true" />
-        </Button>
-      </div>
-      <button
-        type="button"
-        ref={setActivatorNodeRef}
-        {...attributes}
-        {...listeners}
-        aria-label={t("uploader.dragHandle", { position })}
-        className="absolute bottom-1.5 left-1.5 flex size-7 cursor-grab touch-none items-center justify-center rounded-md border bg-background text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 active:cursor-grabbing"
-      >
-        <GripVertical className="size-4" aria-hidden="true" />
-      </button>
-      <div className="absolute right-1.5 bottom-1.5 flex gap-1">
-        {position > 1 && (
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            title={t("uploader.makeCover")}
-            aria-label={`${t("uploader.makeCover")} (${imageName(item)})`}
-            onClick={onMakeCover}
-          >
-            <Star aria-hidden="true" />
-          </Button>
-        )}
-        <ImageFileButton label={t("uploader.replaceNamed", { name: imageName(item) })} onFile={onReplace} />
-      </div>
-    </li>
   );
 }

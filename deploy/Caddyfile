@@ -5,6 +5,10 @@
 (common) {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
+	# More than the largest form (10 MB, src/lib/http.ts): anything else is refused before it reaches the app.
+	request_body {
+		max_size 12MB
+	}
 	reverse_proxy app:3000
 }
 
@@ -14,6 +18,7 @@
 
 # www.wildhaven.ma -> wildhaven.ma (needs its own DNS record pointing to this server).
 www.{$SITE_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
 	redir https://{$SITE_DOMAIN}{uri} permanent
 }
 

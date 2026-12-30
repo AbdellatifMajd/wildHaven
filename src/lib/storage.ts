@@ -2,20 +2,22 @@ import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
+import { PERSONAL_FOLDERS } from "@/utils/personal-photos";
+import { cleanImage, type ImageExtension } from "./clean-image";
 
 export const imageSchema = z
   .file()
-  .min(1, "Image vide")
-  .max(4 * 1024 * 1024, "Image trop lourde (4 Mo au maximum)")
-  .mime(["image/jpeg", "image/png", "image/webp"], "Format d'image non accepté (JPG, PNG ou WEBP)");
+  .min(1, "Photo vide")
+  .max(4 * 1024 * 1024, "Photo trop lourde (4 Mo au maximum)")
+  .mime(["image/jpeg", "image/png", "image/webp"], "Format de photo non accepté (JPG, PNG ou WebP)");
 
-const extensions: Record<string, string> = {
+const extensions: Record<string, ImageExtension> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
 
-export const UPLOAD_FOLDERS = ["blogs", "experiences", "site"] as const;
+export const UPLOAD_FOLDERS = ["blogs", "destinations", "experiences", "reviews", "site", "team"] as const;
 export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
 
 /**
@@ -27,6 +29,9 @@ export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
  */
 const uploadPath = (folder: UploadFolder, name?: string) =>
   name ? path.join(process.cwd(), "storage", "uploads", folder, name) : path.join(process.cwd(), "storage", "uploads", folder);
+
+/** Long side of the photos of people: the site shows them as they are stored. */
+const PERSONAL_SIDE = 1280;
 
 const FILE_NAME = /^[a-zA-Z0-9_-]+\.(jpg|png|webp)$/;
 
@@ -47,16 +52,18 @@ export function resolveUpload(segments: readonly string[]) {
 }
 
 /** A valid image and the URL it will have: nothing is written before `withUploads`. */
-export type PendingUpload = { file: File; folder: UploadFolder; name: string; url: string };
+export type PendingUpload = { file: File; extension: ImageExtension; folder: UploadFolder; name: string; url: string };
 
 export function pendingUpload(file: File, folder: UploadFolder): PendingUpload {
-  const name = `${randomUUID()}.${extensions[file.type]}`;
-  return { file, folder, name, url: `/uploads/${folder}/${name}` };
+  const extension = PERSONAL_FOLDERS.includes(folder) ? "webp" : extensions[file.type];
+  const name = `${randomUUID()}.${extension}`;
+  return { file, extension, folder, name, url: `/uploads/${folder}/${name}` };
 }
 
-async function writeUpload({ file, folder, name }: PendingUpload) {
+async function writeUpload({ file, extension, folder, name }: PendingUpload) {
+  const image = await cleanImage(file, extension, PERSONAL_FOLDERS.includes(folder) ? PERSONAL_SIDE : undefined);
   await mkdir(uploadPath(folder), { recursive: true });
-  await writeFile(uploadPath(folder, name), Buffer.from(await file.arrayBuffer()));
+  await writeFile(uploadPath(folder, name), image);
 }
 
 /**
@@ -71,12 +78,6 @@ export async function withUploads<T>(uploads: readonly PendingUpload[], save: ()
     await deleteUploads(uploads.map(({ url }) => url));
     throw error;
   }
-}
-
-export async function uploadImage(file: File, folder: UploadFolder) {
-  const upload = pendingUpload(imageSchema.parse(file), folder);
-  await writeUpload(upload);
-  return upload.url;
 }
 
 /** Deletes uploaded files by URL (`/uploads/<folder>/<file>`); other paths are ignored. */

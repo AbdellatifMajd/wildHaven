@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
 import { Prisma } from "@prisma/client";
@@ -32,6 +33,10 @@ function toErrorResponse(error: unknown) {
 
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     switch (error.code) {
+      // A value longer than its column: the schemas should say so first.
+      case "P2000":
+        return fail(422, "VALIDATION_ERROR", "Valeur trop longue");
+
       case "P2002":
         return fail(409, "CONFLICT", "Cette valeur existe déjà");
 
@@ -53,6 +58,8 @@ export const handler =
     try {
       return await fn(req, ctx);
     } catch (error) {
+      // Next.js stops a handler with errors of its own (connection(), redirect()…).
+      unstable_rethrow(error);
       return toErrorResponse(error);
     }
   };

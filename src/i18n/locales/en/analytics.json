@@ -1,0 +1,66 @@
+{
+  "title": "Statistics",
+  "period": {
+    "label": "Period",
+    "days": "{{count}} days"
+  },
+  "metrics": {
+    "visitors": "Visitors",
+    "whatsapp": "WhatsApp clicks",
+    "requests": "Booking requests"
+  },
+  "values": {
+    "visitors_one": "{{number}} visitor",
+    "visitors_other": "{{number}} visitors",
+    "whatsapp_one": "{{number}} click",
+    "whatsapp_other": "{{number}} clicks",
+    "requests_one": "{{number}} request",
+    "requests_other": "{{number}} requests"
+  },
+  "previous": "Previous {{days}} days: {{number}}",
+  "noPrevious": "Nothing to compare yet",
+  "notMeasured": "Not measured yet",
+  "chart": {
+    "byDay": "{{metric}} per day",
+    "byWeek": "{{metric}} per week",
+    "keys": "Left and right arrows to read each column.",
+    "range": "{{from}} – {{to}}",
+    "empty": "Nothing in this period.",
+    "beforeStart": "Visits have been counted since this version of the site went online. The first figures will appear here.",
+    "since": "In grey: before counting started, on {{date}}.",
+    "begun_one": "{{number}} booking form started. A form that is started is not always sent.",
+    "begun_other": "{{number}} booking forms started. A form that is started is not always sent.",
+    "showNumbers": "Show the numbers",
+    "showChart": "Show the chart",
+    "day": "Day",
+    "week": "Week"
+  },
+  "pages": {
+    "experiences": "Experiences",
+    "experiencesHint": "Most viewed first.",
+    "destinations": "Destinations",
+    "guides": "Travel guides",
+    "name": "Page",
+    "views": "Views",
+    "whatsapp": "WhatsApp",
+    "requests": "Requests",
+    "empty": "No experiences viewed in this period.",
+    "showAll": "Show all {{count}} pages"
+  },
+  "countries": {
+    "title": "Visitors' countries",
+    "hint": "From the time zone of their device: a traveller already in Morocco counts for Morocco.",
+    "others": "Other or unknown",
+    "empty": "No visitors in this period."
+  },
+  "notes": {
+    "title": "How to read these figures",
+    "visitors": "A visitor counts once a day. Someone who comes back on three days counts three times.",
+    "whatsapp": "A WhatsApp click shows that the conversation was opened. It does not say whether a message was sent, and it is not a booking.",
+    "requests": "Booking requests are the ones sent with the form of the site and the ones the team adds here.",
+    "excluded": "Known robots and visitors who refused to be counted do not appear.",
+    "countries": "A country with fewer than {{count}} visitors is grouped with the others, so that nobody can be recognised.",
+    "ownVisits": "To leave out your own visits, open the Privacy page of the site on each device and press “Do not count my visits”.",
+    "privacy": "No cookie, no outside service. Only daily totals are kept, for 25 months."
+  }
+}

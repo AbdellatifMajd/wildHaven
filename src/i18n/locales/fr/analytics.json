@@ -1,0 +1,66 @@
+{
+  "title": "Statistiques",
+  "period": {
+    "label": "Période",
+    "days": "{{count}} jours"
+  },
+  "metrics": {
+    "visitors": "Visiteurs",
+    "whatsapp": "Clics WhatsApp",
+    "requests": "Demandes de réservation"
+  },
+  "values": {
+    "visitors_one": "{{number}} visiteur",
+    "visitors_other": "{{number}} visiteurs",
+    "whatsapp_one": "{{number}} clic",
+    "whatsapp_other": "{{number}} clics",
+    "requests_one": "{{number}} demande",
+    "requests_other": "{{number}} demandes"
+  },
+  "previous": "{{days}} jours précédents : {{number}}",
+  "noPrevious": "Pas encore de comparaison",
+  "notMeasured": "Pas encore mesuré",
+  "chart": {
+    "byDay": "{{metric}} par jour",
+    "byWeek": "{{metric}} par semaine",
+    "keys": "Flèches gauche et droite pour lire chaque colonne.",
+    "range": "{{from}} – {{to}}",
+    "empty": "Rien sur cette période.",
+    "beforeStart": "Les visites sont comptées depuis la mise en ligne de cette version du site. Les premiers chiffres apparaîtront ici.",
+    "since": "En gris : avant le début du comptage, le {{date}}.",
+    "begun_one": "{{number}} formulaire de réservation commencé. Un formulaire commencé n'est pas toujours envoyé.",
+    "begun_other": "{{number}} formulaires de réservation commencés. Un formulaire commencé n'est pas toujours envoyé.",
+    "showNumbers": "Voir les chiffres",
+    "showChart": "Voir le graphique",
+    "day": "Jour",
+    "week": "Semaine"
+  },
+  "pages": {
+    "experiences": "Expériences",
+    "experiencesHint": "Les plus vues d'abord.",
+    "destinations": "Destinations",
+    "guides": "Guides de voyage",
+    "name": "Page",
+    "views": "Vues",
+    "whatsapp": "WhatsApp",
+    "requests": "Demandes",
+    "empty": "Aucune expérience vue sur cette période.",
+    "showAll": "Voir les {{count}} pages"
+  },
+  "countries": {
+    "title": "Pays des visiteurs",
+    "hint": "D'après le fuseau horaire de leur appareil : un voyageur déjà au Maroc compte pour le Maroc.",
+    "others": "Autres ou inconnus",
+    "empty": "Aucun visiteur sur cette période."
+  },
+  "notes": {
+    "title": "Comment lire ces chiffres",
+    "visitors": "Un visiteur compte une seule fois par jour. S'il vient trois jours différents, il compte trois fois.",
+    "whatsapp": "Un clic WhatsApp montre que la conversation a été ouverte. Il ne dit pas si un message a été envoyé, et ce n'est pas une réservation.",
+    "requests": "Les demandes de réservation sont celles du formulaire du site et celles ajoutées ici par l'équipe.",
+    "excluded": "Les robots connus et les visiteurs qui ont refusé d'être comptés n'apparaissent pas.",
+    "countries": "Un pays avec moins de {{count}} visiteurs est regroupé avec les autres, pour ne désigner personne.",
+    "ownVisits": "Pour ne pas compter vos propres visites, ouvrez la page Confidentialité du site sur chaque appareil et appuyez sur « Ne pas compter mes visites ».",
+    "privacy": "Aucun cookie, aucun service extérieur. Seuls des totaux par jour sont gardés, pendant 25 mois."
+  }
+}

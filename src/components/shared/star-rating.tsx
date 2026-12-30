@@ -78,7 +78,7 @@ export function RatingInput({ id, value, onChange, invalid, describedBy }: Ratin
           aria-label={t("rating.option", { count: star })}
           tabIndex={value === star || (value === 0 && star === 1) ? 0 : -1}
           onClick={() => onChange(star)}
-          className="rounded-sm p-1 transition-colors duration-150 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          className="flex items-center justify-center rounded-sm p-1 touch:size-11 transition-colors duration-150 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/40"
         >
           <Star
             aria-hidden="true"

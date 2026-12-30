@@ -1,15 +1,9 @@
-import {
-  experienceMapSchema,
-  type ExperienceMapInput,
-  type MapLeg,
-  type MapStop,
-} from "@/modules/experiences/map.schema";
+import { experienceMapSchema, type ExperienceMapInput, type MapStop } from "@/modules/experiences/map.schema";
 import type { GalleryItem } from "@/types/images";
-import { distanceToSegmentM, roundPoint, type LngLat } from "@/utils/geo";
 
 /**
- * State of the "Map & Itinerary" tab and its changes. It is the map as the API stores it,
- * except that a stop's `image` is the id of a gallery item (a saved image's id is its path).
+ * State of the itinerary: the map as the API stores it, except that a stop's `image` is the id of a
+ * gallery item (a saved image's id is its path). Its changes are in ./stops.ts and ./ways.ts.
  */
 export type MapValues = ExperienceMapInput;
 
@@ -20,82 +14,21 @@ export function toMapValues(stored: unknown): MapValues {
   return map.success ? map.data : EMPTY_MAP;
 }
 
-/* ---------- stops ---------- */
+/** Whether the site shows the map, once one of its places is confirmed. Only the publication of the trip counts for a new one. */
+export const isMapShown = ({ visible, status, stops }: MapValues) => stops.length === 0 || (visible && status !== "DRAFT");
 
-/** The route to a stop has to be checked again. */
-const uncheckLeg = (stop: MapStop): MapStop =>
-  stop.leg ? { ...stop, leg: { ...stop.leg, verified: false } } : stop;
+const isConfirmed = ({ verified, leg }: MapStop) => verified && (!leg?.route || leg.verified);
 
-const idBefore = (stops: readonly MapStop[], id: string) => stops[stops.findIndex((stop) => stop.id === id) - 1]?.id;
+const toMap = (stops: MapStop[], visible: boolean): MapValues => ({
+  status: stops.every(isConfirmed) ? "VERIFIED" : "REVIEW",
+  visible,
+  stops,
+});
 
-/**
- * After an addition, a removal or a move: only the first stop can be the start, only the last
- * one the end, and a route whose previous stop changed has to be checked again.
- */
-const settle = (before: readonly MapStop[], after: readonly MapStop[]): MapStop[] =>
-  after.map((stop, index) => {
-    const isMisplaced = (stop.role === "start" && index > 0) || (stop.role === "end" && index < after.length - 1);
-    const next = idBefore(before, stop.id) === after[index - 1]?.id ? stop : uncheckLeg(stop);
-    return isMisplaced ? { ...next, role: "stop" } : next;
-  });
+/** The map with other stops. A stored map that was hidden stays hidden. */
+export const withStops = (map: MapValues, stops: MapStop[]): MapValues => (stops.length > 0 ? toMap(stops, isMapShown(map)) : EMPTY_MAP);
 
-/** Adds an empty stop after another one (at the end without `afterId`). */
-export function addStop(stops: readonly MapStop[], id: string, afterId: string | null) {
-  const index = stops.findIndex((stop) => stop.id === afterId);
-  const at = index < 0 ? stops.length : index + 1;
-  const previous = stops[at - 1];
-  const stop: MapStop = {
-    id,
-    role: previous ? "stop" : "start",
-    day: previous?.day ?? 1,
-    name: "",
-    verified: false,
-    leg: previous && { mode: previous.leg?.mode ?? "walk", verified: false },
-  };
-  return settle(stops, stops.toSpliced(at, 0, stop));
-}
-
-export const removeStop = (stops: readonly MapStop[], id: string) =>
-  settle(
-    stops,
-    stops.filter((stop) => stop.id !== id),
-  );
-
-/** Moves a stop up (-1) or down (1). */
-export function moveStop(stops: readonly MapStop[], id: string, offset: -1 | 1) {
-  const from = stops.findIndex((stop) => stop.id === id);
-  return settle(stops, stops.toSpliced(from, 1).toSpliced(from + offset, 0, stops[from]));
-}
-
-export const changeStop = (stops: readonly MapStop[], id: string, changes: Partial<MapStop>) =>
-  stops.map((stop) => (stop.id === id ? { ...stop, ...changes } : stop));
-
-export const changeLeg = (stops: readonly MapStop[], id: string, changes: Partial<MapLeg>) =>
-  stops.map((stop) => (stop.id === id && stop.leg ? { ...stop, leg: { ...stop.leg, ...changes } } : stop));
-
-/** A position, with where it comes from and the name of the place when a search found it. */
-export type Placement = { position: LngLat; source?: string; name?: string };
-
-/** New position: it has to be checked, like the routes that end or begin there. */
-export function placeStop(stops: readonly MapStop[], id: string, { position, source, name = "" }: Placement) {
-  const index = stops.findIndex((stop) => stop.id === id);
-  return stops.map((stop, i) => {
-    if (i !== index) return i === index + 1 ? uncheckLeg(stop) : stop;
-    return { ...uncheckLeg(stop), name: stop.name || name, position: roundPoint(position), verified: false, source };
-  });
-}
-
-/* ---------- routes ---------- */
-
-export const setRoute = (stops: readonly MapStop[], id: string, route: LngLat[]) =>
-  changeLeg(stops, id, { route, verified: false });
-
-/** Adds a point to the route of a stop, on the segment it is the closest to. */
-export function insertPoint(stops: readonly MapStop[], id: string, point: LngLat) {
-  const route = stops.find((stop) => stop.id === id)?.leg?.route ?? [];
-  const distances = route.slice(1).map((end, index) => distanceToSegmentM(point, route[index], end));
-  return setRoute(stops, id, route.toSpliced(distances.indexOf(Math.min(...distances)) + 1, 0, roundPoint(point)));
-}
+export const withVisibility = (map: MapValues, visible: boolean): MapValues => toMap(map.stops, visible);
 
 /* ---------- validation ---------- */
 
@@ -107,6 +40,7 @@ export const MAP_REASONS = [
   "endLast",
   "dayOrder",
   "dayTooLate",
+  "duplicate",
   "routeMissing",
   "routeStraight",
   "routeGap",
@@ -128,13 +62,15 @@ function toReason(field: PropertyKey | undefined, reason: unknown): MapReason {
 export function mapProblems({ stops, ...map }: MapValues, days: number): MapProblem[] {
   const result = experienceMapSchema.safeParse({ ...map, stops: stops.map((stop) => ({ ...stop, image: undefined })) });
   const issues = result.error?.issues ?? [];
-  return [
+  const problems = [
     ...issues.map((issue) => ({
       index: Number(issue.path[1] ?? 0),
       reason: toReason(issue.path[2], "params" in issue ? issue.params?.reason : undefined),
     })),
     ...stops.flatMap((stop, index) => (stop.day > days ? [{ index, reason: "dayTooLate" as const }] : [])),
   ];
+  // Longitude and latitude are two mistakes for the schema, and one position.
+  return problems.filter(({ index, reason }, at) => problems.findIndex((other) => other.index === index && other.reason === reason) === at);
 }
 
 /* ---------- request ---------- */

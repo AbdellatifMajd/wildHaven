@@ -1,19 +1,27 @@
 {
   "title": "Bookings",
-  "description": "Booking requests received from the website.",
+  "description": "Requests received from the website and bookings taken by phone.",
   "status": {
     "PENDING": "Pending",
     "CONFIRMED": "Confirmed",
     "CANCELLED": "Cancelled"
   },
+  "waiting": {
+    "bookings_one": "{{count}} pending request",
+    "bookings_other": "{{count}} pending requests",
+    "messages_one": "{{count}} message to answer",
+    "messages_other": "{{count}} messages to answer",
+    "reviews_one": "{{count}} review to read",
+    "reviews_other": "{{count}} reviews to read"
+  },
   "columns": {
-    "reference": "Reference",
     "client": "Customer",
     "experience": "Experience",
     "date": "Date",
     "participants": "Guests",
     "status": "Status",
-    "createdAt": "Received"
+    "createdAt": "Received",
+    "answer": "Answer"
   },
   "participants": {
     "adults_one": "{{count}} adult",
@@ -22,49 +30,131 @@
     "children_other": "{{count}} children"
   },
   "filters": {
-    "searchPlaceholder": "Reference, customer, email, experience…",
+    "searchPlaceholder": "Name, reference, email…",
     "status": "Status",
     "allStatuses": "All statuses",
     "experience": "Experience",
     "allExperiences": "All experiences"
   },
+  "export": {
+    "action": "Export",
+    "file": "bookings"
+  },
   "actions": {
     "view": "View details",
     "confirm": "Confirm",
+    "askReview": "Ask for a review",
+    "reopen": "Put back to pending",
     "cancel": "Cancel booking",
+    "delete": "Delete",
     "actionsFor": "Actions for {{reference}}"
   },
   "details": {
-    "title": "Booking {{reference}}",
-    "description": "Received on {{date}}",
-    "customer": "Customer",
-    "fullName": "Name",
-    "email": "Email",
+    "title": "Booking for {{name}}",
+    "received": "Received on {{date}}",
+    "changed": "Last changed on {{date}}",
+    "reference": "Reference",
+    "name": "Name",
+    "language": "Language",
+    "unknownLanguage": "Not known",
     "phone": "Phone",
-    "trip": "Trip",
+    "email": "Email",
     "experience": "Experience",
-    "formula": "Option",
     "date": "Date",
     "participants": "Guests",
-    "message": "Message",
-    "noMessage": "No message.",
-    "updatedAt": "Updated on {{date}}",
-    "status": "Status"
+    "message": "Message from the customer"
   },
-  "confirmDialog": {
-    "title": "Confirm booking {{reference}}?",
-    "description": "The booking will be marked as “Confirmed”. No email is sent to the customer automatically.",
-    "action": "Confirm booking"
+  "answer": {
+    "title": "Answer {{name}}",
+    "template": "Message template",
+    "templates": {
+      "question": "Ask a question",
+      "confirmed": "Booking confirmed",
+      "cancelled": "Booking cancelled"
+    },
+    "otherStatus": "Here, this booking is “{{status}}”: remember to change its status too.",
+    "language": "Language of the message",
+    "unknownLanguage": "The customer's language is not known: choose it.",
+    "text": "Message",
+    "phone": "WhatsApp number",
+    "phoneHint": "The country code is missing, for example +33 or +212. Add it to answer on WhatsApp.",
+    "phoneComplete": "Complete number: it replaces the former one.",
+    "whatsapp": {
+      "full": "Answer on WhatsApp",
+      "short": "WhatsApp",
+      "to": "Answer {{name}} on WhatsApp"
+    },
+    "email": {
+      "full": "Answer by email",
+      "short": "Email",
+      "to": "Answer {{name}} by email"
+    },
+    "copy": "Copy the text",
+    "copied": "Text copied",
+    "notCopied": "The text could not be copied. Select it, then copy it.",
+    "byHand": "Nothing is sent by itself: the message opens in WhatsApp or in your mail software, and you send it."
   },
-  "cancelDialog": {
-    "title": "Cancel booking {{reference}}?",
-    "description": "The booking will be marked as “Cancelled”. No email is sent to the customer automatically.",
-    "action": "Cancel booking",
-    "keep": "Keep booking"
+  "change": {
+    "CONFIRMED": {
+      "question": "Confirm booking {{reference}}?",
+      "effect": "It will be marked as “Confirmed”. Nothing is sent to the customer: you can tell them right after, with a message that is ready.",
+      "action": "Confirm booking",
+      "done": "Booking confirmed"
+    },
+    "CANCELLED": {
+      "question": "Cancel booking {{reference}}?",
+      "effect": "It will be marked as “Cancelled”. Nothing is sent to the customer: you can tell them right after, with a message that is ready.",
+      "action": "Cancel booking",
+      "done": "Booking cancelled"
+    },
+    "write": "Now tell {{name}}. The message is ready, {{language}}: it opens in WhatsApp or in your mail software, and you send it.",
+    "languages": {
+      "en": "in English",
+      "fr": "in French",
+      "es": "in Spanish"
+    },
+    "call": "Now tell {{name}} by phone: {{phone}}.",
+    "reopened": "Booking put back to pending"
   },
-  "toasts": {
-    "confirmed": "Booking confirmed",
-    "cancelled": "Booking cancelled"
+  "delete": {
+    "title": "Delete booking {{reference}}?",
+    "description": "The contact details of {{name}}, their request and your note will be erased.",
+    "keep": "To keep a record of it, cancel the booking instead.",
+    "done": "Booking deleted"
+  },
+  "note": {
+    "label": "Note for the team",
+    "hint": "The customer never sees it.",
+    "save": "Save the note",
+    "saved": "Note saved"
+  },
+  "add": {
+    "title": "Add a booking",
+    "description": "For a booking taken by phone, on WhatsApp or face to face.",
+    "experience": "Experience",
+    "chooseExperience": "Choose an experience",
+    "loading": "Loading the experiences…",
+    "draft": "{{title}} (draft)",
+    "formula": "Option",
+    "openFormula": "To be chosen with the customer",
+    "date": "Date",
+    "adults": "Adults",
+    "children": "Children",
+    "fullName": "Name of the customer",
+    "phone": "Phone",
+    "phoneHint": "With the country code, for example +33 or +212.",
+    "email": "Email",
+    "emailHint": "A phone number or an email is enough.",
+    "locale": "Language of the customer",
+    "localeHint": "Your messages will be ready in this language.",
+    "confirmed": "Already confirmed with the customer",
+    "confirmedHint": "Otherwise it stays pending.",
+    "save": "Add the booking",
+    "done": "Booking added",
+    "errors": {
+      "date": "Choose a day from today on, within two years.",
+      "contact": "Give a phone number or an email."
+    }
   },
   "empty": {
     "title": "No bookings",

@@ -1,9 +1,10 @@
-import type { Place } from "@/lib/geocoder";
 import type { UpdateExperienceInput } from "@/modules/experiences/experience.schema";
 import type { ExperienceDTO } from "@/types/entities";
 import { baseApi, onSuccess, unwrapData } from "./base-api";
 
 const LIST = { type: "Experience", id: "LIST" } as const;
+/** The lists and the forms of the destinations and of the guides name the experiences they lead to. */
+const LINKED = ["Destination", "Blog"] as const;
 const path = (id: string) => `/admin/experiences/${encodeURIComponent(id)}`;
 
 export const experiencesApi = baseApi.injectEndpoints({
@@ -25,7 +26,12 @@ export const experiencesApi = baseApi.injectEndpoints({
     createExperience: build.mutation<ExperienceDTO, FormData>({
       query: (body) => ({ url: "/admin/experiences", method: "POST", body }),
       transformResponse: unwrapData<ExperienceDTO>,
-      invalidatesTags: onSuccess([LIST]),
+      // The page of the new experience opens on the answer, without asking for it again.
+      onQueryStarted: async (_body, { dispatch, queryFulfilled }) => {
+        const { data } = await queryFulfilled.catch(() => ({ data: undefined }));
+        if (data) await dispatch(experiencesApi.util.upsertQueryData("getExperience", data.id, data));
+      },
+      invalidatesTags: onSuccess([LIST, ...LINKED]),
     }),
     /** Only what changed: JSON, or multipart/form-data when new images are sent. */
     updateExperience: build.mutation<ExperienceDTO, { id: string; changes: UpdateExperienceInput | FormData }>({
@@ -45,19 +51,40 @@ export const experiencesApi = baseApi.injectEndpoints({
               LIST,
               { type: "Booking", id: "LIST" },
               { type: "Testimonial", id: "LIST" },
+              ...LINKED,
             ],
+    }),
+    /** A draft with the texts, the photos and the map of the experience `id`. */
+    copyExperience: build.mutation<ExperienceDTO, string>({
+      query: (id) => ({ url: "/admin/experiences/copy", method: "POST", body: { id } }),
+      transformResponse: unwrapData<ExperienceDTO>,
+      onQueryStarted: async (_id, { dispatch, queryFulfilled }) => {
+        const { data } = await queryFulfilled.catch(() => ({ data: undefined }));
+        if (data) await dispatch(experiencesApi.util.upsertQueryData("getExperience", data.id, data));
+      },
+      invalidatesTags: onSuccess([LIST, ...LINKED]),
+    }),
+    /** Every experience, the first one first. Shown at once; the former order comes back when it is refused. */
+    orderExperiences: build.mutation<{ ids: string[] }, string[]>({
+      query: (ids) => ({ url: "/admin/experiences/order", method: "PUT", body: { ids } }),
+      transformResponse: unwrapData<{ ids: string[] }>,
+      onQueryStarted: async (ids, { dispatch, queryFulfilled }) => {
+        const shown = dispatch(
+          experiencesApi.util.updateQueryData("getExperiences", undefined, (experiences) => {
+            experiences.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+          }),
+        );
+        await queryFulfilled.catch(shown.undo);
+      },
+      // Read again even after a refusal: somebody may have added or deleted an experience.
+      invalidatesTags: [LIST, ...LINKED],
     }),
     deleteExperience: build.mutation<{ id: string }, string>({
       query: (id) => ({ url: path(id), method: "DELETE" }),
       transformResponse: unwrapData<{ id: string }>,
       // Linked testimonials become general ones (onDelete: SetNull).
       invalidatesTags: (_result, error, id) =>
-        error ? [] : [{ type: "Experience", id }, LIST, { type: "Testimonial", id: "LIST" }],
-    }),
-    /** Places found by name in OpenStreetMap, for the map editor. */
-    searchPlaces: build.query<Place[], string>({
-      query: (q) => ({ url: "/admin/places", params: { q } }),
-      transformResponse: unwrapData<Place[]>,
+        error ? [] : [{ type: "Experience", id }, LIST, { type: "Testimonial", id: "LIST" }, ...LINKED],
     }),
   }),
 });
@@ -65,8 +92,10 @@ export const experiencesApi = baseApi.injectEndpoints({
 export const {
   useGetExperiencesQuery,
   useGetExperienceQuery,
+  useLazyGetExperienceQuery,
   useCreateExperienceMutation,
   useUpdateExperienceMutation,
+  useCopyExperienceMutation,
+  useOrderExperiencesMutation,
   useDeleteExperienceMutation,
-  useLazySearchPlacesQuery,
 } = experiencesApi;

@@ -13,7 +13,7 @@ export const settingsApi = baseApi.injectEndpoints({
       transformResponse: unwrapData<SiteSettingsDTO>,
       providesTags: [TAG],
     }),
-    /** JSON, or multipart/form-data with a new "Meals" photo (see the route). */
+    /** JSON, or multipart/form-data with a new photo of the meals (see src/modules/shared/photo-form.ts). */
     updateSettings: build.mutation<SiteSettingsDTO, SiteSettingsInput | FormData>({
       query: (body) => ({ url: "/admin/settings", method: "PUT", body }),
       transformResponse: unwrapData<SiteSettingsDTO>,

@@ -1,50 +1,12 @@
-import { Fragment } from "react";
-import Image from "next/image";
+import { Fragment, type ReactNode } from "react";
+import Link from "next/link";
 import { toLines } from "@/utils/text";
-
-/** Brand mark (moved from build.py). */
-export function LogoMark({ big = false }: { big?: boolean }) {
-  return (
-    <svg className={big ? "logo-mark logo-big" : "logo-mark"} viewBox="0 0 48 48" aria-hidden="true">
-      <path
-        d="M7 45V22C7 12 15 9 19 7C22 5.5 23 4 24 2C25 4 26 5.5 29 7C33 9 41 12 41 22V45"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-      />
-      <path d="M10 40L20 23L25 30L29 25L38 40Z" fill="currentColor" />
-      <path d="M16.5 29L20 23L23.5 28L21 27L19.5 29L18 28Z" fill="#FAFAF8" />
-      <circle cx="30" cy="17" r="3.2" fill="#B89A52" />
-    </svg>
-  );
-}
-
-type PhotoProps = {
-  src: string;
-  alt: string;
-  position?: string;
-  sizes: string;
-  /** Above the fold: load at once and preload. */
-  eager?: boolean;
-  preload?: boolean;
-  className?: string;
-};
-
-/** Photo filling its positioned parent, cropped with `object-position`. */
-export function Photo({ src, alt, position = "50% 50%", sizes, eager, preload, className }: PhotoProps) {
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      loading={eager ? "eager" : "lazy"}
-      preload={preload}
-      className={className}
-      style={{ objectFit: "cover", objectPosition: position }}
-    />
-  );
-}
+import { getDictionary, localePath, type Locale } from "./i18n";
+import { IN_ENGLISH } from "./i18n/untranslated";
+import { Icon } from "./icon";
+import { JsonLd } from "./json-ld";
+import type { NamedPlace } from "./place";
+import { breadcrumbSchema } from "./seo";
 
 /**
  * A text of the dictionaries: `*words*` become the italic Playfair accent (<em>)
@@ -59,12 +21,12 @@ export function Rich({ text }: { text: string }) {
   ));
 }
 
-/** Difficulty meter: four triangles, `level` of them filled, then `labels[level]` ("Easy"). */
+/** Difficulty: four summits, `level` of them filled, then the word. Nothing when it is not set. */
 export function Meter({ level, labels }: { level: number; labels: readonly string[] }) {
   if (!level) return null;
   return (
     <span className="meter">
-      <svg width="76" height="16" viewBox="0 0 76 16" aria-hidden="true">
+      <svg viewBox="0 0 76 16" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
           <path key={i} className={i < level ? "on" : "off"} d={`M${i * 19} 15L${i * 19 + 8} 2L${i * 19 + 16} 15Z`} />
         ))}
@@ -74,63 +36,141 @@ export function Meter({ level, labels }: { level: number; labels: readonly strin
   );
 }
 
-/** "Starts Imlil": `label` is the dictionary's `starts`. */
-export function Pin({ text, label }: { text: string; label: string }) {
-  if (!text) return null;
-  return (
-    <p className="pin">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z" />
-        <circle cx="12" cy="10" r="2.5" />
-      </svg>
-      <span>
-        <span className="pin-label">{label}</span> {text}
-      </span>
-    </p>
-  );
-}
-
-/** Small arrow after a link label ("Details →"); moves right on hover. */
-export function Arrow() {
-  return (
-    <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2 8h11M9 4l4 4-4 4" />
-    </svg>
-  );
-}
-
-/** A text from the dashboard: a paragraph, or a list when it has several lines. */
-export function Lines({ text }: { text: string }) {
+/** A text from the dashboard: a paragraph, or a list when it has several lines. `lang`: when it is not the one of the page. */
+export function Lines({ text, className = "", lang }: { text: string; className?: string; lang?: string }) {
   const lines = toLines(text);
-  if (lines.length < 2) return <p>{text}</p>;
+  if (lines.length < 2 && !className) return <p lang={lang}>{text}</p>;
   return (
-    <ul className="lines">
-      {lines.map((line) => (
-        <li key={line}>{line}</li>
+    <ul className={`lines ${className}`.trimEnd()} lang={lang}>
+      {lines.map((line, index) => (
+        <li key={index}>{line}</li>
       ))}
     </ul>
   );
 }
 
-export function Section({
-  eyebrow,
+/** A text of several paragraphs. */
+export const Paragraphs = ({ text }: { text: string }) => toLines(text).map((line, index) => <p key={index}>{line}</p>);
+
+/** "(en anglais)", after the name of a page that is not written in the visitor's language yet. */
+export function EnglishMark({ page, locale }: { page: { languages: readonly Locale[] }; locale: Locale }) {
+  if (page.languages.includes(locale)) return null;
+  return (
+    <span className="in-english" lang={locale}>
+      {" "}
+      {IN_ENGLISH[locale]}
+    </span>
+  );
+}
+
+/** Name of a destination, marked when it is still in English on a page in another language. */
+export const PlaceName = ({ place: { name, english } }: { place: NamedPlace }) =>
+  english?.includes("name") ? <span lang="en">{name}</span> : name;
+
+/** `path`: in English. `lang`: language of the name, when it is not the one of the page. */
+export type Crumb = { name: string; path: string; lang?: string };
+
+/** Where the page stands in the site, for the visitors and for the search engines; the last one is the page itself. */
+export function Crumbs({ items, locale }: { items: readonly Crumb[]; locale: Locale }) {
+  const { nav } = getDictionary(locale);
+  const trail: Crumb[] = [{ name: nav.home, path: "/" }, ...items].map((item) => ({ ...item, path: localePath(locale, item.path) }));
+  return (
+    <>
+      <JsonLd data={breadcrumbSchema(trail)} />
+      <nav className="crumbs" aria-label={nav.breadcrumb}>
+        <ol>
+          {trail.map(({ name, path, lang }, index) =>
+            index < trail.length - 1 ? (
+              <li key={path}>
+                <Link href={path}>{name}</Link>
+              </li>
+            ) : (
+              <li key={path} aria-current="page" lang={lang}>
+                {name}
+              </li>
+            ),
+          )}
+        </ol>
+      </nav>
+    </>
+  );
+}
+
+/** Top of a page: breadcrumb, title and a sentence. */
+export function PageHead({
+  crumbs,
   title,
-  intro,
-  className,
+  lead,
+  locale,
   children,
 }: {
-  eyebrow?: string;
-  title: React.ReactNode;
-  intro?: string;
-  className?: string;
-  children?: React.ReactNode;
+  crumbs: readonly Crumb[];
+  title: string;
+  lead?: ReactNode;
+  locale: Locale;
+  children?: ReactNode;
 }) {
   return (
-    <section className={className ? `section ${className}` : "section"}>
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h2 className="title-center">{title}</h2>
-      {intro && <p className="lede-center">{intro}</p>}
+    <header className="page-head">
+      <Crumbs items={crumbs} locale={locale} />
+      <h1 className="display">
+        <Rich text={title} />
+      </h1>
+      {lead && <p className="lead">{lead}</p>}
+      {children}
+    </header>
+  );
+}
+
+/** A band of the page with its title, and a text or a link next to it. */
+export function Band({
+  title,
+  intro,
+  tone,
+  id,
+  children,
+}: {
+  title: string;
+  intro?: ReactNode;
+  tone?: "paper" | "white";
+  id?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={tone ? `band band-${tone}` : "band"} id={id}>
+      <div className="band-head">
+        <h2>
+          <Rich text={title} />
+        </h2>
+        {intro && <p>{intro}</p>}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** "All treks →" */
+export function More({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link className="more" href={href}>
+      {children}
+      <Icon name="arrow" />
+    </Link>
+  );
+}
+
+/** Questions of travellers and their answers. */
+export function Faq({ items, lang }: { items: readonly { question: string; answer: string }[]; lang?: string }) {
+  return (
+    <div className="faq" lang={lang}>
+      {items.map(({ question, answer }, index) => (
+        <details key={index}>
+          <summary>{question}</summary>
+          <div>
+            <Paragraphs text={answer} />
+          </div>
+        </details>
+      ))}
+    </div>
   );
 }

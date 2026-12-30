@@ -1,163 +1,120 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { CACHE_TAGS } from "@/lib/cache";
+import { blogService } from "@/modules/blogs";
+import { destinationService } from "@/modules/destinations";
 import { experienceService } from "@/modules/experiences";
-import { experienceTranslationsSchema, type ExperienceTranslations } from "@/modules/experiences/experience.schema";
-import { experienceMapSchema, type ExperienceMapInput } from "@/modules/experiences/map.schema";
-import type { ExperienceWithMap } from "@/modules/experiences/experience.repository";
 import { settingsService } from "@/modules/settings";
-import { googleMapFrame } from "@/utils/google-map";
-import { toImageList, toStringList } from "@/utils/images";
-import { RETIRED_PHOTO } from "./content";
-import type { Locale } from "./i18n";
-import { toJourney, type Journey } from "./journey/journey";
+import { teamService } from "@/modules/team";
+import { testimonialService } from "@/modules/testimonials";
+import { localizeGuide, toGuideSource, type GuideSource } from "./guide";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n";
+import { localizePlace, toPlaceSource, type PlaceSource } from "./place";
+import { toReview, type Review } from "./review";
+import { isTeamTranslated, localizeMember, toMemberSource, type MemberSource } from "./team";
+import { localizeTrip, toTripSource, type Trip, type TripSource } from "./trip";
 
 /**
  * Data of the public site. Server-only: imports Prisma.
  *
- * Read at request time (`connection()`), never at build time: the Docker build
- * has no database, and a prerendered page would keep build-time content after a
- * container restart. Reads are cached in memory with `use cache` and refreshed by
- * the dashboard's API routes through `refreshPublicSite` (src/lib/cache.ts).
- * Components calling these functions must be inside a <Suspense> boundary.
+ * Every page is a complete static page: its title, its texts and its links are in the HTML that
+ * search engines receive, whether they run JavaScript or not. A change made in the dashboard
+ * empties the caches that hold it (`refreshPublicSite`, src/lib/cache.ts) and the next visit
+ * makes the page again. So the pages that use these functions need `export const instant = false`
+ * and no <Suspense> around their texts: React sends the content of a boundary hidden, at the end
+ * of the page, until a script moves it.
  *
- * Prices are not shown on the public site (owner's choice): `Trip` leaves out
- * `pricing`, `priceFrom` and `childrenDiscount`, so they never reach the browser.
- *
- * Texts are in English in the main columns, in French and Spanish in `translations`:
- * the cache keeps every language and `getTrips(locale)` picks one, field by field
- * (a missing translation shows the English text).
+ * The cache keeps every language: `getTrips(locale)` picks one (./trip.ts).
  */
 
-export type Trip = {
-  id: string;
-  slug: string;
-  title: string;
-  kind: "excursion" | "trek";
-  summary: string;
-  days: number;
-  level: number;
-  startPoint: string;
-  /** One entry per day; see `tripSteps` (./format.ts) for one-day trips. */
-  itinerary: string[];
-  /** Choices offered when booking, in English: what a booking request stores. */
-  formulas: string[];
-  /** The same choices in the page's language. */
-  formulaLabels: string[];
-  /** One item per line. */
-  included: string;
-  extras: string;
-  notIncluded: string;
-  /** More sections (see `tripDetails` in ./format.ts). */
-  details: string;
-  photo: { src: string; alt: string; position: string } | null;
-  /** Every photo of the trip, in order (the first one is `photo`). */
-  images: string[];
-  featured: boolean;
-  /** Map and stops, when they are public and at least one place is confirmed. */
-  journey: Journey | null;
-  /** Frame of the trip's Google My Maps map, shown instead of `journey`. */
-  googleMap: string | null;
-  /** SEO fields from the dashboard (empty: the page falls back to the title, summary and first photo). */
-  metaTitle: string;
-  metaDescription: string;
-  ogImage: string;
-  /** ISO date of the last change (sitemap). */
-  updatedAt: string;
-};
+export type { Guide } from "./guide";
+export type { Place } from "./place";
+export type { Review } from "./review";
+export type { Member } from "./team";
+export type { Trip } from "./trip";
 
-/** A trip in English, with its French and Spanish texts and its map (what the cache stores). */
-type TripSource = { trip: Trip; translations: ExperienceTranslations; map: ExperienceMapInput | null };
-
-const shown = (src: string | null) => (src === RETIRED_PHOTO ? null : src);
-
-function toTrip(row: ExperienceWithMap): Trip {
-  const images = toImageList(row.images).filter(shown);
-  const image = images[0] ?? shown(row.ogImage);
-  const formulas = toStringList(row.formulas);
-  return {
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    kind: row.type === "EXCURSION" ? "excursion" : "trek",
-    summary: row.description,
-    days: row.days,
-    level: row.level,
-    startPoint: row.startPoint ?? "",
-    itinerary: toStringList(row.itinerary),
-    formulas,
-    formulaLabels: formulas,
-    included: row.included ?? "",
-    extras: row.extras ?? "",
-    notIncluded: row.notIncluded ?? "",
-    details: row.details ?? "",
-    photo: image ? { src: image, alt: row.imageAlt ?? "", position: row.imagePosition } : null,
-    images,
-    featured: row.featured,
-    journey: null,
-    googleMap: googleMapFrame(row.googleMap ?? ""),
-    metaTitle: row.metaTitle ?? "",
-    metaDescription: row.metaDescription ?? "",
-    ogImage: shown(row.ogImage) ?? "",
-    updatedAt: row.updatedAt.toISOString(),
-  };
+/**
+ * What a cached function answers: the value, kept until the dashboard changes it, or null when the
+ * database does not answer, tried again at the next visit. It never throws: Next.js would leave the
+ * visitor's connection open for ever.
+ */
+async function orNull<T>(read: Promise<T>): Promise<T | null> {
+  try {
+    const value = await read;
+    cacheLife("max");
+    return value;
+  } catch (error) {
+    console.error(error);
+    // The shortest life that a static page accepts: a page made without its data fails, and is not kept.
+    cacheLife({ stale: 30, revalidate: 1, expire: 300 });
+    return null;
+  }
 }
 
-const toSource = (row: ExperienceWithMap): TripSource => {
-  // A malformed value (edited by hand in the database) only loses the translations or the map.
-  const translations = experienceTranslationsSchema.safeParse(row.translations ?? {});
-  const map = experienceMapSchema.safeParse(row.map);
-  return {
-    trip: toTrip(row),
-    translations: translations.success ? translations.data : {},
-    map: map.success ? map.data : null,
-  };
-};
-
-/** The trip in `locale`: each translated field that is filled in replaces the English one. */
-function localize({ trip: source, translations, map }: TripSource, locale: Locale): Trip {
-  const trip = { ...source, journey: map && toJourney(map, locale) };
-  const t = locale === "en" ? undefined : translations[locale];
-  if (!t) return trip;
-  const text = (value: string | undefined, english: string) => (value?.trim() ? value : english);
-  return {
-    ...trip,
-    title: text(t.title, trip.title),
-    summary: text(t.description, trip.summary),
-    startPoint: text(t.startPoint, trip.startPoint),
-    itinerary: t.itinerary?.length ? t.itinerary : trip.itinerary,
-    // Same order as the English list: a list of another length would name the wrong choices.
-    formulaLabels: t.formulas?.length === trip.formulas.length ? t.formulas : trip.formulas,
-    included: text(t.included, trip.included),
-    extras: text(t.extras, trip.extras),
-    notIncluded: text(t.notIncluded, trip.notIncluded),
-    details: text(t.details, trip.details),
-    photo: trip.photo && { ...trip.photo, alt: text(t.imageAlt, trip.photo.alt) },
-    // Without its own SEO texts, a translated page uses its translated title and summary,
-    // never the English SEO texts.
-    metaTitle: text(t.metaTitle, t.title?.trim() ? "" : trip.metaTitle),
-    metaDescription: text(t.metaDescription, t.description?.trim() ? "" : trip.metaDescription),
-  };
+/** The other half: without its data a page is not made (app/global-error.tsx), rather than made wrong and kept. */
+function required<T>(value: T | null): T {
+  if (value === null) throw new Error("The database did not answer");
+  return value;
 }
 
-async function cachedTrips(): Promise<TripSource[]> {
+async function cachedTrips(): Promise<TripSource[] | null> {
   "use cache";
-  cacheLife("max");
   cacheTag(CACHE_TAGS.experiences);
-  return (await experienceService.listPublishedWithMaps()).map(toSource);
+  return orNull(experienceService.listPublishedWithMaps().then((rows) => rows.map(toTripSource)));
+}
+
+async function cachedPlaces(): Promise<PlaceSource[] | null> {
+  "use cache";
+  // Its links to the trips and the guides are read with it.
+  cacheTag(CACHE_TAGS.destinations, CACHE_TAGS.experiences, CACHE_TAGS.guides);
+  return orNull(destinationService.listPublished().then((rows) => rows.map(toPlaceSource)));
+}
+
+async function cachedGuides(): Promise<GuideSource[] | null> {
+  "use cache";
+  cacheTag(CACHE_TAGS.guides, CACHE_TAGS.experiences);
+  return orNull(blogService.listPublishedGuides().then((rows) => rows.map(toGuideSource)));
+}
+
+async function cachedTeam(): Promise<MemberSource[] | null> {
+  "use cache";
+  cacheTag(CACHE_TAGS.team);
+  return orNull(teamService.listPublished().then((rows) => rows.map(toMemberSource)));
+}
+
+async function cachedReviews(): Promise<Review[] | null> {
+  "use cache";
+  cacheTag(CACHE_TAGS.reviews);
+  return orNull(testimonialService.listApproved().then((rows) => rows.map(toReview)));
 }
 
 async function cachedSiteSettings() {
   "use cache";
-  cacheLife("max");
   cacheTag(CACHE_TAGS.settings);
-  return settingsService.get();
+  return orNull(settingsService.get());
+}
+
+/**
+ * The build never reads the database (BUILD_WITHOUT_DATABASE, in package.json and in the Dockerfile): what it
+ * read would stay in the shell of the [slug] pages, for the first visitor after every change. The incomplete
+ * page of the build is replaced by a complete one at its first visit.
+ */
+async function notDuringBuild() {
+  if (process.env.BUILD_WITHOUT_DATABASE !== "1") return;
+  await expiresAtOnce();
+  await connection();
+}
+
+async function expiresAtOnce() {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 1, expire: 31536000 });
+  return null;
 }
 
 /** Published trips, in display order, with their texts in `locale`. */
 export async function getTrips(locale: Locale) {
-  await connection();
-  return (await cachedTrips()).map((source) => localize(source, locale));
+  await notDuringBuild();
+  return required(await cachedTrips()).map((source) => localizeTrip(source, locale));
 }
 
 /** The published trip shown at /treks/<slug> or /excursions/<slug> (in `locale`), or null (wrong kind, unknown or unpublished). */
@@ -166,7 +123,57 @@ export async function getTrip(kind: Trip["kind"], slug: string, locale: Locale) 
   return trips.find((trip) => trip.slug === slug && trip.kind === kind) ?? null;
 }
 
-export async function getSiteSettings() {
-  await connection();
-  return cachedSiteSettings();
+/** Published destinations, in display order. */
+export async function getPlaces(locale: Locale) {
+  await notDuringBuild();
+  return required(await cachedPlaces()).map((source) => localizePlace(source, locale));
 }
+
+/** Published travel guides, the most recent first. */
+export async function getGuides(locale: Locale) {
+  await notDuringBuild();
+  return required(await cachedGuides()).map((source) => localizeGuide(source, locale));
+}
+
+/** Members of the team who agreed to appear on the site. */
+export async function getTeam(locale: Locale) {
+  await notDuringBuild();
+  return required(await cachedTeam()).map((source) => localizeMember(source, locale));
+}
+
+/** Languages in which the page about the team is really written. */
+export async function getTeamLanguages() {
+  const [{ about }, teams] = await Promise.all([getSiteSettings(), Promise.all(LOCALES.map(getTeam))]);
+  return LOCALES.filter((locale, index) => isTeamTranslated(about, teams[index], locale));
+}
+
+/** Published reviews, the most recent first. */
+export async function getReviews() {
+  await notDuringBuild();
+  return required(await cachedReviews());
+}
+
+export async function getSiteSettings() {
+  await notDuringBuild();
+  return required(await cachedSiteSettings());
+}
+
+/** Pages that have something to show: the others are left out of the menus and the sitemap. */
+export async function getSections() {
+  const [trips, places, guides, team, reviews, settings] = await Promise.all([
+    getTrips(DEFAULT_LOCALE),
+    getPlaces(DEFAULT_LOCALE),
+    getGuides(DEFAULT_LOCALE),
+    getTeam(DEFAULT_LOCALE),
+    getReviews(),
+    getSiteSettings(),
+  ]);
+  return {
+    excursions: trips.some((trip) => trip.kind === "excursion"),
+    destinations: places.length > 0,
+    guides: guides.length > 0,
+    about: team.length > 0 || Object.values(settings.about).some(Boolean),
+    reviews: reviews.length > 0,
+  };
+}
+export type Sections = Awaited<ReturnType<typeof getSections>>;

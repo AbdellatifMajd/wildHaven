@@ -1,27 +1,84 @@
 {
   "title": "Site settings",
-  "description": "Contact details shown on the public site: footer, booking page and WhatsApp button.",
-  "sections": {
-    "contact": "Contact details",
-    "contactDescription": "Changes are visible on the website as soon as they are saved.",
-    "meals": "“Meals” photo of the home page",
-    "mealsDescription": "Shown next to the “Meals” text in “What every trek includes”. Without a photo, the text takes the whole width."
-  },
-  "fields": {
-    "email": "Contact email",
-    "phones": "Phone numbers",
-    "phonesHint": "One number per line, as it should be displayed (e.g. +212 672 470 231).",
-    "whatsapp": "WhatsApp number",
-    "whatsappHint": "Leave empty to hide WhatsApp on the website.",
+  "description": "What the site says about your business. Your changes are online as soon as you save.",
+  "save": "Save",
+  "contact": {
+    "title": "Contact details",
+    "description": "Shown at the bottom of every page of the site.",
     "place": "Place",
-    "placeHint": "Shown in the footer (e.g. Ouirgane, High Atlas, Morocco).",
-    "mealsImage": "Photo",
-    "mealsImageHint": "Choose a photo you have the rights to, without a recognisable person.",
-    "mealsImageReset": "Back to the website's photo",
-    "mealsImageAlt": "Alt text",
-    "mealsImageAltHint": "Describes the photo for screen readers."
+    "placeHint": "Written once: “High Atlas, Morocco” becomes “Haut Atlas, Maroc” on the French pages.",
+    "placeMissing": "Write the place: it is shown at the bottom of every page.",
+    "email": "Email address",
+    "emailHint": "The one visitors see. Leave it empty to show none.",
+    "phones": "Phone numbers",
+    "phonesHint": "Written as they must be shown. The first one is the one visitors see first.",
+    "phone": "Phone {{number}}",
+    "addPhone": "Add a number"
+  },
+  "whatsapp": {
+    "title": "WhatsApp",
+    "description": "The numbers of the WhatsApp button, on every page of the site.",
+    "first": "Main WhatsApp",
+    "firstHint": "With the country code, for example +212.",
+    "second": "Second WhatsApp (optional)",
+    "secondHint": "The visitor chooses between the two numbers.",
+    "code": "Start with the country code, for example +212: without it, WhatsApp cannot find the number.",
+    "preview": "What visitors see",
+    "none": "No WhatsApp button: there is no number.",
+    "one": "A WhatsApp button that opens a conversation with this number.",
+    "two": "A WhatsApp button that offers these two numbers.",
+    "try": "Try the link",
+    "tryNumber": "Try the link to {{number}}"
+  },
+  "profiles": {
+    "title": "Official pages",
+    "description": "Your pages on other sites, shown at the bottom of every page. An empty line is not shown.",
+    "google": "Google listing",
+    "tripadvisor": "Tripadvisor page",
+    "instagram": "Instagram account",
+    "facebook": "Facebook page",
+    "youtube": "YouTube channel",
+    "invalid": "Paste the whole address of the page: it starts with https://.",
+    "wrongSite": "This address is not a {{site}} page."
+  },
+  "about": {
+    "title": "About us",
+    "description": "The presentation of your business. Its page appears on the site as soon as this text is written, or someone on the team is online.",
+    "text": "Presentation",
+    "textHint": "Who you are, where you come from, how you work. Start a new line for a new paragraph.",
+    "translations": "In the other languages",
+    "licence": "Licence or registration",
+    "licenceHint": "As on the official document. Shown at the bottom of every page. Leave it empty if there is none."
+  },
+  "meals": {
+    "title": "Photo of the meals",
+    "description": "On the home page, next to the “Meals” text. Without a photo, the text takes the whole width.",
+    "photo": "Photo",
+    "photoHint": "Choose a photo you have the rights to, with nobody recognisable.",
+    "reset": "Go back to the photo of the site",
+    "alt": "Description of the photo",
+    "altHint": "What can be seen, in a few words: for blind people and for Google."
+  },
+  "legal": {
+    "title": "Legal notice",
+    "description": "Optional. Each line you fill in is written on the “Privacy” page of the site; an empty line does not appear there.",
+    "name": "Legal name of the business",
+    "nameHint": "As long as this line is empty, the page says “Wild Haven”.",
+    "address": "Postal address",
+    "addressHint": "The one where people can write to you.",
+    "cndp": "CNDP declaration number",
+    "cndpHint": "The Moroccan data protection authority gives it to you after your declaration.",
+    "hosting": "Host of the site",
+    "hostingHint": "The name and the country of the company where the site is installed."
+  },
+  "cancel": {
+    "action": "Cancel",
+    "title": "Cancel your changes?",
+    "description": "Everything goes back to the last save.",
+    "confirm": "Cancel the changes",
+    "keep": "Keep editing"
   },
   "toasts": {
-    "saved": "Settings saved"
+    "saved": "Settings saved, the site is up to date"
   }
 }

@@ -107,7 +107,7 @@ function SortButton<T, S extends string>({ column, sortKey, sort, onSort }: Sort
       type="button"
       onClick={() => onSort(sortKey)}
       className={cn(
-        "-mx-1 inline-flex h-7 items-center gap-1 rounded-sm px-1 transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
+        "-mx-1 inline-flex h-7 items-center gap-1 rounded-sm px-1 touch:h-11 transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
         active && "text-foreground",
       )}
       title={ascending ? t("table.sortDescending") : t("table.sortAscending")}

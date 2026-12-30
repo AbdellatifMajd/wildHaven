@@ -1,76 +1,211 @@
 {
-  "title": "Testimonials",
-  "description": "Customer reviews. Not shown on the public website yet.",
-  "addButton": "New testimonial",
-  "status": {
-    "PENDING": "Pending",
-    "APPROVED": "Approved"
+  "title": "Customer reviews",
+  "description": "What your customers say after their trip. You read each review before it appears on the site.",
+  "tabs": {
+    "label": "Reviews and links",
+    "reviews": "Reviews",
+    "links": "Personal links"
   },
+  "status": {
+    "PENDING": "To read",
+    "APPROVED": "Published",
+    "REFUSED": "Refused",
+    "WITHDRAWN": "Withdrawn by its author"
+  },
+  "counts": {
+    "PENDING_one": "{{count}} to read",
+    "PENDING_other": "{{count}} to read",
+    "APPROVED_one": "{{count}} published",
+    "APPROVED_other": "{{count}} published",
+    "REFUSED_one": "{{count}} refused",
+    "REFUSED_other": "{{count}} refused",
+    "WITHDRAWN_one": "{{count}} withdrawn by its author",
+    "WITHDRAWN_other": "{{count}} withdrawn by their authors"
+  },
+  "fairness": "A bad rating is never a reason to refuse a review: it is published like the others.",
   "columns": {
-    "author": "Author",
-    "country": "Country",
+    "author": "Customer",
     "rating": "Rating",
-    "comment": "Comment",
+    "text": "Review",
     "experience": "Experience",
     "status": "Status",
-    "date": "Date"
+    "date": "Received on"
   },
-  "general": "General testimonial",
+  "general": "Wild Haven in general",
+  "photos_one": "{{count}} photo",
+  "photos_other": "{{count}} photos",
   "filters": {
-    "searchPlaceholder": "Author, country or comment…",
+    "searchPlaceholder": "Customer, country, text…",
     "status": "Status",
     "allStatuses": "All statuses",
     "experience": "Experience",
-    "allExperiences": "All experiences",
-    "generalOnly": "General testimonials"
+    "allExperiences": "All experiences"
   },
   "actions": {
-    "view": "Read testimonial",
-    "approve": "Approve",
-    "edit": "Edit",
+    "view": "Read the review",
+    "publish": "Publish the review",
+    "refuse": "Refuse the review",
+    "takeDown": "Take off the site",
+    "reopen": "Put back in “To read”",
     "delete": "Delete",
-    "actionsFor": "Actions for {{name}}'s testimonial"
+    "actionsFor": "Actions for the review by {{name}}"
   },
   "details": {
-    "title": "Testimonial from {{name}}",
-    "description": "Received on {{date}}",
-    "experience": "Experience",
-    "status": "Status",
-    "rating": "Rating",
+    "title": "Review by {{name}}",
+    "received": "Received on {{date}}",
+    "photo": "See photo {{number}} in full size (new tab)",
     "country": "Country",
-    "noCountry": "Not provided"
-  },
-  "form": {
-    "createTitle": "New testimonial",
-    "createDescription": "Add a testimonial received through another channel (Tripadvisor, Viator, email…).",
-    "editTitle": "Edit testimonial",
-    "editDescription": "An approved testimonial is updated on the website immediately.",
-    "fields": {
-      "authorName": "Author name",
-      "country": "Country",
-      "countryPlaceholder": "e.g. France",
-      "rating": "Rating",
-      "content": "Comment",
-      "experience": "Experience",
-      "noExperience": "None (general testimonial)",
-      "status": "Status"
+    "language": "Language of the review",
+    "unknown": "Not given",
+    "origin": "Where it comes from",
+    "origins": {
+      "INVITE": "Written by the customer, with their personal link",
+      "TEAM": "Copied by the team",
+      "UNKNOWN": "Older review: its source was not recorded"
     },
-    "experienceLocked": "The API cannot detach a testimonial from its experience: you can only choose another experience.",
-    "submitCreate": "Add testimonial",
-    "submitEdit": "Save"
+    "link": "Personal link",
+    "linkFor": "Made for {{name}} on {{date}}",
+    "booking": "Booking {{reference}} ({{name}})",
+    "experience": "Experience",
+    "experienceHint": "The site shows this review on the page of this experience.",
+    "reason": "Reason",
+    "untouched": "A review is published as it was written: nobody can change its words."
+  },
+  "refusal": {
+    "title": "Refuse the review by {{name}}?",
+    "takeDownTitle": "Take the review by {{name}} off the site?",
+    "question": "For what reason?",
+    "choose": "Choose a reason.",
+    "reasons": {
+      "SPAM": "It is advertising",
+      "OFFENSIVE": "It contains insults or threats",
+      "PERSONAL_DATA": "It contains a phone number, an address or a surname",
+      "OFF_TOPIC": "It is not about a trip with you",
+      "NOT_A_CUSTOMER": "You cannot find the trip it is about",
+      "DUPLICATE": "This person has already given a review of this trip",
+      "WITHDRAWN": "Its author asks for it to be taken down"
+    },
+    "told": "Your customer will read this reason when they open their personal link.",
+    "final": "It can never be published again.",
+    "photos_one": "Its photo will be deleted.",
+    "photos_other": "Its {{count}} photos will be deleted."
   },
   "delete": {
-    "title": "Delete {{name}}'s testimonial?",
-    "description": "The testimonial will be permanently deleted."
+    "title": "Delete the review by {{name}}?",
+    "description": "The text and the photos will be erased.",
+    "link": "Its personal link will stop working.",
+    "keep": "To keep a record of it, refuse it instead."
   },
   "toasts": {
-    "created": "Testimonial added",
-    "updated": "Testimonial updated",
-    "approved": "Testimonial approved",
-    "deleted": "Testimonial deleted"
+    "published": "Review published on the site",
+    "undo": "Undo",
+    "refused": "Review refused",
+    "takenDown": "Review taken off the site",
+    "reopened": "Review put back in “To read”",
+    "deleted": "Review deleted",
+    "added": "Review added, to be read",
+    "tripSaved": "Experience saved",
+    "withdrawn": "This review has just been withdrawn by its author."
   },
   "empty": {
-    "title": "No testimonials",
-    "description": "Testimonials sent from the website or added here will appear in this list."
+    "title": "No reviews",
+    "description": "After a trip, send your customer a personal link: their review will arrive here."
+  },
+  "team": {
+    "title": "Add a review you received",
+    "description": "For a review written on a card, in a guest book or in a message. Copy it word for word, with the agreement of its author. The site will say that the team copied it.",
+    "authorName": "First name or nickname",
+    "country": "Country",
+    "rating": "Rating",
+    "ratingHint": "The one the person gave. If there is none, ask them for it.",
+    "content": "Their review, word for word",
+    "locale": "Language of the review",
+    "chooseLocale": "Choose the language",
+    "otherLocale": "Another language",
+    "experience": "Experience",
+    "publish": "Publish now",
+    "publishHint": "Otherwise, the review stays in “To read”.",
+    "save": "Add the review",
+    "saveAndPublish": "Add and publish"
+  },
+  "links": {
+    "intro": "A personal link is for one person and one review, written within {{days}} days and without an account.",
+    "columns": {
+      "person": "For",
+      "experience": "Experience",
+      "createdAt": "Made on",
+      "expiresAt": "Valid until",
+      "state": "State"
+    },
+    "state": {
+      "active": "Valid",
+      "used": "Used",
+      "expired": "Expired",
+      "revoked": "Cancelled"
+    },
+    "searchPlaceholder": "First name, booking…",
+    "allStates": "All states",
+    "booking": "Booking {{reference}}",
+    "until": "Valid until {{date}}",
+    "created": "Made on {{date}}",
+    "actions": {
+      "send": "Send the link",
+      "copy": "Copy the link",
+      "see": "Read the review",
+      "renew": "Make a new link",
+      "cancel": "Cancel the link",
+      "delete": "Delete",
+      "actionsFor": "Actions for the link of {{name}}"
+    },
+    "cancel": {
+      "title": "Cancel the link of {{name}}?",
+      "description": "It will stop working, even if {{name}} has already received it.",
+      "back": "Keep the link",
+      "done": "Link cancelled",
+      "used": "Too late: this link has already been used to write a review."
+    },
+    "delete": {
+      "title": "Delete the link of {{name}}?",
+      "description": "It will disappear from this list and stop working.",
+      "done": "Link deleted",
+      "used": "This link was used to write a review. Delete the review first."
+    },
+    "empty": {
+      "title": "No links",
+      "description": "The links you make to ask for a review will appear here."
+    }
+  },
+  "ask": {
+    "title": "Ask for a review",
+    "description": "Your customer receives a personal link to write their review, without an account. This link is for one review, written within {{days}} days.",
+    "booking": "Booking",
+    "chooseBooking": "Choose a booking",
+    "bookingHint": "The confirmed bookings, from the day of departure.",
+    "bookingOption": "{{name}}, {{date}}",
+    "bookingLinked": "{{name}}, {{date}} (link already made)",
+    "alreadyLinked": "This booking already has a link. Another link can be used by another person in the group.",
+    "withoutBooking": "Without a booking",
+    "experience": "Experience",
+    "chooseExperience": "Choose an experience",
+    "loading": "Loading…",
+    "recipient": "First name",
+    "recipientHint": "For the message and for your list. The site never shows it.",
+    "locale": "Language of the customer",
+    "localeHint": "The message and the page of the link will be in this language.",
+    "save": "Make the link"
+  },
+  "send": {
+    "title": "Send the link to {{name}}",
+    "text": "Message",
+    "textHint": "Read it again and change what you like, except the link.",
+    "linkMissing": "The link is no longer in the message: without it, your customer cannot write their review.",
+    "restore": "Go back to the first message",
+    "whatsapp": "Send on WhatsApp",
+    "email": "Send by email",
+    "copy": "Copy the link",
+    "copied": "Link copied",
+    "notCopied": "The link could not be copied. Select it in the message, then copy it.",
+    "byHand": "Nothing is sent by itself: the message opens in WhatsApp or in your mail software, and you send it.",
+    "pickContact": "In WhatsApp, choose your customer among your contacts."
   }
 }

@@ -1,27 +1,84 @@
 {
   "title": "Paramètres du site",
-  "description": "Coordonnées affichées sur le site public : pied de page, page de réservation et bouton WhatsApp.",
-  "sections": {
-    "contact": "Coordonnées",
-    "contactDescription": "Les modifications sont visibles sur le site dès l'enregistrement.",
-    "meals": "Photo « Repas » de l'accueil",
-    "mealsDescription": "Affichée à côté du texte « Repas » dans « Ce que chaque trek comprend ». Sans photo, le texte prend toute la place."
-  },
-  "fields": {
-    "email": "Email de contact",
-    "phones": "Téléphones",
-    "phonesHint": "Un numéro par ligne, tel qu'il doit s'afficher (ex. +212 672 470 231).",
-    "whatsapp": "Numéro WhatsApp",
-    "whatsappHint": "Laissez vide pour masquer WhatsApp sur le site.",
+  "description": "Ce que le site dit de votre entreprise. Vos changements sont en ligne dès que vous enregistrez.",
+  "save": "Enregistrer",
+  "contact": {
+    "title": "Coordonnées",
+    "description": "Affichées en bas de chaque page du site.",
     "place": "Lieu",
-    "placeHint": "Affiché dans le pied de page (ex. Ouirgane, High Atlas, Morocco).",
-    "mealsImage": "Photo",
-    "mealsImageHint": "Choisissez une photo dont vous avez les droits, sans personne reconnaissable.",
-    "mealsImageReset": "Revenir à la photo du site",
-    "mealsImageAlt": "Texte alternatif",
-    "mealsImageAltHint": "Décrit la photo pour les lecteurs d'écran."
+    "placeHint": "Écrit une seule fois : « High Atlas, Morocco » devient « Haut Atlas, Maroc » sur les pages en français.",
+    "placeMissing": "Écrivez le lieu : il est affiché en bas de chaque page.",
+    "email": "Adresse email",
+    "emailHint": "Celle que les visiteurs voient. Laissez vide pour n'en afficher aucune.",
+    "phones": "Téléphones",
+    "phonesHint": "Écrits comme ils doivent s'afficher. Le premier est celui que les visiteurs voient d'abord.",
+    "phone": "Téléphone {{number}}",
+    "addPhone": "Ajouter un numéro"
+  },
+  "whatsapp": {
+    "title": "WhatsApp",
+    "description": "Les numéros du bouton WhatsApp, sur chaque page du site.",
+    "first": "WhatsApp principal",
+    "firstHint": "Avec l'indicatif du pays, par exemple +212.",
+    "second": "Deuxième WhatsApp (facultatif)",
+    "secondHint": "Le visiteur choisit entre les deux numéros.",
+    "code": "Commencez par l'indicatif du pays, par exemple +212 : sans lui, WhatsApp ne trouve pas le numéro.",
+    "preview": "Ce que voient les visiteurs",
+    "none": "Aucun bouton WhatsApp : il n'y a pas de numéro.",
+    "one": "Un bouton WhatsApp, qui ouvre une conversation avec ce numéro.",
+    "two": "Un bouton WhatsApp, qui propose ces deux numéros.",
+    "try": "Essayer le lien",
+    "tryNumber": "Essayer le lien vers {{number}}"
+  },
+  "profiles": {
+    "title": "Pages officielles",
+    "description": "Vos pages sur d'autres sites, affichées en bas de chaque page. Une ligne vide n'est pas affichée.",
+    "google": "Fiche Google",
+    "tripadvisor": "Page Tripadvisor",
+    "instagram": "Compte Instagram",
+    "facebook": "Page Facebook",
+    "youtube": "Chaîne YouTube",
+    "invalid": "Collez l'adresse complète de la page : elle commence par https://.",
+    "wrongSite": "Cette adresse n'est pas une page de {{site}}."
+  },
+  "about": {
+    "title": "Qui sommes-nous ?",
+    "description": "La présentation de votre entreprise. Sa page apparaît sur le site dès que ce texte est écrit, ou qu'une personne de l'équipe est en ligne.",
+    "text": "Présentation",
+    "textHint": "Qui vous êtes, d'où vous venez, comment vous travaillez. Allez à la ligne pour un nouveau paragraphe.",
+    "translations": "Dans les autres langues",
+    "licence": "Licence ou agrément",
+    "licenceHint": "Comme sur le document officiel. Affiché en bas de chaque page. Laissez vide s'il n'y en a pas."
+  },
+  "meals": {
+    "title": "Photo des repas",
+    "description": "Sur la page d'accueil, à côté du texte « Repas ». Sans photo, le texte prend toute la place.",
+    "photo": "Photo",
+    "photoHint": "Choisissez une photo dont vous avez les droits, sans personne reconnaissable.",
+    "reset": "Revenir à la photo du site",
+    "alt": "Description de la photo",
+    "altHint": "Ce que l'on voit, en quelques mots : pour les personnes aveugles et pour Google."
+  },
+  "legal": {
+    "title": "Mentions légales",
+    "description": "Facultatif. Chaque ligne remplie est écrite sur la page « Confidentialité » du site ; une ligne vide n'y apparaît pas.",
+    "name": "Nom légal de l'entreprise",
+    "nameHint": "Tant que cette ligne est vide, la page dit « Wild Haven ».",
+    "address": "Adresse postale",
+    "addressHint": "Celle où l'on peut vous écrire.",
+    "cndp": "Numéro de déclaration à la CNDP",
+    "cndpHint": "L'autorité marocaine de protection des données vous le donne après votre déclaration.",
+    "hosting": "Hébergeur du site",
+    "hostingHint": "Le nom et le pays de l'entreprise chez qui le site est installé."
+  },
+  "cancel": {
+    "action": "Annuler",
+    "title": "Annuler vos modifications ?",
+    "description": "Tout redevient comme au dernier enregistrement.",
+    "confirm": "Annuler les modifications",
+    "keep": "Continuer la saisie"
   },
   "toasts": {
-    "saved": "Paramètres enregistrés"
+    "saved": "Paramètres enregistrés, le site est à jour"
   }
 }

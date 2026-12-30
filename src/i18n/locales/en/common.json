@@ -1,9 +1,7 @@
 {
   "app": {
     "name": "Wild Haven",
-    "adminLabel": "Administration",
-    "skipToContent": "Skip to main content",
-    "home": "Home"
+    "skipToContent": "Skip to main content"
   },
   "nav": {
     "mainNavigation": "Main navigation",
@@ -21,17 +19,20 @@
     "items": {
       "overview": "Overview",
       "experiences": "Experiences",
-      "blogs": "Blogs",
+      "destinations": "Destinations",
+      "blogs": "Travel guides",
+      "team": "Team",
       "bookings": "Bookings",
-      "testimonials": "Testimonials",
-      "contactMessages": "Contact Messages",
+      "testimonials": "Reviews",
+      "contactMessages": "Messages",
+      "analytics": "Statistics",
       "users": "Users",
-      "settings": "Site settings"
+      "settings": "Site settings",
+      "account": "My account"
     },
     "viewSite": "View website"
   },
   "actions": {
-    "create": "Create",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -42,7 +43,6 @@
     "back": "Back",
     "confirm": "Confirm",
     "resetFilters": "Reset filters",
-    "moreActions": "More actions",
     "logout": "Sign out"
   },
   "language": {
@@ -57,8 +57,8 @@
   },
   "userMenu": {
     "label": "Profile menu",
-    "signedInAs": "Signed in as",
-    "role": "Role"
+    "role": "Role",
+    "account": "My account"
   },
   "list": {
     "search": "Search",
@@ -81,7 +81,6 @@
     "perPage": "Per page"
   },
   "states": {
-    "loading": "Loading…",
     "errorTitle": "Unable to load data",
     "errorDescription": "Check your connection and try again.",
     "noResultsTitle": "No results",
@@ -92,135 +91,162 @@
     "notFoundDescription": "It may have been deleted or the link is incorrect."
   },
   "errors": {
-    "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+    "UNAUTHORIZED": "Your session has expired. Sign in again.",
+    "sessionKept": "Your session has expired. Sign in again: what you typed is kept in this browser.",
     "FORBIDDEN": "You are not allowed to perform this action.",
     "INVALID_CREDENTIALS": "Incorrect email or password.",
+    "WRONG_PASSWORD": "The current password is not the right one.",
+    "TOO_MANY_REQUESTS": "Too many attempts in a row. Try again in a few minutes.",
     "NOT_FOUND": "Item not found.",
     "CONFLICT": "This value is already in use.",
+    "CHANGED": "Since you opened it, this page has been changed in another tab or by another person. Nothing was saved; what you typed is still here.",
     "IN_USE": "This item is linked to other data and cannot be deleted.",
-    "VALIDATION_ERROR": "Some fields are invalid.",
-    "BAD_JSON": "The request is invalid.",
-    "TOO_LARGE": "The images are larger than the server accepts (10 MB per request).",
-    "SERVER_ERROR": "Server error. Please try again later.",
-    "NETWORK": "Unable to reach the server. Check your connection.",
-    "UNKNOWN": "An unexpected error occurred."
+    "LAST_ADMIN": "At least one administrator must remain.",
+    "VALIDATION_ERROR": "Some fields need to be corrected.",
+    "BAD_JSON": "The website could not read what was sent. Try again in a moment.",
+    "TOO_LARGE": "The new photos are too large for a single save. Remove a few of them, save, then add them again.",
+    "SERVER_ERROR": "The website could not save. Your texts are still here: try again in a moment.",
+    "NETWORK": "The website is not answering. Check your internet connection, then try again.",
+    "UNKNOWN": "Something did not work. Try again in a moment."
   },
   "toasts": {
-    "sessionExpired": "Your session has expired. Please sign in again.",
     "noChanges": "There are no changes to save.",
     "fixErrors": "Fix the highlighted fields before saving.",
     "region": "Notifications"
   },
   "validation": {
     "required": "This field is required.",
-    "minLength": "At least {{min}} characters.",
-    "maxLength": "{{max}} characters maximum.",
-    "minValue": "The value must be greater than or equal to {{min}}.",
-    "maxValue": "The value must be less than or equal to {{max}}.",
+    "minLength": "Too short: at least {{min}} characters.",
+    "maxLength": "Too long: {{max}} characters at most.",
+    "minValue": "{{min}} at least.",
+    "maxValue": "{{max}} at most.",
     "integer": "Enter a whole number.",
     "number": "Enter a valid number.",
-    "email": "Invalid email address.",
+    "email": "This email address is not complete. Example: name@example.com.",
     "slug": "Lowercase letters, numbers and hyphens only.",
-    "date": "Invalid date.",
-    "option": "Choose a valid option.",
-    "sameLines": "As many lines as the English text ({{count}}), in the same order.",
-    "invalid": "Invalid value."
+    "date": "This date does not exist.",
+    "option": "Choose an answer from the list.",
+    "phone": "This number is not recognised. Example: +212 6 00 00 00 00.",
+    "invalid": "This field needs to be corrected."
   },
   "confirm": {
     "irreversible": "This action cannot be undone."
   },
+  "order": {
+    "change": "Change the order",
+    "title": "The order on the site",
+    "hint": "Drag a row by its handle, or use its arrows. Each change is saved at once.",
+    "done": "Done",
+    "saved": "Order saved",
+    "changed": "The list has changed in the meantime. Check the order, then try again.",
+    "handle": "Move: {{name}}",
+    "up": "Move up: {{name}}",
+    "down": "Move down: {{name}}",
+    "keyboardHint": "With the keyboard: Space to pick up a row, arrows to move it, Space to drop it.",
+    "position": "{{name}}: position {{position}} of {{total}}.",
+    "moved": "{{name}}: now in position {{position}} of {{total}}.",
+    "cancelled": "Move cancelled."
+  },
   "form": {
     "required": "required",
-    "optional": "optional",
     "counter": "{{count}} / {{max}}"
   },
-  "formTabs": {
-    "label": "Form sections",
-    "general": "General",
-    "images": "Images",
-    "seo": "SEO",
-    "hasErrors": "contains errors",
-    "program": "Program",
-    "map": "Map & Itinerary",
-    "translations": "Translations"
-  },
   "uploader": {
-    "dropSingle": "Drag and drop an image here",
-    "dropMultiple": "Drag and drop images here",
-    "or": "or",
-    "browse": "browse files",
-    "formats": "JPG, PNG or WEBP · {{max}} max per image",
-    "remove": "Remove image",
-    "removeNamed": "Remove {{name}}",
-    "replaceNamed": "Replace {{name}}",
-    "makeCover": "Make it the cover",
+    "chooseSingle": "Choose a photo",
+    "chooseMultiple": "Choose photos",
+    "dropSingle": "or drop it here",
+    "dropMultiple": "or drop them here",
+    "formats": "JPG, PNG or WebP. A large photo is made smaller automatically.",
+    "preparingSingle": "Preparing the photo…",
+    "preparingMultiple": "Preparing the photos…",
+    "progress": "{{number}} of {{total}}",
+    "added_one": "{{count}} photo added.",
+    "added_other": "{{count}} photos added.",
+    "remove": "Remove photo {{position}}",
+    "removeSingle": "Remove",
+    "removed": "Photo removed.",
+    "takeBack": "Put it back",
+    "replace": "Replace photo {{position}}",
+    "replaceSingle": "Replace",
+    "makeMain": "Choose photo {{position}} as the main photo",
+    "earlier": "Move photo {{position}} towards the beginning",
+    "later": "Move photo {{position}} towards the end",
     "undo": "Undo the photo changes",
     "newBadge": "New",
-    "savedBadge": "Saved",
-    "mainBadge": "Main",
-    "dragHandle": "Move image {{position}}",
-    "reorderHint": "Drag images to reorder them. The first one is the main image.",
-    "keyboardHint": "With a keyboard: press Space to pick up an image, use the arrow keys to move it, press Space to drop it.",
-    "imageAlt": "Gallery image {{position}}",
-    "totalSize": "Total: {{size}} / {{max}}",
+    "newSingle": "New photo, not saved yet.",
+    "mainBadge": "Main photo",
+    "dragHandle": "Move photo {{position}}",
+    "reorderHint": "To change the order, drag a photo or use its arrows.",
+    "keyboardHint": "With the keyboard: Space to pick up a photo, arrows to move it, Space to drop it.",
+    "imageAlt": "Photo {{position}}",
+    "totalSize": "New photos: {{size}} of the {{max}} that one save accepts.",
     "errors": {
-      "type": "“{{name}}”: unsupported format (JPG, PNG or WEBP).",
-      "size": "“{{name}}” is larger than {{max}}.",
-      "empty": "“{{name}}” is an empty file.",
-      "total": "The images add up to more than {{max}} (the limit for one request to the server)."
+      "type": "“{{name}}” is not a photo. Choose a JPG, PNG or WebP file.",
+      "heic": "“{{name}}” is an iPhone photo in the HEIC format, which this browser cannot read. Add it from the iPhone, or save it as a JPG first.",
+      "unreadable": "“{{name}}” could not be opened: the file may be damaged. Choose another photo.",
+      "total_one": "{{count}} photo was not added ({{names}}): one save accepts {{max}} of new photos. Save, then add it.",
+      "total_other": "{{count}} photos were not added ({{names}}): one save accepts {{max}} of new photos. Save, then add them."
     },
     "announcements": {
-      "pickedUp": "Picked up image {{position}}.",
-      "movedOver": "Image moved to position {{position}}.",
-      "dropped": "Image dropped at position {{position}}.",
+      "pickedUp": "Photo {{position}} picked up.",
+      "movedOver": "Photo in position {{position}}.",
+      "moved": "Photo moved to position {{position}}.",
       "cancelled": "Move cancelled."
     }
   },
-  "seo": {
-    "title": "Search engine optimisation (SEO)",
-    "description": "Control how the page appears in search engines and when it is shared.",
-    "slug": "Slug (URL)",
-    "slugCreateHint": "Leave empty: the server generates it from the title.",
-    "slugEditHint": "Leave empty to keep the current slug.",
-    "metaTitle": "Meta title",
-    "metaTitleHint": "Title shown by search engines. Defaults to the title.",
-    "metaDescription": "Meta description",
-    "metaDescriptionHint": "Summary shown under the title in search results.",
-    "tooLong": "Too long: the text will be truncated or rejected.",
-    "ogImage": "Open Graph image",
-    "ogImageHint": "Image used when the page is shared. If you do not pick one, the server uses {{fallback}}.",
-    "googlePreview": "Google preview",
-    "socialPreview": "Share preview",
-    "simulation": "Indicative simulation: the actual display depends on the search engine and the social network.",
-    "domainNotice": "Placeholder domain. Set NEXT_PUBLIC_SITE_URL to show the real one.",
-    "untitled": "Page title",
-    "noDescription": "Add a meta description to control this text.",
-    "noImage": "No image"
-  },
   "editor": {
-    "label": "Content editor",
     "toolbar": "Text formatting",
-    "paragraph": "Paragraph",
-    "heading2": "Heading level 2",
-    "heading3": "Heading level 3",
+    "title": "Title",
+    "subtitle": "Subtitle",
     "bold": "Bold",
     "italic": "Italic",
-    "underline": "Underline",
     "bulletList": "Bulleted list",
     "orderedList": "Numbered list",
     "quote": "Quote",
-    "link": "Link",
-    "linkUrl": "Link address",
-    "linkPlaceholder": "https://example.com",
-    "applyLink": "Apply",
-    "removeLink": "Remove link",
-    "invalidUrl": "Enter a valid web address (http or https).",
     "undo": "Undo",
     "redo": "Redo",
-    "placeholder": "Write the article content…"
+    "placeholder": "Write here, or paste a text from Word or Google Docs.",
+    "notDownloaded": "The text editor could not be loaded. Check your connection, then reload the page.",
+    "link": {
+      "label": "Link",
+      "selectFirst": "First select, in the text, the words that will carry the link.",
+      "address": "Page of the website or address",
+      "placeholder": "Name of a page, or wildhaven.ma/…",
+      "pages": "Pages of the website",
+      "invalid": "Choose a page in the list, or write a complete address, such as wildhaven.ma/treks.",
+      "apply": "Add the link",
+      "remove": "Remove the link",
+      "kinds": {
+        "page": "Page of the website",
+        "trek": "Trek",
+        "excursion": "Excursion",
+        "destination": "Destination",
+        "guide": "Travel guide"
+      },
+      "fixed": {
+        "home": "Home page",
+        "treks": "All treks",
+        "excursions": "All excursions",
+        "destinations": "All destinations",
+        "guides": "All travel guides",
+        "reviews": "Traveller reviews",
+        "about": "About us",
+        "book": "Booking page"
+      }
+    },
+    "table": {
+      "label": "Table, scrolls sideways when it is wider than the screen",
+      "add": "Table",
+      "edit": "Rows and columns",
+      "columnTitle": "Title",
+      "addRow": "Add a row below",
+      "addColumn": "Add a column on the right",
+      "deleteRow": "Delete this row",
+      "deleteColumn": "Delete this column",
+      "delete": "Delete the table"
+    }
   },
   "rating": {
-    "label": "Rating",
     "value": "{{value}} out of 5",
     "option_one": "{{count}} star out of 5",
     "option_other": "{{count}} stars out of 5"

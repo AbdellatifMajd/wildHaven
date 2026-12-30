@@ -1,0 +1,135 @@
+{
+  "title": "Destinations",
+  "description": "Les lieux de vos expériences : une page par destination.",
+  "add": "Nouvelle destination",
+  "newTitle": "Nouvelle destination",
+  "newDescription": "Un nom suffit pour enregistrer un brouillon. Rien n'apparaît sur le site avant la publication.",
+  "empty": {
+    "title": "Aucune destination",
+    "description": "Présentez les lieux où vous emmenez vos voyageurs, une page pour chacun."
+  },
+  "deleteDescription": "Ses textes et ses photos seront effacés. Ses expériences et ses guides de voyage restent.",
+  "counts": {
+    "experiences_one": "{{count}} expérience",
+    "experiences_other": "{{count}} expériences",
+    "guides_one": "{{count}} guide de voyage",
+    "guides_other": "{{count}} guides de voyage"
+  },
+  "fields": {
+    "name": "Nom de la destination",
+    "description": "Description",
+    "faq": "Questions et réponses",
+    "metaTitle": "Titre dans Google",
+    "metaDescription": "Texte dans Google"
+  },
+  "form": {
+    "place": "Le lieu",
+    "namePlaceholder": "Ex. : Imlil",
+    "descriptionHint": "Ce qu'on y voit, comment on y arrive, ce qui le rend différent. Le début sert aussi de texte dans Google.",
+    "photos": "Photos",
+    "photosLabel": "Les photos de la page, dans leur ordre",
+    "photosHint": "La première est la photo principale.",
+    "position": "Position sur la carte",
+    "positionLabel": "Où se trouve cette destination ?",
+    "positionHint": "Facultatif. La carte apparaît sur la page une fois la position confirmée.",
+    "links": "Ses expériences et ses guides",
+    "experiences": "Cochez les expériences qui passent par ici",
+    "guides": "Guides de voyage sur cette destination",
+    "noGuide": "Aucun guide de voyage ne parle encore de cette destination.",
+    "guidesHint": "La destination d'un guide se choisit dans le guide lui-même.",
+    "writeGuide": "Écrire un guide de voyage",
+    "faqHint": "Facultatif : ce que les voyageurs vous demandent sur ce lieu."
+  },
+  "checks": {
+    "position": "Aucune position confirmée : la page n'aura pas de carte.",
+    "experiences": "Aucune expérience cochée : la page n'en proposera aucune.",
+    "done": {
+      "position": "Position sur la carte",
+      "experiences": "Expériences"
+    }
+  },
+  "page": {
+    "nameFirst": {
+      "destination": "Donnez un nom à la destination pour l'enregistrer.",
+      "guide": "Donnez un titre au guide pour l'enregistrer."
+    },
+    "needs": {
+      "name": "Écrivez le nom en anglais : c'est la langue de référence du site.",
+      "description": "Écrivez la description en anglais : c'est la langue de référence du site.",
+      "images": "Ajoutez au moins une photo.",
+      "title": "Écrivez le titre en anglais : c'est la langue de référence du site.",
+      "content": "Écrivez le texte en anglais : c'est la langue de référence du site.",
+      "done": {
+        "name": "Nom en anglais",
+        "description": "Description en anglais",
+        "images": "Photos",
+        "title": "Titre en anglais",
+        "content": "Texte en anglais"
+      }
+    },
+    "links": {
+      "broken": "Le lien « {{words}} » ne mène à aucune page en ligne.",
+      "unlinked": "Vous parlez de « {{title}} » : un lien vers sa page aiderait le lecteur."
+    },
+    "addressDraft": "Elle suit le nom de la page jusqu'à la première publication.",
+    "searchHint": {
+      "destination": "Fait à partir du nom et de la description. Vous pouvez écrire autre chose.",
+      "guide": "Fait à partir du titre et de la réponse en bref. Vous pouvez écrire autre chose."
+    },
+    "experiences": {
+      "none": "Aucune expérience pour le moment.",
+      "open": "Voir les expériences",
+      "TOUR": "Treks",
+      "EXCURSION": "Excursions"
+    },
+    "list": {
+      "searchPlaceholder": "Rechercher par nom…",
+      "state": "État",
+      "all": "Tous les états",
+      "draft": "Brouillons",
+      "online": "En ligne",
+      "missing": "Il manque pour publier : {{list}}.",
+      "toAdd": "À ajouter : {{list}}.",
+      "untranslated": "À traduire : {{list}}.",
+      "needs": {
+        "name": "le nom en anglais",
+        "description": "la description en anglais",
+        "images": "une photo",
+        "title": "le titre en anglais",
+        "content": "le texte en anglais"
+      }
+    },
+    "actions": {
+      "label": "Actions pour {{name}}",
+      "edit": "Modifier",
+      "view": "Voir la page",
+      "publish": "Publier",
+      "unpublish": "Retirer du site",
+      "delete": "Supprimer"
+    },
+    "questions": {
+      "notReady": {
+        "title": "« {{name}} » n'est pas prêt à être publié",
+        "open": "Compléter la page"
+      },
+      "publish": {
+        "title": "Publier « {{name}} » ?",
+        "description": "La page sera visible par tout le monde."
+      },
+      "unpublish": {
+        "title": "Retirer « {{name}} » du site ?",
+        "description": "Vos textes et vos photos sont conservés."
+      },
+      "delete": {
+        "title": "Supprimer « {{name}} » ?"
+      }
+    },
+    "toasts": {
+      "draftSaved": "Brouillon enregistré",
+      "updated": "Modifications publiées",
+      "published": "Page publiée",
+      "unpublished": "Page retirée du site",
+      "deleted": "Page supprimée"
+    }
+  }
+}

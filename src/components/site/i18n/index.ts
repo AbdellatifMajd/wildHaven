@@ -5,13 +5,9 @@ import { es } from "./es";
 import { fr } from "./fr";
 
 export * from "./config";
-export type { BookingMessage, Dictionary } from "./en";
+export type { Dictionary } from "./en";
 
-/**
- * Texts of the public site, by language. Client components import this too:
- * the three dictionaries are small, and their functions (plurals, the booking
- * message) cannot be passed from a Server Component as props.
- */
+/** Texts of the public site, by language. A client component of the site receives the words it shows as props. */
 const DICTIONARIES: Record<Locale, Dictionary> = { en, fr, es };
 
 export const getDictionary = (locale: Locale) => DICTIONARIES[locale];

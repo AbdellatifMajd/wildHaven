@@ -35,6 +35,7 @@ export function issueMessage(issue: Issue, t: TFunction<"common">): string {
       if (issue.expected === "date") return t("validation.date");
       return t("validation.invalid");
     case "invalid_format":
+      if (issue.input === "") return t("validation.required");
       if (issue.format === "email") return t("validation.email");
       if (issue.path[0] === "slug") return t("validation.slug");
       return t("validation.invalid");

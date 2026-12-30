@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { LngLat } from "@/utils/geo";
-import { experienceMapSchema, type MapStop } from "./map.schema";
+import { experienceMapSchema, routeKind, type MapStop } from "./map.schema";
 
 const path: LngLat[] = [[-7.9206, 31.1368], [-7.9196, 31.132], [-7.9171, 31.126]];
 const stops: MapStop[] = [
@@ -53,4 +53,22 @@ test("a verified route is never a straight line", () => {
 
 test("a verified route joins its two stops", () => {
   assert.deepEqual(reasons({ position: [-7.8, 31.05] }), ["routeGap"]);
+});
+
+test("two stops never have the same identifier", () => {
+  assert.deepEqual(reasons({ id: "a" }), ["duplicate"]);
+});
+
+test("where a route comes from is optional, and nothing else than the three known origins", () => {
+  const leg = { mode: "walk" as const, route: path, verified: true };
+  assert.deepEqual(reasons({ leg: { ...leg, kind: "recorded" } }), []);
+  assert.deepEqual(reasons({ leg: { ...leg, kind: "guessed" as "drawn" } }), ["stops.1.leg.kind"]);
+});
+
+test("the older maps say it in their notes; without a proof, a route is a computed one", () => {
+  assert.equal(routeKind({ source: "Fichier toubkal.gpx" }), "recorded");
+  assert.equal(routeKind({ source: "File toubkal.gpx" }), "recorded");
+  assert.equal(routeKind({ source: "Itinéraire à pied calculé par Valhalla sur OpenStreetMap" }), "computed");
+  assert.equal(routeKind({}), "computed");
+  assert.equal(routeKind({ kind: "drawn", source: "Fichier toubkal.gpx" }), "drawn");
 });

@@ -78,10 +78,22 @@ async function api<T>(route: string, method = "GET", body?: object): Promise<T> 
   return data;
 }
 
+/** The token comes back in the session cookie; the requests of this script then send it as a Bearer header. */
+async function signIn(email: string, password: string) {
+  const response = await fetch(`${options.url}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const cookie = response.headers.getSetCookie().find((value) => value.startsWith("token="));
+  if (!response.ok || !cookie) throw new Error(`Connexion refusée (HTTP ${response.status})`);
+  return cookie.slice("token=".length).split(";")[0];
+}
+
 async function login() {
   const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password } = process.env;
   if (!email || !password) throw new Error("ADMIN_EMAIL et ADMIN_PASSWORD requis (.env ou variables d'environnement)");
-  token = (await api<{ token: string }>("/auth/login", "POST", { email, password })).token;
+  token = await signIn(email, password);
 }
 
 /* ---------- import ---------- */

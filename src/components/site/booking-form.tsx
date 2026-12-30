@@ -1,488 +1,377 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
-import { createBookingSchema } from "@/modules/bookings/booking.schema";
-import { createContactMessageSchema } from "@/modules/contact-messages/contact-message.schema";
-import { telHref, whatsappNumbers, whatsappUrl } from "@/utils/phone";
+import { bookableDays, EMAIL_MAX, NAME_MAX, NOTE_MAX } from "@/modules/bookings/booking.rules";
 import { HONEYPOT_FIELD } from "@/utils/honeypot";
-import { getDictionary, type Dictionary, type Locale } from "./i18n";
+import { whatsappUrl } from "@/utils/phone";
+import { useBookingSearch, writeBookingSearch } from "./booking-address";
+import { Choice, Field, PeopleCounter } from "./booking-fields";
+import { BookingRecap } from "./booking-recap";
+import {
+  EMPTY,
+  invalidFields,
+  keepDraft,
+  peopleText,
+  readDraft,
+  sendRequest,
+  toRequest,
+  whatsappText,
+  type BookingTrip,
+  type CheckedField,
+  type RequestValues,
+  type RequestWords,
+} from "./booking-request";
+import type { FormWords } from "./i18n/booking";
+import type { Locale } from "./i18n/config";
+import { Icon } from "./icon";
 
-export type BookingTrip = {
-  id: string;
-  slug: string;
-  title: string;
-  kind: "excursion" | "trek";
-  /** "2 days", "5 options" */
-  length: string;
-  /** Choices of this trip: `value` (English) is stored with the booking, `label` is in the page's language. */
-  formulas: readonly { value: string; label: string }[];
+type FormProps = {
+  /** Trips on offer, named in the page's language. */
+  trips: readonly BookingTrip[];
+  /** Names of the two lists of trips. */
+  groups: Record<BookingTrip["kind"], string>;
+  words: RequestWords;
+  /** WhatsApp numbers of the dashboard. */
+  whatsapp: readonly string[];
+  locale: Locale;
+  /** What the details are used for, above the button. */
+  children: ReactNode;
 };
 
-type Contacts = { email: string; phones: readonly string[]; whatsapp: string; whatsapp2: string };
+/** The trip and the option of the address: /book?trip=<slug>&formula=2. Null: not known yet. */
+type Start = { trip: string | null; formula: string | null } | null;
 
-type Values = {
-  trip: string;
-  /** Value of the chosen formula ("" while none is chosen, or for a trip without formulas). */
-  formula: string;
-  date: string;
-  adults: number;
-  children: number;
-  name: string;
-  email: string;
-  phone: string;
-  note: string;
-};
-
-type Field = keyof Values;
-type Errors = Partial<Record<Field, string>>;
-
-const MAX_PEOPLE = 15;
-
-/** Order used to focus the first invalid field. */
-const FIELDS: readonly Field[] = ["trip", "formula", "date", "adults", "children", "name", "email", "phone", "note"];
-
-/** Error message of each field, in the dictionary's language. */
-function fieldMessages(dict: Dictionary): Record<Field, string> {
-  const { errors } = dict.booking;
-  return { ...errors, adults: errors.adults(MAX_PEOPLE), children: errors.children(MAX_PEOPLE) };
+/** The request form, with the trip of the address chosen. Until it is known, the fields are in their place, and wait. */
+export function BookingForm(props: FormProps) {
+  const search = useBookingSearch();
+  if (search === null) return <RequestForm {...props} start={null} />;
+  const address = new URLSearchParams(search);
+  // With its own key, the form replaces the one that waits: a trip with options has one more field, and
+  // the browser would count the fields under it as moved.
+  return <RequestForm key="ready" {...props} start={{ trip: address.get("trip"), formula: address.get("formula") }} />;
 }
 
-/** Field names of the booking and contact APIs → form fields. */
-const API_FIELDS: Record<string, Field> = {
-  experienceId: "trip",
-  formula: "formula",
-  date: "date",
-  adults: "adults",
-  children: "children",
-  fullName: "name",
-  name: "name",
-  email: "email",
-  phone: "phone",
-  message: "note",
-};
-
-function toErrors(fields: readonly PropertyKey[], messages: Record<Field, string>): Errors {
-  const errors: Errors = {};
-  for (const key of fields) {
-    const field = API_FIELDS[String(key)];
-    if (field) errors[field] ??= messages[field];
-  }
-  return errors;
+/** The choice of an address among the trips on offer. */
+function choiceOf(trips: readonly BookingTrip[], start: Start) {
+  const trip = trips.find(({ slug }) => slug === start?.trip);
+  return { trip: trip?.slug ?? "", formula: trip?.formulas[Number(start?.formula) - 1]?.value ?? "" };
 }
 
-/** The message shown under the form and sent on WhatsApp or by email, in the page's language. */
-function buildMessage(dict: Dictionary, values: Values, trip?: BookingTrip) {
-  const longDate = new Intl.DateTimeFormat(dict.dateLocale, { dateStyle: "long", timeZone: "UTC" });
-  return dict.booking.message({
-    adults: values.adults,
-    children: values.children,
-    trip: trip?.title,
-    formula: trip?.formulas.find(({ value }) => value === values.formula)?.label,
-    date: values.date ? longDate.format(new Date(values.date)) : undefined,
-    name: values.name.trim(),
-    note: values.note.trim(),
-  });
-}
+const neverChanges = () => () => {};
 
-/** Today as yyyy-mm-dd in the visitor's time zone (empty while prerendering). */
-const localToday = () => {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-};
-const noSubscription = () => () => {};
-
-function Stepper({
-  id,
-  value,
-  min,
-  fewer,
-  more,
-  onChange,
-  invalid,
-}: {
-  id: string;
-  value: number;
-  min: number;
-  /** Labels of the − and + buttons: "Fewer adults", "More adults". */
-  fewer: string;
-  more: string;
-  onChange: (value: number) => void;
-  invalid: boolean;
-}) {
-  const clamp = (n: number) => Math.min(MAX_PEOPLE, Math.max(min, n));
+/** The second way to send: WhatsApp opens with the same request, written. */
+function OnWhatsapp({ numbers, text, words }: { numbers: readonly string[]; text: string; words: FormWords }) {
+  if (numbers.length === 0) return null;
+  const isAlone = numbers.length === 1;
   return (
-    <div className="stepper">
-      <button type="button" aria-label={fewer} onClick={() => onChange(clamp(value - 1))}>
-        −
-      </button>
-      <input
-        id={id}
-        type="number"
-        min={min}
-        max={MAX_PEOPLE}
-        inputMode="numeric"
-        value={value}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? `${id}-error` : undefined}
-        onChange={(event) => onChange(clamp(Number.parseInt(event.target.value, 10) || min))}
-      />
-      <button type="button" aria-label={more} onClick={() => onChange(clamp(value + 1))}>
-        +
-      </button>
-    </div>
+    <p className="book-whatsapp">
+      {!isAlone && <span>{words.whatsappNumbers}</span>}
+      {numbers.map((number) => (
+        <a key={number} className="more" href={whatsappUrl(number, text)} target="_blank" rel="noopener">
+          <Icon name="whatsapp" />
+          {isAlone ? words.whatsapp : number}
+        </a>
+      ))}
+    </p>
   );
 }
 
-type Sent = { kind: "booking"; reference: string } | { kind: "question" };
-
-export function BookingForm({
-  trips,
-  contacts,
-  initial,
-  locale,
-}: {
-  /** Titles in the page's language. */
-  trips: readonly BookingTrip[];
-  contacts: Contacts;
-  /** Preselected trip (slug) and formula (1, 2…; 0: none). */
-  initial: { trip: string; formula: number };
-  locale: Locale;
-}) {
-  const dict = getDictionary(locale);
-  const text = dict.booking;
-  const messages = fieldMessages(dict);
+function RequestForm({ trips, groups, words, whatsapp, locale, children, start }: FormProps & { start: Start }) {
   const uid = useId();
-  const fieldId = (field: Field) => `${uid}-${field}`;
-  const today = useSyncExternalStore(noSubscription, localToday, () => "");
-  const doneRef = useRef<HTMLHeadingElement>(null);
+  const idOf = (field: keyof RequestValues) => `${uid}-${field}`;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // The day is the one of the visit, not the one when the static page was made.
+  const today = useSyncExternalStore(neverChanges, () => bookableDays().first, () => "");
+  const days = today ? bookableDays(new Date(`${today}T12:00:00Z`)) : undefined;
 
-  const [values, setValues] = useState<Values>(() => ({
-    trip: trips.some((trip) => trip.slug === initial.trip) ? initial.trip : "",
-    formula: trips.find((trip) => trip.slug === initial.trip)?.formulas[initial.formula - 1]?.value ?? "",
-    date: "",
-    adults: 2,
-    children: 0,
-    name: "",
-    email: "",
-    phone: "",
-    note: "",
-  }));
-  const [errors, setErrors] = useState<Errors>({});
-  const [sending, setSending] = useState(false);
+  const choice = choiceOf(trips, start);
+  const [values, setValues] = useState<RequestValues>(() => ({ ...(start ? readDraft() : EMPTY), ...choice }));
+  const [errors, setErrors] = useState<readonly CheckedField[]>([]);
   const [failure, setFailure] = useState("");
-  const [sent, setSent] = useState<Sent | null>(null);
+  const [isSending, setIsSending] = useState(false);
+  const [sent, setSent] = useState<{ values: RequestValues; reference?: string } | null>(null);
 
-  const trip = trips.find((item) => item.slug === values.trip);
-  const message = buildMessage(dict, values, trip);
-  const subject = text.subject(trip?.title);
+  // The page stays in memory when the visitor leaves it: back from another trip, the form takes that
+  // one and keeps what was typed.
+  const address = `${choice.trip} ${choice.formula}`;
+  const [lastAddress, setLastAddress] = useState(address);
+  if (address !== lastAddress) {
+    setLastAddress(address);
+    setValues({ ...values, ...choice });
+  }
+  // What was sent is said once.
+  useEffect(() => () => setSent(null), []);
 
-  const set = <K extends Field>(field: K, value: Values[K]) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    setErrors((current) => {
-      if (!current[field]) return current;
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
+  const trip = trips.find(({ slug }) => slug === values.trip);
+
+  const set = (changes: Partial<RequestValues>) => {
+    const next = { ...values, ...changes };
+    setValues(next);
+    keepDraft(next);
+    setErrors((current) => current.filter((field) => !(field in changes)));
   };
 
-  const chooseTrip = (slug: string) => {
-    set("trip", slug);
-    // The formulas belong to the trip.
-    set("formula", "");
+  const choose = (slug: string, formula = "") => {
+    set({ trip: slug, formula });
+    const position = trips.find((item) => item.slug === slug)?.formulas.findIndex(({ value }) => value === formula) ?? -1;
+    writeBookingSearch({ ...(slug && { trip: slug }), ...(position >= 0 && { formula: String(position + 1) }) });
   };
 
-  const showErrors = (next: Errors) => {
-    flushSync(() => setErrors(next));
-    const first = FIELDS.find((field) => next[field]);
-    if (first) document.getElementById(fieldId(first))?.focus();
+  const focusOn = (field: keyof RequestValues) => document.getElementById(idOf(field))?.focus();
+
+  const showErrors = (fields: readonly CheckedField[]) => {
+    flushSync(() => setErrors(fields));
+    focusOn(fields[0]);
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (sending) return;
+    if (isSending) return;
     setFailure("");
     const trap = new FormData(event.currentTarget).get(HONEYPOT_FIELD) ?? "";
-
-    // A chosen trip becomes a booking; "not sure yet" becomes a contact message.
-    const request = trip
-      ? {
-          url: "/api/bookings",
-          parsed: createBookingSchema.safeParse({
-            experienceId: trip.id,
-            formula: values.formula || undefined,
-            date: values.date,
-            adults: values.adults,
-            children: values.children,
-            fullName: values.name,
-            email: values.email,
-            phone: values.phone,
-            message: values.note.trim() || undefined,
-          }),
-        }
-      : {
-          url: "/api/contact",
-          parsed: createContactMessageSchema.safeParse({
-            name: values.name,
-            email: values.email,
-            phone: values.phone.trim() || undefined,
-            message,
-          }),
-        };
-
-    const isFormulaMissing = !!trip && trip.formulas.length > 0 && !values.formula;
-    if (!request.parsed.success || isFormulaMissing) {
-      const invalid = request.parsed.error?.issues.map((issue) => issue.path[0] ?? "") ?? [];
-      showErrors(toErrors(isFormulaMissing ? [...invalid, "formula"] : invalid, messages));
+    const invalid = invalidFields(values, trip);
+    if (invalid.length > 0) {
+      showErrors(invalid);
       return;
     }
 
-    setSending(true);
-    try {
-      const response = await fetch(request.url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...request.parsed.data, [HONEYPOT_FIELD]: trap }),
+    setIsSending(true);
+    const { url, body } = toRequest(values, trip, words, locale);
+    const answer = await sendRequest(url, { ...body, [HONEYPOT_FIELD]: trap });
+    setIsSending(false);
+    if ("invalid" in answer) {
+      showErrors(answer.invalid);
+    } else if ("failure" in answer) {
+      setFailure(words.failures[answer.failure]);
+    } else {
+      keepDraft(null);
+      flushSync(() => {
+        setSent({ values, reference: answer.reference });
+        // Ready for another request by the same person.
+        setValues({ ...values, date: "", note: "" });
       });
-      const body: unknown = await response.json().catch(() => null);
-
-      if (response.ok) {
-        const reference = (body as { data?: { reference?: string } } | null)?.data?.reference;
-        flushSync(() => setSent(trip && reference ? { kind: "booking", reference } : { kind: "question" }));
-        doneRef.current?.focus();
-        return;
-      }
-      const details = (body as { error?: { details?: Record<string, unknown> } } | null)?.error?.details;
-      if (response.status === 422 && details) {
-        showErrors(toErrors(Object.keys(details), messages));
-        return;
-      }
-      if (response.status === 429) {
-        setFailure(text.tooMany);
-        return;
-      }
-      setFailure(text.failed);
-    } catch {
-      setFailure(text.offline);
-    } finally {
-      setSending(false);
+      // The form was longer than what replaces it: the browser alone may leave the title above the screen.
+      titleRef.current?.focus({ preventScroll: true });
+      titleRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
     }
   };
 
-  const fieldProps = (field: Field) => ({
-    id: fieldId(field),
-    "aria-invalid": errors[field] ? true : undefined,
-    "aria-describedby": errors[field] ? `${fieldId(field)}-error` : undefined,
-  });
+  /** The "next" key of a phone goes to the next field; without this it would send the form. */
+  const goTo = (field: keyof RequestValues) => (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    focusOn(field);
+  };
 
-  const errorFor = (field: Field) =>
-    errors[field] ? (
-      <p id={`${fieldId(field)}-error`} className="field-error">
-        {errors[field]}
-      </p>
-    ) : null;
+  const field = (name: keyof RequestValues) => {
+    const wrong = errors.find((item) => item === name);
+    return { id: idOf(name), label: words[name], error: wrong && words.errors[wrong] };
+  };
 
-  const excursions = trips.filter((item) => item.kind === "excursion");
-  const treks = trips.filter((item) => item.kind === "trek");
-  const option = (item: BookingTrip) => (
-    <option key={item.slug} value={item.slug}>
-      {item.title} ({item.length})
-    </option>
-  );
+  const group = (kind: BookingTrip["kind"]) => {
+    const items = trips.filter((item) => item.kind === kind);
+    if (items.length === 0) return null;
+    return (
+      <optgroup label={groups[kind]}>
+        {items.map(({ slug, title, length }) => (
+          <option key={slug} value={slug}>
+            {title} ({length})
+          </option>
+        ))}
+      </optgroup>
+    );
+  };
 
+  if (sent) {
+    return (
+      <div className="book-form">
+        <BookingRecap
+          {...sent}
+          trip={trips.find(({ slug }) => slug === sent.values.trip)}
+          words={words}
+          titleRef={titleRef}
+          onAgain={() => {
+            flushSync(() => setSent(null));
+            focusOn("trip");
+          }}
+        />
+      </div>
+    );
+  }
+
+  const people = peopleText(values, words);
   return (
-    <>
-      {sent ? (
-        <div className="sent" role="status">
-          <h2 ref={doneRef} tabIndex={-1}>
-            {text.thanks(values.name.trim())}
-          </h2>
-          {sent.kind === "booking" ? (
-            <p>
-              {text.sentBooking[0]}
-              <strong>{sent.reference}</strong>
-              {text.sentBooking[1]}
-            </p>
-          ) : (
-            <p>{text.sentQuestion}</p>
+    <div className="book-form" inert={!start}>
+      <form id="booking" noValidate onSubmit={submit}>
+        <Field {...field("trip")}>
+          {(props) => (
+            <Choice
+              {...props}
+              text={trip?.title ?? (start ? words.notSure : "\u00a0")}
+              detail={trip?.length ?? (start ? words.helpToChoose : "\u00a0")}
+              value={values.trip}
+              onChange={(event) => choose(event.target.value)}
+            >
+              <option value="">{words.notSure}</option>
+              {group("trek")}
+              {group("excursion")}
+            </Choice>
           )}
-        </div>
-      ) : (
-        <form id="booking" noValidate onSubmit={handleSubmit}>
-          <label htmlFor={fieldId("trip")}>{text.trip}</label>
-          <select {...fieldProps("trip")} value={values.trip} onChange={(event) => chooseTrip(event.target.value)}>
-            <option value="">{text.notSure}</option>
-            {excursions.length > 0 && <optgroup label={dict.trip.excursionList}>{excursions.map(option)}</optgroup>}
-            {treks.length > 0 && <optgroup label={dict.trip.trekList}>{treks.map(option)}</optgroup>}
-          </select>
-          {errorFor("trip")}
+        </Field>
 
-          {trip && trip.formulas.length > 0 && (
-            <>
-              <label htmlFor={fieldId("formula")}>{text.formula}</label>
-              <select
-                {...fieldProps("formula")}
+        {trip && trip.formulas.length > 0 && (
+          <Field {...field("formula")}>
+            {(props) => (
+              <Choice
+                {...props}
+                required
+                text={trip.formulas.find(({ value }) => value === values.formula)?.label ?? words.chooseFormula}
                 value={values.formula}
-                onChange={(event) => set("formula", event.target.value)}
+                onChange={(event) => choose(trip.slug, event.target.value)}
               >
-                <option value="">{text.chooseFormula}</option>
+                <option value="">{words.chooseFormula}</option>
                 {trip.formulas.map(({ value, label }) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
                 ))}
-              </select>
-              {errorFor("formula")}
-            </>
+              </Choice>
+            )}
+          </Field>
+        )}
+
+        <Field {...field("date")} hint={words.dateHint}>
+          {(props) => (
+            <input
+              {...props}
+              type="date"
+              min={days?.first}
+              max={days?.last}
+              value={values.date}
+              onChange={(event) => set({ date: event.target.value })}
+            />
           )}
+        </Field>
 
-          <label htmlFor={fieldId("date")}>{text.date}</label>
-          <input
-            {...fieldProps("date")}
-            type="date"
-            min={today || undefined}
-            value={values.date}
-            onChange={(event) => set("date", event.target.value)}
-          />
-          {!trip && <p className="hint">{text.dateHint}</p>}
-          {errorFor("date")}
-
-          <div className="pair">
-            <div>
-              <label htmlFor={fieldId("adults")}>{text.adults}</label>
-              <Stepper
-                id={fieldId("adults")}
+        <div className="pair">
+          <Field {...field("adults")}>
+            {({ id }) => (
+              <PeopleCounter
+                id={id}
                 value={values.adults}
                 min={1}
-                fewer={text.fewerAdults}
-                more={text.moreAdults}
-                invalid={Boolean(errors.adults)}
-                onChange={(value) => set("adults", value)}
+                text={people}
+                fewer={words.fewerAdults}
+                more={words.moreAdults}
+                onChange={(adults) => set({ adults })}
+                onKeyDown={goTo("children")}
               />
-              {errorFor("adults")}
-            </div>
-            <div>
-              <label htmlFor={fieldId("children")}>{text.children}</label>
-              <Stepper
-                id={fieldId("children")}
+            )}
+          </Field>
+          <Field {...field("children")}>
+            {({ id }) => (
+              <PeopleCounter
+                id={id}
                 value={values.children}
                 min={0}
-                fewer={text.fewerChildren}
-                more={text.moreChildren}
-                invalid={Boolean(errors.children)}
-                onChange={(value) => set("children", value)}
+                text={people}
+                fewer={words.fewerChildren}
+                more={words.moreChildren}
+                onChange={(count) => set({ children: count })}
+                onKeyDown={goTo("name")}
               />
-              {errorFor("children")}
-            </div>
-          </div>
-
-          <label htmlFor={fieldId("name")}>{text.name}</label>
-          <input
-            {...fieldProps("name")}
-            type="text"
-            autoComplete="name"
-            value={values.name}
-            onChange={(event) => set("name", event.target.value)}
-          />
-          {errorFor("name")}
-
-          <label htmlFor={fieldId("email")}>{text.email}</label>
-          <input
-            {...fieldProps("email")}
-            type="email"
-            autoComplete="email"
-            value={values.email}
-            onChange={(event) => set("email", event.target.value)}
-          />
-          {errorFor("email")}
-
-          <label htmlFor={fieldId("phone")}>
-            {text.phone}
-            {trip ? "" : text.optional}
-          </label>
-          <input
-            {...fieldProps("phone")}
-            type="tel"
-            autoComplete="tel"
-            value={values.phone}
-            onChange={(event) => set("phone", event.target.value)}
-          />
-          {errorFor("phone")}
-
-          <label htmlFor={fieldId("note")}>{text.note}</label>
-          <textarea
-            {...fieldProps("note")}
-            rows={4}
-            maxLength={1000}
-            value={values.note}
-            onChange={(event) => set("note", event.target.value)}
-          />
-          {errorFor("note")}
-
-          {/* Honeypot: hidden from people and screen readers, filled by simple bots. */}
-          <div className="hp" aria-hidden="true">
-            <label htmlFor={`${uid}-hp`}>{text.honeypot}</label>
-            <input id={`${uid}-hp`} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
-          </div>
-
-          {failure && (
-            <p className="form-error" role="alert">
-              {failure}
-            </p>
-          )}
-          <div>
-            <button className="pill pill-dark pill-lg" type="submit" disabled={sending}>
-              {sending ? text.sending : trip ? text.sendBooking : text.sendQuestion}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* Once sent, the WhatsApp / email alternatives would only create a duplicate request. */}
-      {!sent && (
-        <div className="message">
-          <h2>{text.yourMessage}</h2>
-          <p aria-live="polite">{message}</p>
-          <div className="message-actions">
-            {whatsappNumbers(contacts.whatsapp, contacts.whatsapp2).map((number, _, numbers) => (
-              <a key={number} className="pill pill-light" href={whatsappUrl(number, message)} target="_blank" rel="noopener">
-                {text.sendWhatsapp}{numbers.length > 1 && " · " + number}
-              </a>
-            ))}
-            {contacts.email && (
-              <a
-                className="pill pill-ghost"
-                href={`mailto:${contacts.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`}
-              >
-                {text.sendEmail}
-              </a>
             )}
-          </div>
-          {(contacts.email || contacts.phones.length > 0) && (
-            <p className="small">
-              {text.preferTalk}{" "}
-              {contacts.email && (
-                <>
-                  {text.writeTo} <a href={`mailto:${contacts.email}`}>{contacts.email}</a>.{" "}
-                </>
-              )}
-              {contacts.phones.length > 0 && (
-                <>
-                  {text.call}{" "}
-                  {contacts.phones.map((phone, index) => (
-                    <span key={phone}>
-                      {index > 0 && dict.or}
-                      <a href={telHref(phone)}>{phone}</a>
-                    </span>
-                  ))}
-                  .
-                </>
-              )}
-            </p>
-          )}
+          </Field>
         </div>
-      )}
-    </>
+
+        <Field {...field("name")}>
+          {(props) => (
+            <input
+              {...props}
+              type="text"
+              required
+              maxLength={NAME_MAX}
+              autoComplete="name"
+              autoCapitalize="words"
+              enterKeyHint="next"
+              value={values.name}
+              onChange={(event) => set({ name: event.target.value })}
+              onKeyDown={goTo("email")}
+            />
+          )}
+        </Field>
+
+        <Field {...field("email")}>
+          {(props) => (
+            <input
+              {...props}
+              type="email"
+              required
+              maxLength={EMAIL_MAX}
+              autoComplete="email"
+              enterKeyHint="next"
+              value={values.email}
+              onChange={(event) => set({ email: event.target.value })}
+              onKeyDown={goTo("phone")}
+            />
+          )}
+        </Field>
+
+        <Field {...field("phone")} optional={words.optional} hint={words.phoneHint}>
+          {(props) => (
+            <input
+              {...props}
+              type="tel"
+              maxLength={40}
+              autoComplete="tel"
+              enterKeyHint="send"
+              value={values.phone}
+              onChange={(event) => set({ phone: event.target.value })}
+            />
+          )}
+        </Field>
+
+        <Field {...field("note")} optional={words.optional}>
+          {(props) => (
+            <textarea
+              {...props}
+              rows={3}
+              maxLength={NOTE_MAX}
+              value={values.note}
+              onChange={(event) => set({ note: event.target.value })}
+            />
+          )}
+        </Field>
+
+        {/* Hidden from people and screen readers, filled by simple robots. */}
+        <div className="hp" aria-hidden="true">
+          <label htmlFor={`${uid}-hp`}>{words.honeypot}</label>
+          <input id={`${uid}-hp`} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </div>
+
+        {children}
+        {failure && (
+          <p className="form-error" role="alert">
+            {failure}
+          </p>
+        )}
+        <div className="book-send">
+          <button className="pill pill-dark" type="submit" aria-disabled={isSending}>
+            {isSending ? words.sending : words.send}
+          </button>
+          <OnWhatsapp numbers={whatsapp} text={whatsappText(values, trip, words)} words={words} />
+        </div>
+      </form>
+    </div>
   );
 }

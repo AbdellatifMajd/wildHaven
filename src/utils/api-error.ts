@@ -1,17 +1,4 @@
-import type { ApiErrorBody, ApiErrorCode, ApiErrorInfo } from "@/types/api";
-
-const KNOWN_CODES: readonly ApiErrorCode[] = [
-  "UNAUTHORIZED",
-  "FORBIDDEN",
-  "INVALID_CREDENTIALS",
-  "VALIDATION_ERROR",
-  "BAD_JSON",
-  "CONFLICT",
-  "IN_USE",
-  "NOT_FOUND",
-  "TOO_LARGE",
-  "SERVER_ERROR",
-];
+import { API_ERROR_CODES, type ApiErrorBody, type ApiErrorInfo } from "@/types/api";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -35,6 +22,7 @@ function codeFromStatus(status: number): ApiErrorInfo["code"] {
   if (status === 404) return "NOT_FOUND";
   if (status === 409) return "CONFLICT";
   if (status === 422) return "VALIDATION_ERROR";
+  if (status === 429) return "TOO_MANY_REQUESTS";
   if (status >= 500) return "SERVER_ERROR";
   return "UNKNOWN";
 }
@@ -65,7 +53,7 @@ export function getApiError(error: unknown): ApiErrorInfo {
   if (httpStatus === undefined) return { status: "UNKNOWN", code: "UNKNOWN", fieldErrors: {} };
 
   if (isErrorBody(data)) {
-    const code = KNOWN_CODES.find((known) => known === data.error.code) ?? codeFromStatus(httpStatus);
+    const code = API_ERROR_CODES.find((known) => known === data.error.code) ?? codeFromStatus(httpStatus);
     return {
       status: httpStatus,
       code,
@@ -83,11 +71,16 @@ export function getErrorStatus(error: unknown): number | undefined {
   return typeof status === "number" ? status : undefined;
 }
 
+/** Without the words of Zod itself ("Invalid input: expected string…"): English, and no help to anybody. */
+export const readableMessages = (messages: readonly string[]) =>
+  messages.filter((message) => !/^(Invalid|Too|Unrecognized)\b/.test(message));
+
 /** Flattens backend field errors to one message per field (first message wins). */
 export function firstFieldErrors(fieldErrors: Record<string, string[]>): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(fieldErrors)
-      .filter(([, messages]) => messages.length > 0)
-      .map(([field, messages]) => [field, messages[0]]),
+    Object.entries(fieldErrors).flatMap(([field, messages]) => {
+      const [first] = readableMessages(messages);
+      return first ? [[field, first]] : [];
+    }),
   );
 }

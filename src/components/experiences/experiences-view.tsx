@@ -1,217 +1,120 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Compass, Eye, EyeOff, Info, Pencil, Trash2 } from "lucide-react";
+import { useMemo } from "react";
+import dynamic from "next/dynamic";
+import { ArrowUpDown, Compass, Info } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { CreateButton } from "@/components/shared/create-button";
-import { ConfirmDeleteDialog } from "@/components/shared/confirm-dialog";
-import { FilterSelect } from "@/components/shared/filter-select";
-import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
-import { Pagination } from "@/components/shared/pagination";
-import type { RowAction } from "@/components/shared/row-actions";
-import { SearchInput } from "@/components/shared/search-input";
-import { CARD_GRID } from "@/components/shared/card-grid";
-import { CardGridSkeleton } from "@/components/shared/skeletons";
-import { CollectionState, EmptyState } from "@/components/shared/states";
-import { useDialogTarget } from "@/hooks/use-dialog-target";
+import { TableSkeleton } from "@/components/shared/skeletons";
+import { EmptyState, ErrorState } from "@/components/shared/states";
+import { Button } from "@/components/ui/button";
+import { useOpenedInAddress } from "@/hooks/use-address";
 import { useErrorMessage } from "@/hooks/use-error-message";
-import { ALL, CARD_PAGE_SIZES, findSortOption, useListControls } from "@/hooks/use-list-controls";
+import { useOrder } from "@/hooks/use-order";
 import { usePermissions } from "@/hooks/use-permissions";
-import { experienceTypes } from "@/modules/experiences/experience.schema";
-import {
-  useDeleteExperienceMutation,
-  useGetExperiencesQuery,
-  useUpdateExperienceMutation,
-} from "@/store/api/experiences-api";
+import { useWritingLocale } from "@/hooks/use-writing-locale";
+import { useGetExperiencesQuery, useOrderExperiencesMutation } from "@/store/api/experiences-api";
 import type { ExperienceDTO } from "@/types/entities";
-import { ExperienceCard } from "./experience-card";
-import {
-  EXPERIENCE_SORT_OPTIONS,
-  experienceListConfig,
-  type ExperienceFilters,
-} from "./list-config";
+import { ExperienceList } from "./experience-list";
+import { coverOf, GROUPS, toRow } from "./list-config";
 
-const NEW_HREF = "/admin/experiences/new";
-const editHref = (id: string) => `/admin/experiences/${encodeURIComponent(id)}/edit`;
+const OrderEditor = dynamic(() => import("@/components/shared/order-editor").then((module) => module.OrderEditor), {
+  ssr: false,
+  loading: () => <TableSkeleton columns={1} rows={8} />,
+});
 
+/** The treks and the excursions, in the order of the site. The editors only read them. */
 export function ExperiencesView() {
   const { t } = useTranslation("experiences");
   const { t: tc } = useTranslation();
-  const router = useRouter();
+  const { t: tContent } = useTranslation("content");
   const { can } = usePermissions();
   const canManage = can("experiences.manage");
-  const errorMessage = useErrorMessage();
-
-  const { data, isLoading, isError, refetch } = useGetExperiencesQuery();
-  const list = useListControls(data, experienceListConfig);
-  const deletion = useDialogTarget<ExperienceDTO>();
-  const [deleteExperience, { isLoading: isDeleting }] = useDeleteExperienceMutation();
-  const [updateExperience, { isLoading: isUpdating }] = useUpdateExperienceMutation();
-
-  const togglePublished = async (experience: ExperienceDTO) => {
-    try {
-      await updateExperience({
-        id: experience.id,
-        changes: { published: !experience.published },
-      }).unwrap();
-      toast.success(t(experience.published ? "toasts.unpublished" : "toasts.published"));
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
-
-  const confirmDelete = async () => {
-    const target = deletion.target;
-    if (!target) return;
-    try {
-      await deleteExperience(target.id).unwrap();
-      toast.success(t("toasts.deleted"));
-    } catch (error) {
-      toast.error(errorMessage(error, { IN_USE: t("delete.inUse") }));
-    } finally {
-      deletion.close();
-    }
-  };
-
-  const actionsFor = (experience: ExperienceDTO): RowAction[] =>
-    canManage
-      ? [
-          {
-            key: "edit",
-            label: t("actions.edit"),
-            icon: Pencil,
-            onSelect: () => router.push(editHref(experience.id)),
-          },
-          {
-            key: "publish",
-            label: t(experience.published ? "actions.unpublish" : "actions.publish"),
-            icon: experience.published ? EyeOff : Eye,
-            disabled: isUpdating,
-            onSelect: () => void togglePublished(experience),
-          },
-          {
-            key: "delete",
-            label: t("actions.delete"),
-            icon: Trash2,
-            destructive: true,
-            separated: true,
-            onSelect: () => deletion.show(experience),
-          },
-        ]
-      : [];
-
-  const createButton = canManage && <CreateButton href={NEW_HREF} label={t("addButton")} />;
-
-  const sortOption = findSortOption(EXPERIENCE_SORT_OPTIONS, list.sort);
+  const { data = [], isLoading, isError, refetch } = useGetExperiencesQuery();
+  const [writing] = useWritingLocale();
+  const ordering = useOpenedInAddress("order");
+  const { ordered, move } = useExperienceOrder(data);
+  const rows = useMemo(() => ordered.map((experience) => toRow(experience, writing)), [ordered, writing]);
+  const isOrdering = canManage && ordering.id !== null && rows.length > 1;
+  const createButton = canManage && <CreateButton label={t("list.add")} href="/admin/experiences/new" />;
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} actions={createButton} />
-
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={
+          canManage &&
+          !isOrdering && (
+            <>
+              {rows.length > 1 && (
+                <Button variant="outline" className="touch:min-w-11" onClick={() => ordering.open("1")}>
+                  <ArrowUpDown aria-hidden="true" />
+                  <span className="max-sm:sr-only">{tc("order.change")}</span>
+                </Button>
+              )}
+              {createButton}
+            </>
+          )
+        }
+      />
       {!canManage && (
         <p className="flex items-center gap-2 rounded-md border px-3 py-2 text-13 text-foreground-secondary">
           <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          {t("readOnlyNotice")}
+          {t("list.readOnly")}
         </p>
       )}
-
-      <ListToolbar
-        isFiltered={list.isFiltered}
-        onReset={list.resetFilters}
-        search={
-          <SearchInput
-            value={list.query}
-            onChange={list.setQuery}
-            placeholder={t("filters.searchPlaceholder")}
-          />
-        }
-        filters={
-          <>
-            <FilterSelect<ExperienceFilters["type"]>
-              label={t("filters.type")}
-              value={list.filters.type}
-              onValueChange={(value) => list.setFilter("type", value)}
-              options={[
-                { value: ALL, label: t("filters.allTypes") },
-                ...experienceTypes.map((type) => ({ value: type, label: t(`types.${type}`) })),
-              ]}
-            />
-            <FilterSelect<ExperienceFilters["status"]>
-              label={t("filters.status")}
-              value={list.filters.status}
-              onValueChange={(value) => list.setFilter("status", value)}
-              options={[
-                { value: ALL, label: t("filters.allStatuses") },
-                { value: "published", label: t("status.published") },
-                { value: "draft", label: t("status.draft") },
-              ]}
-            />
-            <FilterSelect
-              label={tc("list.sortBy")}
-              value={sortOption.id}
-              onValueChange={(id) => {
-                const option = EXPERIENCE_SORT_OPTIONS.find((item) => item.id === id);
-                if (option) list.setSort(option.sort);
-              }}
-              options={EXPERIENCE_SORT_OPTIONS.map((option) => ({
-                value: option.id,
-                label: t(`sort.${option.id}`),
-              }))}
-            />
-          </>
-        }
-      />
-
-      <CollectionState
-        isLoading={isLoading}
-        isError={isError}
-        onRetry={() => void refetch()}
-        totalCount={list.totalCount}
-        filteredCount={list.filteredCount}
-        onResetFilters={list.resetFilters}
-        skeleton={<CardGridSkeleton />}
-        empty={
-          <EmptyState
-            icon={Compass}
-            title={t("empty.title")}
-            description={t(canManage ? "empty.description" : "empty.readOnlyDescription")}
-            action={createButton}
-          />
-        }
-      >
-        <ul className={CARD_GRID}>
-          {list.pageItems.map((experience) => (
-            <li key={experience.id}>
-              <ExperienceCard
-                experience={experience}
-                editHref={canManage ? editHref(experience.id) : undefined}
-                actions={actionsFor(experience)}
-              />
-            </li>
-          ))}
-        </ul>
-        <Pagination
-          page={list.page}
-          pageCount={list.pageCount}
-          pageSize={list.pageSize}
-          pageSizeOptions={CARD_PAGE_SIZES}
-          itemCount={list.filteredCount}
-          totalCount={list.totalCount}
-          onPageChange={list.setPage}
-          onPageSizeChange={list.setPageSize}
+      {isLoading ? (
+        <TableSkeleton columns={2} />
+      ) : isError && data.length === 0 ? (
+        <ErrorState onRetry={() => void refetch()} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={Compass}
+          title={t("list.empty.title")}
+          description={t(canManage ? "list.empty.description" : "list.empty.readOnly")}
+          action={createButton}
         />
-      </CollectionState>
-
-      <ConfirmDeleteDialog
-        open={deletion.open}
-        onOpenChange={deletion.onOpenChange}
-        title={t("delete.title", { title: deletion.target?.title ?? "" })}
-        description={t("delete.description")}
-        onConfirm={() => void confirmDelete()}
-        isLoading={isDeleting}
-      />
+      ) : isOrdering ? (
+        <OrderEditor
+          groups={GROUPS.map((type) => ({
+            key: type,
+            title: t(`list.groups.${type}`),
+            rows: rows
+              .filter(({ experience }) => experience.type === type)
+              .map(({ experience, name }) => ({
+                id: experience.id,
+                name,
+                photo: coverOf(experience),
+                note: experience.published ? undefined : tContent("publishing.draft"),
+              })),
+          }))}
+          onMove={move}
+          onDone={ordering.close}
+        />
+      ) : (
+        <ExperienceList rows={rows} canManage={canManage} />
+      )}
     </>
   );
+}
+
+/** The experiences in the order being made, saved at each move. */
+function useExperienceOrder(experiences: readonly ExperienceDTO[]) {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
+  const [saveOrder] = useOrderExperiencesMutation();
+
+  return useOrder(experiences, async (ids) => {
+    try {
+      await saveOrder(ids).unwrap();
+      toast.success(t("order.saved"), { id: "order" });
+      return true;
+    } catch (error) {
+      toast.error(errorMessage(error, { CONFLICT: t("order.changed") }), { id: "order" });
+      return false;
+    }
+  });
 }

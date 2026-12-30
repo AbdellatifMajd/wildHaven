@@ -1,0 +1,119 @@
+{
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "es": "Español"
+  },
+  "writing": {
+    "label": "I write in",
+    "toWrite": "{{count}} to write",
+    "missing_one": "{{count}} text to write",
+    "missing_other": "{{count}} texts to write"
+  },
+  "text": {
+    "tooLong": "This text is too long: {{max}} characters at most.",
+    "onePerLine": "One item per line.",
+    "lineError": "Line {{number}}: {{message}}",
+    "day": "Day {{number}}"
+  },
+  "faq": {
+    "question": "Question",
+    "answer": "Answer",
+    "number": "Question {{number}}",
+    "add": "Add a question",
+    "full": "{{max}} questions at most.",
+    "remove": "Delete question {{number}}",
+    "moveUp": "Move question {{number}} up",
+    "moveDown": "Move question {{number}} down",
+    "moved": "Question moved to position {{number}}.",
+    "removed": "Question deleted.",
+    "undo": "Undo",
+    "noAnswer": "Without an answer, this question will not be shown on the website.",
+    "noQuestion": "Without a question, this answer will not be shown on the website."
+  },
+  "steps": {
+    "position": "Step {{number}} of {{total}}",
+    "previous": "Previous step: {{label}}",
+    "next": "Next step: {{label}}",
+    "problems_one": "{{count}} field to correct",
+    "problems_other": "{{count}} fields to correct"
+  },
+  "checks": {
+    "needed": "Needed to publish",
+    "ready": "Everything is ready.",
+    "missing_one": "{{count}} thing is missing.",
+    "missing_other": "{{count}} things are missing.",
+    "advice": "Suggestions",
+    "adviceHint": "Optional: none of this prevents publishing.",
+    "toDo": "To complete",
+    "done": "Done",
+    "open": "Open",
+    "doneAdvice_one": "{{count}} suggestion already followed",
+    "doneAdvice_other": "{{count}} suggestions already followed"
+  },
+  "publishing": {
+    "unsaved": "Unsaved changes",
+    "saving": "Saving…",
+    "saved": "Everything is saved",
+    "saveDraft": "Save draft",
+    "publish": "Publish",
+    "publishChanges": "Publish changes",
+    "publishAndLeave": "Publish and leave",
+    "unpublish": "Take offline",
+    "online": "Online",
+    "draft": "Draft"
+  },
+  "leave": {
+    "title": "You have unsaved changes.",
+    "description": "What should happen to them before you leave this page?",
+    "stay": "Stay",
+    "discard": "Leave without saving",
+    "save": "Save and leave"
+  },
+  "copy": {
+    "title": "What you typed on {{date}} was kept.",
+    "description": "It had not been saved. Photos must be added again.",
+    "old": "The page has changed since then: only what you typed will be restored.",
+    "restore": "Continue with it",
+    "forget": "Ignore it"
+  },
+  "newer": {
+    "action": "Update and keep what I typed",
+    "done": "The page is up to date, with what you typed. Check it, then save.",
+    "clashes": "Also changed elsewhere: {{list}}. What you typed is shown.",
+    "other": "other information"
+  },
+  "translations": {
+    "sourceText": {
+      "en": "the English text",
+      "fr": "the French text",
+      "es": "the Spanish text"
+    },
+    "toWrite": "To write",
+    "toComplete": "To complete",
+    "toCheck": "To check: {{text}} has changed",
+    "read": "Mark as checked",
+    "toRead": "Translations to check: {{list}}.",
+    "done": "Translated",
+    "complete": "Everything is translated.",
+    "toCheckCount_one": "{{count}} to check",
+    "toCheckCount_other": "{{count}} to check",
+    "help": "In grey: {{text}}. In the box: its translation.",
+    "copy": "Use {{text}}",
+    "line": "Line {{number}}",
+    "nothing": "Nothing to translate yet: write your texts first, they will appear here.",
+    "untold": "No original text"
+  },
+  "search": {
+    "language": "Result in",
+    "note": "Google may choose another passage of your page.",
+    "edit": "Change the title and the text",
+    "editHint": "Optional: if you write nothing, the website makes them from this page.",
+    "title": "Title",
+    "titleHint": "Empty: the website uses the automatic title.",
+    "titleReset": "Back to the automatic title",
+    "description": "Text",
+    "descriptionHint": "Empty: the website uses the automatic text.",
+    "descriptionReset": "Back to the automatic text"
+  }
+}

@@ -1,80 +1,65 @@
 {
-  "title": "Blogs",
-  "description": "Articles du journal. Pas encore affichés sur le site public.",
-  "addButton": "Nouvel article",
-  "newTitle": "Nouvel article",
-  "newDescription": "Rédigez un article pour le journal de Wild Haven.",
-  "editTitle": "Modifier l'article",
-  "editDescription": "Mise à jour de « {{title}} ».",
-  "status": {
-    "DRAFT": "Brouillon",
-    "PUBLISHED": "Publié"
-  },
-  "filters": {
-    "searchPlaceholder": "Rechercher par titre ou auteur…",
-    "status": "Statut",
-    "allStatuses": "Tous les statuts"
-  },
-  "sort": {
-    "published": "Publication la plus récente",
-    "updated": "Modifiés récemment",
-    "oldest": "Plus anciens",
-    "title": "Titre (A → Z)"
-  },
-  "card": {
-    "by": "Par {{name}}",
-    "publishedOn": "Publié le {{date}}",
-    "notPublished": "Non publié",
-    "noCover": "Pas de couverture",
-    "actionsFor": "Actions pour {{title}}"
-  },
-  "actions": {
-    "edit": "Modifier",
-    "publish": "Publier",
-    "unpublish": "Repasser en brouillon",
-    "delete": "Supprimer"
-  },
+  "title": "Guides de voyage",
+  "description": "Vos réponses aux questions que les voyageurs se posent avant de partir. Sur le site en français, elles sont dans « Conseils ».",
+  "add": "Nouveau guide",
+  "newTitle": "Nouveau guide de voyage",
+  "newDescription": "Un titre suffit pour enregistrer un brouillon. Rien n'apparaît sur le site avant la publication.",
   "empty": {
-    "title": "Aucun article",
-    "description": "Rédigez votre premier article de blog."
+    "title": "Aucun guide de voyage",
+    "description": "Répondez à une question que l'on vous pose souvent : une page par question."
   },
-  "delete": {
-    "title": "Supprimer « {{title}} » ?",
-    "description": "L'article sera supprimé définitivement. Les fichiers images restent sur le serveur."
+  "deleteDescription": "Ses textes et sa photo seront effacés. Sa destination et ses expériences restent.",
+  "fields": {
+    "title": "Titre",
+    "summary": "La réponse en bref",
+    "content": "Le texte du guide",
+    "coverAlt": "Description de la photo",
+    "faq": "Questions et réponses",
+    "metaTitle": "Titre dans Google",
+    "metaDescription": "Texte dans Google"
   },
-  "toasts": {
-    "created": "Article créé",
-    "updated": "Article mis à jour",
-    "deleted": "Article supprimé",
-    "published": "Article publié",
-    "unpublished": "Article repassé en brouillon",
-    "slugConflict": "Ce slug est déjà utilisé par un autre article."
+  "ideas": {
+    "title": "Idées de guides.",
+    "hint": "Des questions que posent les voyageurs : prenez-en une comme titre, puis écrivez votre réponse."
   },
   "form": {
-    "sections": {
-      "content": "Contenu",
-      "contentDescription": "Titre et corps de l'article.",
-      "cover": "Image de couverture",
-      "coverDescription": "Affichée en tête de l'article et dans les listes.",
-      "publication": "Publication",
-      "publicationDescription": "Un brouillon reste invisible sur le site."
-    },
-    "fields": {
-      "title": "Titre",
-      "titlePlaceholder": "Ex. Quand visiter le Haut Atlas ?",
-      "content": "Contenu",
-      "status": "Statut",
-      "publishedAt": "Date de publication",
-      "publishedAtHint": "Facultative. Sans date, le serveur utilise le moment de la première publication.",
-      "coverImage": "Image de couverture",
-      "publishedAtEditHint": "Laissez vide pour conserver la date actuelle."
-    },
-    "contentTooShort": "Le contenu doit contenir au moins {{min}} caractères.",
-    "coverEditNotice": "L'API de modification ne permet pas de remplacer l'image de couverture.",
-    "noCover": "Aucune image de couverture.",
-    "ogFallback": "l'image de couverture",
-    "ogEditNotice": "L'API de modification ne permet pas de remplacer l'image Open Graph.",
-    "submitCreate": "Créer l'article",
-    "submitEdit": "Enregistrer les modifications"
+    "guide": "Le guide",
+    "titleHint": "La question du voyageur, avec ses mots.",
+    "summaryHint": "Deux ou trois phrases qui répondent tout de suite à la question. Elles ouvrent la page.",
+    "contentHint": "Ce que vous savez du terrain, partie par partie. Un tableau aide à comparer.",
+    "cover": "Photo principale",
+    "coverLabel": "Photo en haut du guide",
+    "coverHint": "Elle illustre aussi le guide dans les listes et quand on partage son lien.",
+    "links": "Sa destination et ses expériences",
+    "destination": "De quelle destination parle-t-il ?",
+    "destinationHint": "Le guide sera proposé sur la page de cette destination.",
+    "destinationDraft": "Cette destination est un brouillon : le guide ne la nommera qu'une fois qu'elle sera en ligne.",
+    "noDestination": "Aucune en particulier",
+    "experiences": "Cochez les expériences à proposer à la fin du guide",
+    "faqHint": "Facultatif : d'autres questions courtes sur le même sujet."
+  },
+  "people": {
+    "title": "Auteur et relecteur",
+    "description": "Des personnes de votre équipe. Le compte qui crée le guide n'est jamais affiché.",
+    "writer": "Qui l'a écrit ?",
+    "reviewer": "Qui l'a relu ?",
+    "reviewedAt": "Relu le",
+    "nobody": "Non précisé",
+    "hidden": "{{name}} n'est pas en ligne dans l'équipe : le guide ne montrera pas son nom.",
+    "empty": "Votre équipe est vide pour le moment : ajoutez-y les personnes à nommer sur vos guides.",
+    "emptyForEditor": "Votre équipe est vide pour le moment : un administrateur peut y ajouter les personnes à nommer sur vos guides.",
+    "add": "Ajouter une personne"
+  },
+  "checks": {
+    "summary": "Écrivez la réponse en bref : elle ouvre la page.",
+    "cover": "Aucune photo principale : le guide sera moins visible dans les listes.",
+    "links": "Aucune destination ni expérience : le guide ne mènera à aucune de vos offres.",
+    "writer": "Dites qui l'a écrit : le lecteur saura à qui il fait confiance.",
+    "done": {
+      "summary": "Réponse en bref",
+      "cover": "Photo principale",
+      "links": "Destination ou expériences",
+      "writer": "Auteur"
+    }
   }
 }

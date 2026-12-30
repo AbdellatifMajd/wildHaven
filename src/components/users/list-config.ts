@@ -4,6 +4,9 @@ import { ROLES, type Role, type UserDTO } from "@/types/entities";
 export type UserFilters = { role: typeof ALL | Role };
 export type UserSortKey = "name" | "email" | "role" | "createdAt";
 
+/** The roles that are given. An older account can still have USER, without access to anything. */
+export const GIVEN_ROLES = ["ADMIN", "EDITOR"] as const satisfies readonly Role[];
+
 const roleRank = (role: Role) => ROLES.indexOf(role);
 
 export const userListConfig: ListConfig<UserDTO, UserFilters, UserSortKey> = {

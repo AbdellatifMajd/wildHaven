@@ -1,30 +1,44 @@
 "use client";
 
-import { useRef } from "react";
-import { ImageUp } from "lucide-react";
+import { useRef, type ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
-import { ACCEPTED_IMAGE_INPUT } from "@/utils/images";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { PHOTO_FILES, PHOTO_FILES_ON_COMPUTER } from "@/utils/images";
+import { cn } from "@/utils/cn";
 
-/** Small button that picks a file to replace an image. */
-export function ImageFileButton({ label, onFile }: { label: string; onFile: (file: File) => void }) {
+type ImageFileButtonProps = Omit<ComponentProps<typeof Button>, "type" | "onClick" | "disabled"> & {
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+  /** Photos are being prepared. The button keeps the focus, for the next ones. */
+  isWaiting?: boolean;
+};
+
+/** A button that opens the file dialog on the photos. */
+export function ImageFileButton({ multiple, onFiles, isWaiting, className, ...props }: ImageFileButtonProps) {
   const input = useRef<HTMLInputElement>(null);
+  const isComputer = useMediaQuery("(pointer: fine)");
+
   return (
     <>
-      <Button type="button" variant="outline" size="icon-sm" title={label} aria-label={label} onClick={() => input.current?.click()}>
-        <ImageUp aria-hidden="true" />
-      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        aria-disabled={isWaiting || undefined}
+        onClick={() => !isWaiting && input.current?.click()}
+        className={cn("aria-disabled:cursor-default aria-disabled:opacity-50", className)}
+        {...props}
+      />
       <input
         ref={input}
         type="file"
-        accept={ACCEPTED_IMAGE_INPUT}
-        tabIndex={-1}
-        aria-hidden="true"
-        className="hidden"
+        accept={isComputer ? PHOTO_FILES_ON_COMPUTER : PHOTO_FILES}
+        multiple={multiple}
+        hidden
         onChange={(event) => {
-          const file = event.target.files?.[0];
-          // Allows picking the same file again.
+          const files = [...(event.target.files ?? [])];
+          // Allows picking the same file again after removing it.
           event.target.value = "";
-          if (file) onFile(file);
+          if (files.length > 0) onFiles(files);
         }}
       />
     </>

@@ -1,76 +1,211 @@
 {
-  "title": "Avis",
-  "description": "Avis clients. Pas encore affichés sur le site public.",
-  "addButton": "Nouvel avis",
-  "status": {
-    "PENDING": "En attente",
-    "APPROVED": "Approuvé"
+  "title": "Avis clients",
+  "description": "Ce que vos clients racontent après leur voyage. Vous lisez chaque avis avant qu'il apparaisse sur le site.",
+  "tabs": {
+    "label": "Avis et liens",
+    "reviews": "Avis",
+    "links": "Liens personnels"
   },
+  "status": {
+    "PENDING": "À relire",
+    "APPROVED": "Publié",
+    "REFUSED": "Refusé",
+    "WITHDRAWN": "Retiré par son auteur"
+  },
+  "counts": {
+    "PENDING_one": "{{count}} à relire",
+    "PENDING_other": "{{count}} à relire",
+    "APPROVED_one": "{{count}} publié",
+    "APPROVED_other": "{{count}} publiés",
+    "REFUSED_one": "{{count}} refusé",
+    "REFUSED_other": "{{count}} refusés",
+    "WITHDRAWN_one": "{{count}} retiré par son auteur",
+    "WITHDRAWN_other": "{{count}} retirés par leurs auteurs"
+  },
+  "fairness": "Une mauvaise note n'est jamais une raison de refuser un avis : il se publie comme les autres.",
   "columns": {
-    "author": "Auteur",
-    "country": "Pays",
+    "author": "Client",
     "rating": "Note",
-    "comment": "Commentaire",
+    "text": "Avis",
     "experience": "Expérience",
     "status": "Statut",
-    "date": "Date"
+    "date": "Reçu le"
   },
-  "general": "Avis général",
+  "general": "Wild Haven en général",
+  "photos_one": "{{count}} photo",
+  "photos_other": "{{count}} photos",
   "filters": {
-    "searchPlaceholder": "Auteur, pays ou commentaire…",
+    "searchPlaceholder": "Client, pays, texte…",
     "status": "Statut",
     "allStatuses": "Tous les statuts",
     "experience": "Expérience",
-    "allExperiences": "Toutes les expériences",
-    "generalOnly": "Avis généraux"
+    "allExperiences": "Toutes les expériences"
   },
   "actions": {
     "view": "Lire l'avis",
-    "approve": "Approuver",
-    "edit": "Modifier",
+    "publish": "Publier l'avis",
+    "refuse": "Refuser l'avis",
+    "takeDown": "Retirer du site",
+    "reopen": "Remettre à relire",
     "delete": "Supprimer",
     "actionsFor": "Actions pour l'avis de {{name}}"
   },
   "details": {
     "title": "Avis de {{name}}",
-    "description": "Reçu le {{date}}",
-    "experience": "Expérience",
-    "status": "Statut",
-    "rating": "Note",
+    "received": "Reçu le {{date}}",
+    "photo": "Voir la photo {{number}} en grand (nouvel onglet)",
     "country": "Pays",
-    "noCountry": "Non renseigné"
-  },
-  "form": {
-    "createTitle": "Nouvel avis",
-    "createDescription": "Ajoutez un avis reçu par un autre canal (Tripadvisor, Viator, email…).",
-    "editTitle": "Modifier l'avis",
-    "editDescription": "Un avis approuvé est mis à jour immédiatement sur le site.",
-    "fields": {
-      "authorName": "Nom de l'auteur",
-      "country": "Pays",
-      "countryPlaceholder": "Ex. France",
-      "rating": "Note",
-      "content": "Commentaire",
-      "experience": "Expérience",
-      "noExperience": "Aucune (avis général)",
-      "status": "Statut"
+    "language": "Langue de l'avis",
+    "unknown": "Non indiqué",
+    "origin": "Provenance",
+    "origins": {
+      "INVITE": "Écrit par le client, avec son lien personnel",
+      "TEAM": "Recopié par l'équipe",
+      "UNKNOWN": "Avis ancien : sa provenance n'a pas été notée"
     },
-    "experienceLocked": "L'API ne permet pas de détacher un avis de son expérience : vous pouvez seulement choisir une autre expérience.",
-    "submitCreate": "Ajouter l'avis",
-    "submitEdit": "Enregistrer"
+    "link": "Lien personnel",
+    "linkFor": "Créé pour {{name}} le {{date}}",
+    "booking": "Réservation {{reference}} ({{name}})",
+    "experience": "Expérience",
+    "experienceHint": "Le site montre cet avis sur la page de cette expérience.",
+    "reason": "Raison",
+    "untouched": "Un avis se publie tel qu'il est écrit : personne ne peut en changer les mots."
+  },
+  "refusal": {
+    "title": "Refuser l'avis de {{name}} ?",
+    "takeDownTitle": "Retirer du site l'avis de {{name}} ?",
+    "question": "Pour quelle raison ?",
+    "choose": "Choisissez une raison.",
+    "reasons": {
+      "SPAM": "C'est de la publicité",
+      "OFFENSIVE": "Il contient des insultes ou des menaces",
+      "PERSONAL_DATA": "Il contient un téléphone, une adresse ou un nom de famille",
+      "OFF_TOPIC": "Il ne parle pas d'un voyage avec vous",
+      "NOT_A_CUSTOMER": "Vous ne trouvez pas le voyage dont il parle",
+      "DUPLICATE": "Cette personne a déjà donné son avis sur ce voyage",
+      "WITHDRAWN": "Son auteur demande de le retirer"
+    },
+    "told": "Votre client lira cette raison en ouvrant son lien personnel.",
+    "final": "Il ne pourra plus jamais être publié.",
+    "photos_one": "Sa photo sera supprimée.",
+    "photos_other": "Ses {{count}} photos seront supprimées."
   },
   "delete": {
     "title": "Supprimer l'avis de {{name}} ?",
-    "description": "L'avis sera supprimé définitivement."
+    "description": "Le texte et les photos seront effacés.",
+    "link": "Son lien personnel ne marchera plus.",
+    "keep": "Pour en garder la trace, refusez-le plutôt."
   },
   "toasts": {
-    "created": "Avis ajouté",
-    "updated": "Avis mis à jour",
-    "approved": "Avis approuvé",
-    "deleted": "Avis supprimé"
+    "published": "Avis publié sur le site",
+    "undo": "Annuler",
+    "refused": "Avis refusé",
+    "takenDown": "Avis retiré du site",
+    "reopened": "Avis remis à relire",
+    "deleted": "Avis supprimé",
+    "added": "Avis ajouté, à relire",
+    "tripSaved": "Expérience enregistrée",
+    "withdrawn": "Cet avis vient d'être retiré par son auteur."
   },
   "empty": {
     "title": "Aucun avis",
-    "description": "Les avis envoyés depuis le site ou ajoutés ici apparaîtront dans cette liste."
+    "description": "Après un voyage, envoyez à votre client un lien personnel : son avis arrivera ici."
+  },
+  "team": {
+    "title": "Ajouter un avis reçu",
+    "description": "Pour un avis écrit sur une carte, dans un livre d'or ou dans un message. Recopiez-le mot pour mot, avec l'accord de son auteur. Le site dira que l'équipe l'a recopié.",
+    "authorName": "Prénom ou pseudonyme",
+    "country": "Pays",
+    "rating": "Note",
+    "ratingHint": "Celle que la personne a donnée. S'il n'y en a pas, demandez-la-lui.",
+    "content": "Son avis, mot pour mot",
+    "locale": "Langue de l'avis",
+    "chooseLocale": "Choisir la langue",
+    "otherLocale": "Une autre langue",
+    "experience": "Expérience",
+    "publish": "Publier tout de suite",
+    "publishHint": "Sinon, l'avis reste à relire.",
+    "save": "Ajouter l'avis",
+    "saveAndPublish": "Ajouter et publier"
+  },
+  "links": {
+    "intro": "Un lien personnel sert à une seule personne, pour un seul avis, à écrire dans les {{days}} jours, sans créer de compte.",
+    "columns": {
+      "person": "Pour",
+      "experience": "Expérience",
+      "createdAt": "Créé le",
+      "expiresAt": "Valable jusqu'au",
+      "state": "État"
+    },
+    "state": {
+      "active": "Valable",
+      "used": "Utilisé",
+      "expired": "Expiré",
+      "revoked": "Annulé"
+    },
+    "searchPlaceholder": "Prénom, réservation…",
+    "allStates": "Tous les états",
+    "booking": "Réservation {{reference}}",
+    "until": "Valable jusqu'au {{date}}",
+    "created": "Créé le {{date}}",
+    "actions": {
+      "send": "Envoyer le lien",
+      "copy": "Copier le lien",
+      "see": "Lire l'avis",
+      "renew": "Créer un nouveau lien",
+      "cancel": "Annuler le lien",
+      "delete": "Supprimer",
+      "actionsFor": "Actions pour le lien de {{name}}"
+    },
+    "cancel": {
+      "title": "Annuler le lien de {{name}} ?",
+      "description": "Il ne marchera plus, même si {{name}} l'a déjà reçu.",
+      "back": "Garder le lien",
+      "done": "Lien annulé",
+      "used": "Trop tard : ce lien a déjà servi à écrire un avis."
+    },
+    "delete": {
+      "title": "Supprimer le lien de {{name}} ?",
+      "description": "Il disparaîtra de cette liste et ne marchera plus.",
+      "done": "Lien supprimé",
+      "used": "Ce lien a servi à écrire un avis. Supprimez d'abord l'avis."
+    },
+    "empty": {
+      "title": "Aucun lien",
+      "description": "Les liens que vous créez pour demander un avis apparaîtront ici."
+    }
+  },
+  "ask": {
+    "title": "Demander un avis",
+    "description": "Votre client reçoit un lien personnel pour écrire son avis, sans créer de compte. Ce lien sert à écrire un seul avis, dans les {{days}} jours.",
+    "booking": "Réservation",
+    "chooseBooking": "Choisir une réservation",
+    "bookingHint": "Les réservations confirmées, à partir du jour du départ.",
+    "bookingOption": "{{name}}, {{date}}",
+    "bookingLinked": "{{name}}, {{date}} (lien déjà créé)",
+    "alreadyLinked": "Cette réservation a déjà un lien. Un autre lien peut servir à une autre personne du groupe.",
+    "withoutBooking": "Sans réservation",
+    "experience": "Expérience",
+    "chooseExperience": "Choisir une expérience",
+    "loading": "Chargement…",
+    "recipient": "Prénom",
+    "recipientHint": "Pour le message et pour votre liste. Le site ne l'affiche jamais.",
+    "locale": "Langue du client",
+    "localeHint": "Le message et la page du lien seront dans cette langue.",
+    "save": "Créer le lien"
+  },
+  "send": {
+    "title": "Envoyer le lien à {{name}}",
+    "text": "Message",
+    "textHint": "Relisez-le et changez ce que vous voulez, sauf le lien.",
+    "linkMissing": "Le lien n'est plus dans le message : sans lui, votre client ne peut pas écrire son avis.",
+    "restore": "Reprendre le message de départ",
+    "whatsapp": "Envoyer par WhatsApp",
+    "email": "Envoyer par email",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "notCopied": "Le lien n'a pas pu être copié. Sélectionnez-le dans le message, puis copiez-le.",
+    "byHand": "Rien ne part tout seul : le message s'ouvre dans WhatsApp ou dans votre messagerie, et c'est vous qui l'envoyez.",
+    "pickContact": "Dans WhatsApp, choisissez votre client dans vos contacts."
   }
 }

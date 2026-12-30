@@ -1,14 +1,19 @@
-import { invalidField, notFound } from "@/lib/errors";
-import { slugify } from "@/lib/slugify";
-import { toImageList } from "@/utils/images";
-import type { Experience, ExperienceType } from "@prisma/client";
+import { AppError, invalidField, notFound } from "@/lib/errors";
+import { forgetSlugs, formerTarget, freeSlug, nextSlug, rememberSlug } from "@/modules/shared/former-slugs";
+import { checkVersion } from "@/modules/shared/version";
+import { FORMER_EXCURSIONS } from "@/utils/former-pages";
+import { toImageList, toStringList } from "@/utils/images";
+import type { Experience } from "@prisma/client";
 import type { ExperienceRepository } from "./experience.repository";
 import type {
   CreateExperienceInput,
   UpdateExperienceInput,
   ExperienceFilters,
+  ExperienceTranslations,
   PricingTier,
 } from "./experience.schema";
+import { areReadable, readTranslations, toStoredTranslations } from "./experience.translations";
+import { DESCRIPTION_MIN, missingEssentials, type PublicationEssential, type Publishable } from "./publication";
 
 /** Lowest price per person of the tiers, if there are any. */
 const lowestPrice = (pricing?: PricingTier[]) =>
@@ -31,6 +36,34 @@ function checkMapDays(days: number, map: UpdateExperienceInput["map"]) {
   }
 }
 
+const ESSENTIAL_MESSAGES: Record<PublicationEssential, string> = {
+  title: "Écrivez le nom en anglais avant de publier : c'est la langue de référence du site",
+  description: `Écrivez une description en anglais (${DESCRIPTION_MIN} caractères au minimum) avant de publier`,
+  images: "Ajoutez au moins une photo avant de publier",
+};
+
+/**
+ * Refuses to publish an experience without its essentials, and to take them away from a
+ * published one. A page that is already public without one of them can still be edited.
+ */
+function checkEssentials(next: Publishable & { published: boolean }, current?: Publishable & { published: boolean }) {
+  if (!next.published) return;
+  const known = current?.published ? missingEssentials(current) : [];
+  const missing = missingEssentials(next).find((essential) => !known.includes(essential));
+  if (missing) throw invalidField(missing, ESSENTIAL_MESSAGES[missing]);
+}
+
+/** The English name, or nothing when the column borrows the one of another language. */
+const englishName = (title: string, translations?: ExperienceTranslations) => (translations?.nameFrom ? "" : title);
+
+/** What GET /api/experiences leaves out: the prices are not shown on the site (owner's choice). */
+const PRICES = ["pricing", "priceFrom", "childrenDiscount"] as const;
+function withoutPrices(experience: Experience): Omit<Experience, (typeof PRICES)[number]> {
+  const shown: Partial<Experience> = { ...experience };
+  for (const field of PRICES) delete shown[field];
+  return shown as Experience;
+}
+
 export class ExperienceService {
   constructor(private readonly experiences: ExperienceRepository) {}
 
@@ -40,6 +73,14 @@ export class ExperienceService {
 
   listPublished(type?: ExperienceFilters["type"]) {
     return this.experiences.findAll({ type, published: true });
+  }
+
+  async listForPublicApi(type?: ExperienceFilters["type"]) {
+    return (await this.listPublished(type)).map(withoutPrices);
+  }
+
+  async findForPublicApi(slug: string) {
+    return withoutPrices(await this.findPublishedBySlug(slug));
   }
 
   /** Published experiences with their maps, for the public pages. */
@@ -66,33 +107,86 @@ export class ExperienceService {
     return experience;
   }
 
-  /** Whether a published experience of this type has this slug (404 check of the public trip pages). */
-  async isPublished(slug: string, type: ExperienceType) {
-    const experience = await this.experiences.findBySlug(slug);
-    return !!experience?.published && experience.type === type;
-  }
-
   async create(input: CreateExperienceInput) {
-    checkMapDays(input.days, input.map);
-    // The schema guarantees a price: tiers or an explicit `priceFrom`.
-    const priceFrom = lowestPrice(input.pricing) ?? input.priceFrom ?? 0;
+    const { days = 1, description = "", images = [], published = false } = input;
+    checkMapDays(days, input.map);
+    checkEssentials({ title: englishName(input.title, input.translations), description, images, published });
+    if (input.slug) await this.checkSlug(input.slug);
     return this.experiences.create({
       ...input,
-      priceFrom,
-      slug: input.slug ?? slugify(input.title),
-      images: input.images ?? [],
+      translations: input.translations && toStoredTranslations(input.translations, input.itinerary?.length ?? 0),
+      description,
+      images,
+      // The last of the lists: a new experience never takes the first place by itself.
+      sortOrder: input.sortOrder ?? (await this.experiences.lastPlace()) + 10,
+      type: input.type ?? (days > 1 ? "TOUR" : "EXCURSION"),
+      // 0: no price recorded (prices are internal).
+      priceFrom: lowestPrice(input.pricing) ?? input.priceFrom ?? 0,
+      slug: input.slug ?? (await freeSlug(input.title, "experience", (slug) => this.isTaken(slug))),
+      publishedAt: published ? new Date() : null,
     });
   }
 
-  async update(id: string, input: UpdateExperienceInput) {
-    const current = await this.findOrFail(id);
-    checkMapDays(input.days ?? current.days, input.map);
-    const priceFrom = lowestPrice(input.pricing) ?? input.priceFrom;
-    return this.experiences.update(id, { ...input, priceFrom, ogImage: nextOgImage(current, input) });
+  /** Whether an address leads, or once led, to another page than the experience `id`. */
+  private async isTaken(slug: string, id?: string) {
+    if (FORMER_EXCURSIONS.includes(slug)) return true;
+    const [page, formerId] = await Promise.all([this.experiences.findBySlug(slug), formerTarget("experience", slug)]);
+    return (!!page && page.id !== id) || (!!formerId && formerId !== id);
   }
 
+  private async checkSlug(slug: string, id?: string) {
+    if (await this.isTaken(slug, id)) {
+      throw invalidField("slug", "Cette adresse mène déjà à une autre page du site. Choisissez-en une autre.");
+    }
+  }
+
+  /** `updatedAt`: the version that the form was opened on. */
+  async update(id: string, { updatedAt, ...input }: UpdateExperienceInput) {
+    const current = await this.findOrFail(id);
+    checkVersion(current, updatedAt);
+    checkMapDays(input.days ?? current.days, input.map);
+    const translations = readTranslations(current.translations);
+    // A plan with another number of days changes which translations are complete. Texts that cannot be read stay as they are.
+    const written = input.translations ?? (input.itinerary && areReadable(current.translations) ? translations : undefined);
+    const images = toImageList(current.images);
+    checkEssentials(
+      {
+        title: englishName(input.title ?? current.title, input.translations ?? translations),
+        description: input.description ?? current.description,
+        images: input.images ?? images,
+        published: input.published ?? current.published,
+      },
+      { title: englishName(current.title, translations), description: current.description, images, published: current.published },
+    );
+    // A page published by a version of the site that did not record the date is older than this change.
+    const publishedAt = current.publishedAt ?? (current.published ? current.createdAt : null);
+    if (input.slug && input.slug !== current.slug) await this.checkSlug(input.slug, id);
+    const slug = await nextSlug(
+      { slug: current.slug, name: current.title, publishedAt },
+      { slug: input.slug, name: input.title },
+      (name) => freeSlug(name, "experience", (free) => this.isTaken(free, id)),
+    );
+    const changes = {
+      ...input,
+      translations: written && toStoredTranslations(written, (input.itinerary ?? toStringList(current.itinerary)).length),
+      slug,
+      priceFrom: lowestPrice(input.pricing) ?? input.priceFrom,
+      ogImage: nextOgImage(current, input),
+      publishedAt: publishedAt ?? (input.published ? new Date() : undefined),
+    };
+    const updated = await this.experiences.update(id, changes, updatedAt);
+    if (publishedAt && updated.slug !== current.slug) {
+      await rememberSlug("experience", current.slug, id, updated.slug);
+    }
+    return updated;
+  }
+
+  /** Its personal links go away with it, unless one brought a review. The database refuses a trip that has bookings. */
   async delete(id: string) {
     await this.findOrFail(id);
-    await this.experiences.delete(id);
+    if (!(await this.experiences.delete(id))) {
+      throw new AppError(409, "IN_USE", "Un avis a été écrit avec un lien personnel de cette expérience");
+    }
+    await forgetSlugs("experience", id);
   }
 }

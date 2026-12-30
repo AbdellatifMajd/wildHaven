@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wild Haven
 
-## Getting Started
+Une seule application Next.js sert le site public, [wildhaven.ma](https://wildhaven.ma) (anglais, français,
+espagnol), et son dashboard, `admin.wildhaven.ma`. Elle lit et écrit une seule base MySQL ou MariaDB, avec Prisma.
 
-First, run the development server:
+| Document | Pour |
+|---|---|
+| [README-DASHBOARD.md](README-DASHBOARD.md) | Comprendre le site et le dashboard : organisation du code, règles, choix |
+| [deploy/README.md](deploy/README.md) | Mettre en ligne, sauvegarder, revenir en arrière |
+| [.env.example](.env.example) | Les réglages en local, expliqués ligne par ligne |
+| [import/README.md](import/README.md) | L'import des deux excursions et des cartes de décembre 2026 |
+
+## Démarrer en local
+
+Il faut Node.js 24 et MySQL 8 (ou plus récent) ou MariaDB 10.11, comme en production.
+
+Copier `.env.example` vers `.env` et y remplir `DATABASE_URL`, `JWT_SECRET` et `ADMIN_PASSWORD`, puis :
 
 ```bash
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npx prisma db seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`migrate deploy` crée les tables et le contenu du site, `db seed` le premier administrateur et, sur une base
+neuve, les brouillons des guides de voyage.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Le site est sur <http://localhost:3000>, le dashboard sur <http://localhost:3000/login>.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run dev` refait chaque page à chaque visite pour montrer les changements du code : il est lent. Pour voir le
+site à sa vraie vitesse, comme en production : `npm run preview`.
 
-## Learn More
+## Vérifier avant de livrer
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+npx next typegen && npx tsc --noEmit
+npm test
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Trois règles
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- La base ne change que par une migration de `prisma/migrations/`, qui ajoute sans rien supprimer :
+  l'ancienne version doit pouvoir revenir sans perte. Jamais de `prisma migrate reset` ni de `prisma db push`
+  sur une base qui compte.
+- L'adresse d'une page publiée ne change pas. Si elle doit changer, l'ancienne redirige vers la nouvelle.
+- Aucun secret dans le dépôt : `.env` et `.env.production` restent sur la machine qui les utilise.

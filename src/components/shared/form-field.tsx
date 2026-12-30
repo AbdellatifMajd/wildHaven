@@ -9,6 +9,8 @@ type FormFieldProps = {
   /** id of the control; hint and error use `${id}-hint` / `${id}-error` (see `fieldA11y`). */
   id: string;
   label: string;
+  /** What the label focuses, when it is not `id`; null when it names a group of controls. */
+  labelFor?: string | null;
   required?: boolean;
   hint?: ReactNode;
   error?: string;
@@ -22,6 +24,7 @@ type FormFieldProps = {
 export function FormField({
   id,
   label,
+  labelFor = id,
   required,
   hint,
   error,
@@ -30,21 +33,32 @@ export function FormField({
   children,
 }: FormFieldProps) {
   const { t } = useTranslation();
+  const name = (
+    <>
+      {label}
+      {required && (
+        <>
+          <span className="text-destructive" aria-hidden="true">
+            *
+          </span>
+          <span className="sr-only">({t("form.required")})</span>
+        </>
+      )}
+    </>
+  );
 
   return (
-    <div className={cn("grid content-start gap-1.5", className)}>
+    <div className={cn("grid grid-cols-1 content-start gap-1.5", className)}>
       <div className="flex min-h-5 items-center justify-between gap-2">
-        <Label htmlFor={id} id={`${id}-label`}>
-          {label}
-          {required && (
-            <>
-              <span className="text-destructive" aria-hidden="true">
-                *
-              </span>
-              <span className="sr-only">({t("form.required")})</span>
-            </>
-          )}
-        </Label>
+        {labelFor === null ? (
+          <Label id={`${id}-label`} asChild>
+            <span>{name}</span>
+          </Label>
+        ) : (
+          <Label htmlFor={labelFor} id={`${id}-label`}>
+            {name}
+          </Label>
+        )}
         {aside}
       </div>
       {children}

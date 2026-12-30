@@ -1,55 +1,64 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { MapStop } from "@/modules/experiences/map.schema";
+import { MAX_STOPS, type MapLeg, type MapStop } from "@/modules/experiences/map.schema";
 import type { GalleryItem } from "@/types/images";
 import type { LngLat } from "@/utils/geo";
-import { addStop, insertPoint, mapProblems, moveStop, placeStop, removeStop, toMapPayload } from "./map-model";
+import { isMapShown, mapProblems, toMapPayload, toMapValues, withStops, withVisibility, type MapValues } from "./map-model";
 
-const route: LngLat[] = [[-7.92, 31.13], [-7.915, 31.1], [-7.91, 31.06]];
-const stop = (id: string, role: MapStop["role"], withLeg = true): MapStop => ({
+const route: LngLat[] = [[-7.92, 31.13], [-7.918, 31.12], [-7.916, 31.11]];
+const stop = (id: string, changes: Partial<MapStop> = {}): MapStop => ({
   id,
-  role,
+  role: "stop",
   day: 1,
   name: id,
   position: route[0],
   verified: true,
-  ...(withLeg && { leg: { mode: "walk", route, verified: true } }),
+  ...changes,
 });
-const stops = [stop("a", "start", false), stop("b", "stop"), stop("c", "stop"), stop("d", "end")];
-/** "b!" when the route to b has to be checked again. */
-const summary = (list: readonly MapStop[]) => list.map(({ id, leg }) => id + (leg?.verified === false ? "!" : ""));
+const leg: MapLeg = { mode: "walk", route, verified: true };
+const stops = [stop("a", { role: "start" }), stop("b", { role: "end", position: route[2], leg })];
+const empty: MapValues = { status: "DRAFT", visible: false, stops: [] };
 
-test("moving a stop asks to check every route that begins somewhere else now", () => {
-  assert.deepEqual(summary(moveStop(stops, "c", -1)), ["a", "c!", "b!", "d!"]);
-});
-
-test("the start and the end keep their place", () => {
-  assert.deepEqual(moveStop(stops, "d", -1).map(({ role }) => role), ["start", "stop", "stop", "stop"]);
-  assert.deepEqual(addStop(stops, "new", "d").map(({ role }) => role), ["start", "stop", "stop", "stop", "stop"]);
-  assert.equal(addStop([], "new", null)[0].role, "start");
+test("a new map is on the page as soon as it has places", () => {
+  assert.deepEqual(withStops(empty, stops), { status: "VERIFIED", visible: true, stops });
+  assert.deepEqual(withStops(withStops(empty, stops), []), empty);
 });
 
-test("removing a stop asks to check the next route", () => {
-  assert.deepEqual(summary(removeStop(stops, "b")), ["a", "c!", "d"]);
+test("a stored map that was hidden stays hidden until somebody shows it", () => {
+  for (const hidden of [{ status: "DRAFT" as const, visible: true }, { status: "REVIEW" as const, visible: false }]) {
+    const map = withStops({ ...hidden, stops }, [...stops].reverse());
+    assert.equal(isMapShown(map), false);
+    assert.equal(isMapShown(withVisibility(map, true)), true);
+  }
 });
 
-test("a new position is not verified, nor are the routes around it", () => {
-  const moved = placeStop(stops, "b", { position: [-7.123456789, 31.5] });
-  assert.deepEqual(summary(moved), ["a", "b!", "c!", "d"]);
-  assert.deepEqual([moved[1].verified, moved[1].position], [false, [-7.12346, 31.5]]);
+test("the status only says whether everything is confirmed", () => {
+  const status = (changes: Partial<MapStop>) => withStops(empty, [stops[0], { ...stops[1], ...changes }]).status;
+  assert.equal(status({ verified: false }), "REVIEW");
+  assert.equal(status({ leg: { ...leg, verified: false } }), "REVIEW");
+  assert.equal(status({ leg: { mode: "walk", verified: false } }), "VERIFIED");
+  assert.equal(status({ leg: undefined }), "VERIFIED");
 });
 
-test("a clicked point joins the nearest segment of the route", () => {
-  const next = insertPoint(stops, "b", [-7.913, 31.08])[1].leg;
-  assert.deepEqual([next?.route?.length, next?.route?.[2], next?.verified], [4, [-7.913, 31.08], false]);
-});
-
-test("problems name the stop and the reason", () => {
-  const map = { status: "DRAFT" as const, visible: false };
-  assert.deepEqual(mapProblems({ ...map, stops: [{ ...stops[0], name: " ", day: 3 }] }, 2), [
+test("problems name the stop and the reason, once", () => {
+  assert.deepEqual(mapProblems({ ...empty, stops: [{ ...stops[0], name: " ", day: 3 }] }, 2), [
     { index: 0, reason: "nameMissing" },
     { index: 0, reason: "dayTooLate" },
   ]);
+  assert.deepEqual(mapProblems({ ...empty, stops: [stop("a", { position: [2.35, 48.85] })] }, 1), [{ index: 0, reason: "outside" }]);
+  assert.deepEqual(mapProblems({ ...empty, stops: [stop("a"), stop("a")] }, 1), [{ index: 1, reason: "duplicate" }]);
+  assert.deepEqual(mapProblems({ ...empty, stops }, 1), []);
+});
+
+test("a map with too many places is refused as a whole", () => {
+  const many = Array.from({ length: MAX_STOPS + 1 }, (_, index) => stop(`s${index}`));
+  assert.deepEqual(mapProblems({ ...empty, stops: many }, 1), [{ index: 0, reason: "invalid" }]);
+});
+
+test("a map that cannot be read is an empty one", () => {
+  assert.deepEqual(toMapValues(null), empty);
+  assert.deepEqual(toMapValues({ status: "REVIEW", visible: true, stops: [{ id: "a" }] }), empty);
+  assert.deepEqual(toMapValues({ status: "REVIEW", visible: true, stops }).stops.map(({ id }) => id), ["a", "b"]);
 });
 
 test("photos are sent by path or by file, and follow the gallery", () => {
@@ -59,7 +68,7 @@ test("photos are sent by path or by file, and follow the gallery", () => {
     { id: "uuid", kind: "new", file, previewUrl: "blob:x" },
   ];
   const images = ["/images/photos/kept.jpg", "uuid", "/images/photos/removed.jpg", "/images/photos/other.jpg"];
-  const map = { status: "DRAFT" as const, visible: false, stops: images.map((image) => ({ ...stops[0], image })) };
+  const map = { ...empty, stops: images.map((image) => ({ ...stops[0], image })) };
   const payload = toMapPayload(map, gallery, ["/images/photos/kept.jpg", "/images/photos/removed.jpg"]);
   assert.deepEqual(payload.stops.map(({ image }) => image), [images[0], "file:0", undefined, images[3]]);
 });

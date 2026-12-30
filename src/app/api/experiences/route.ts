@@ -3,5 +3,5 @@ import { experienceService, experienceFiltersSchema } from "@/modules/experience
 
 export const GET = handler(async (req) => {
   const { type } = experienceFiltersSchema.parse(searchParams(req));
-  return json(await experienceService.listPublished(type));
+  return json(await experienceService.listForPublicApi(type));
 });

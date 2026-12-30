@@ -9,8 +9,6 @@
 export const LOCALES = ["en", "fr", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
-/** Languages with their own trip texts in the database (English is the base text). */
-export const TRANSLATED_LOCALES = ["fr", "es"] as const satisfies readonly Locale[];
 
 export const isLocale = (value: unknown): value is Locale =>
   typeof value === "string" && (LOCALES as readonly string[]).includes(value);

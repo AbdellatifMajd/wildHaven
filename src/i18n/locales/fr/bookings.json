@@ -1,19 +1,27 @@
 {
   "title": "Réservations",
-  "description": "Demandes de réservation reçues depuis le site.",
+  "description": "Demandes reçues du site et réservations prises par téléphone.",
   "status": {
     "PENDING": "En attente",
     "CONFIRMED": "Confirmée",
     "CANCELLED": "Annulée"
   },
+  "waiting": {
+    "bookings_one": "{{count}} demande en attente",
+    "bookings_other": "{{count}} demandes en attente",
+    "messages_one": "{{count}} message à traiter",
+    "messages_other": "{{count}} messages à traiter",
+    "reviews_one": "{{count}} avis à relire",
+    "reviews_other": "{{count}} avis à relire"
+  },
   "columns": {
-    "reference": "Référence",
     "client": "Client",
     "experience": "Expérience",
     "date": "Date",
     "participants": "Participants",
     "status": "Statut",
-    "createdAt": "Reçue le"
+    "createdAt": "Reçue le",
+    "answer": "Répondre"
   },
   "participants": {
     "adults_one": "{{count}} adulte",
@@ -22,49 +30,131 @@
     "children_other": "{{count}} enfants"
   },
   "filters": {
-    "searchPlaceholder": "Référence, client, email, expérience…",
+    "searchPlaceholder": "Nom, référence, email…",
     "status": "Statut",
     "allStatuses": "Tous les statuts",
     "experience": "Expérience",
     "allExperiences": "Toutes les expériences"
   },
+  "export": {
+    "action": "Exporter",
+    "file": "reservations"
+  },
   "actions": {
     "view": "Voir le détail",
     "confirm": "Confirmer",
+    "askReview": "Demander un avis",
+    "reopen": "Remettre en attente",
     "cancel": "Annuler la réservation",
+    "delete": "Supprimer",
     "actionsFor": "Actions pour {{reference}}"
   },
   "details": {
-    "title": "Réservation {{reference}}",
-    "description": "Reçue le {{date}}",
-    "customer": "Client",
-    "fullName": "Nom",
-    "email": "Email",
+    "title": "Réservation de {{name}}",
+    "received": "Reçue le {{date}}",
+    "changed": "Dernière modification le {{date}}",
+    "reference": "Référence",
+    "name": "Nom",
+    "language": "Langue",
+    "unknownLanguage": "Non connue",
     "phone": "Téléphone",
-    "trip": "Séjour",
+    "email": "Email",
     "experience": "Expérience",
-    "formula": "Formule",
     "date": "Date",
     "participants": "Participants",
-    "message": "Message",
-    "noMessage": "Aucun message.",
-    "updatedAt": "Mise à jour le {{date}}",
-    "status": "Statut"
+    "message": "Message du client"
   },
-  "confirmDialog": {
-    "title": "Confirmer la réservation {{reference}} ?",
-    "description": "La réservation passera au statut « Confirmée ». Aucun email n'est envoyé automatiquement au client.",
-    "action": "Confirmer la réservation"
+  "answer": {
+    "title": "Répondre à {{name}}",
+    "template": "Modèle de message",
+    "templates": {
+      "question": "Poser une question",
+      "confirmed": "Réservation confirmée",
+      "cancelled": "Réservation annulée"
+    },
+    "otherStatus": "Ici, cette réservation est « {{status}} » : pensez à changer son statut aussi.",
+    "language": "Langue du message",
+    "unknownLanguage": "La langue du client n'est pas connue : choisissez-la.",
+    "text": "Message",
+    "phone": "Numéro WhatsApp",
+    "phoneHint": "Il manque l'indicatif du pays, par exemple +33 ou +212. Ajoutez-le pour répondre sur WhatsApp.",
+    "phoneComplete": "Numéro complet : il remplace l'ancien.",
+    "whatsapp": {
+      "full": "Répondre sur WhatsApp",
+      "short": "WhatsApp",
+      "to": "Répondre à {{name}} sur WhatsApp"
+    },
+    "email": {
+      "full": "Répondre par email",
+      "short": "Email",
+      "to": "Répondre à {{name}} par email"
+    },
+    "copy": "Copier le texte",
+    "copied": "Texte copié",
+    "notCopied": "Le texte n'a pas pu être copié. Sélectionnez-le, puis copiez-le.",
+    "byHand": "Rien ne part tout seul : le message s'ouvre dans WhatsApp ou dans votre messagerie, et c'est vous qui l'envoyez."
   },
-  "cancelDialog": {
-    "title": "Annuler la réservation {{reference}} ?",
-    "description": "La réservation passera au statut « Annulée ». Aucun email n'est envoyé automatiquement au client.",
-    "action": "Annuler la réservation",
-    "keep": "Ne pas annuler"
+  "change": {
+    "CONFIRMED": {
+      "question": "Confirmer la réservation {{reference}} ?",
+      "effect": "Elle passera au statut « Confirmée ». Rien n'est envoyé au client : vous pourrez le prévenir juste après, avec un message déjà prêt.",
+      "action": "Confirmer la réservation",
+      "done": "Réservation confirmée"
+    },
+    "CANCELLED": {
+      "question": "Annuler la réservation {{reference}} ?",
+      "effect": "Elle passera au statut « Annulée ». Rien n'est envoyé au client : vous pourrez le prévenir juste après, avec un message déjà prêt.",
+      "action": "Annuler la réservation",
+      "done": "Réservation annulée"
+    },
+    "write": "Prévenez maintenant {{name}}. Le message est prêt, {{language}} : il s'ouvre dans WhatsApp ou dans votre messagerie, et c'est vous qui l'envoyez.",
+    "languages": {
+      "en": "en anglais",
+      "fr": "en français",
+      "es": "en espagnol"
+    },
+    "call": "Prévenez maintenant {{name}} par téléphone : {{phone}}.",
+    "reopened": "Réservation remise en attente"
   },
-  "toasts": {
-    "confirmed": "Réservation confirmée",
-    "cancelled": "Réservation annulée"
+  "delete": {
+    "title": "Supprimer la réservation {{reference}} ?",
+    "description": "Les coordonnées de {{name}}, sa demande et votre note seront effacées.",
+    "keep": "Pour en garder la trace, annulez plutôt la réservation.",
+    "done": "Réservation supprimée"
+  },
+  "note": {
+    "label": "Note pour l'équipe",
+    "hint": "Le client ne la voit jamais.",
+    "save": "Enregistrer la note",
+    "saved": "Note enregistrée"
+  },
+  "add": {
+    "title": "Ajouter une réservation",
+    "description": "Pour une réservation prise par téléphone, sur WhatsApp ou sur place.",
+    "experience": "Expérience",
+    "chooseExperience": "Choisir une expérience",
+    "loading": "Chargement des expériences…",
+    "draft": "{{title}} (brouillon)",
+    "formula": "Formule",
+    "openFormula": "À choisir avec le client",
+    "date": "Date",
+    "adults": "Adultes",
+    "children": "Enfants",
+    "fullName": "Nom du client",
+    "phone": "Téléphone",
+    "phoneHint": "Avec l'indicatif du pays, par exemple +33 ou +212.",
+    "email": "Email",
+    "emailHint": "Un téléphone ou un email suffit.",
+    "locale": "Langue du client",
+    "localeHint": "Vos messages seront prêts dans cette langue.",
+    "confirmed": "Déjà confirmée avec le client",
+    "confirmedHint": "Sinon, elle reste en attente.",
+    "save": "Ajouter la réservation",
+    "done": "Réservation ajoutée",
+    "errors": {
+      "date": "Choisissez un jour à partir d'aujourd'hui, dans les deux ans à venir.",
+      "contact": "Indiquez un téléphone ou un email."
+    }
   },
   "empty": {
     "title": "Aucune réservation",

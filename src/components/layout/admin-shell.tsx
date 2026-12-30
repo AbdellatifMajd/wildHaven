@@ -1,10 +1,26 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AdminHeader } from "./admin-header";
 import { AdminSidebar } from "./admin-sidebar";
+import { useTabTitle, useWaiting } from "./use-waiting";
+
+/** After a move to another page, the keyboard goes on from the new one when what had the focus went away with the former. */
+function useFocusOnNewPage() {
+  const pathname = usePathname();
+  const shown = useRef(pathname);
+
+  useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    const focused = document.activeElement;
+    const isLost = !focused || focused === document.body || focused.getClientRects().length === 0;
+    if (isLost) document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, [pathname]);
+}
 
 /**
  * Floating inset layout: the sidebar sits on the application background and the
@@ -14,6 +30,9 @@ import { AdminSidebar } from "./admin-sidebar";
  */
 export function AdminShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const waiting = useWaiting();
+  useTabTitle(waiting.total);
+  useFocusOnNewPage();
 
   return (
     <TooltipProvider>
@@ -24,6 +43,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         >
           {t("app.skipToContent")}
         </a>
+        <p role="status" className="sr-only">
+          {waiting.text}
+        </p>
         <AdminSidebar />
         <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-md md:border">

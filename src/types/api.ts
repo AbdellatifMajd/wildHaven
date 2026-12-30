@@ -11,18 +11,24 @@ export type ApiErrorBody = {
   };
 };
 
-/** Error codes actually emitted by the backend. */
-export type ApiErrorCode =
-  | "UNAUTHORIZED"
-  | "FORBIDDEN"
-  | "INVALID_CREDENTIALS"
-  | "VALIDATION_ERROR"
-  | "BAD_JSON"
-  | "CONFLICT"
-  | "IN_USE"
-  | "NOT_FOUND"
-  | "TOO_LARGE"
-  | "SERVER_ERROR";
+/** Codes of the backend that have a sentence of their own (`errors` in common.json). The others are read by their HTTP status. */
+export const API_ERROR_CODES = [
+  "UNAUTHORIZED",
+  "FORBIDDEN",
+  "INVALID_CREDENTIALS",
+  "WRONG_PASSWORD",
+  "TOO_MANY_REQUESTS",
+  "VALIDATION_ERROR",
+  "BAD_JSON",
+  "CONFLICT",
+  "CHANGED",
+  "IN_USE",
+  "LAST_ADMIN",
+  "NOT_FOUND",
+  "TOO_LARGE",
+  "SERVER_ERROR",
+] as const;
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
 /** Normalised error used by the UI, whatever the transport failure. */
 export type ApiErrorInfo = {

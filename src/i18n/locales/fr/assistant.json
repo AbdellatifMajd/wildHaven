@@ -1,0 +1,114 @@
+{
+  "button": "Optimiser le contenu",
+  "description": "Des propositions à relire : rien ne change sans votre accord.",
+  "opening": "Un instant…",
+  "nothing": "Écrivez d'abord quelques textes : l'assistant travaille à partir de ce que vous avez écrit.",
+  "noPhoto": "Enregistrez d'abord vos photos : l'assistant ne regarde que celles qui sont enregistrées.",
+  "languages": {
+    "en": "anglais",
+    "fr": "français",
+    "es": "espagnol"
+  },
+  "tasks": {
+    "label": "Que voulez-vous faire ?",
+    "improve": "Améliorer mes textes",
+    "translate": "Traduire mes textes",
+    "search": "Préparer le résultat Google",
+    "faq": "Trouver des questions et réponses",
+    "alts": "Décrire les photos"
+  },
+  "taskHints": {
+    "improve": "Plus clairs et plus agréables à lire, avec les mêmes informations.",
+    "translate": "Comme s'ils avaient été écrits dans l'autre langue.",
+    "search": "Le titre et le texte que les voyageurs voient dans Google.",
+    "faq": "Celles auxquelles vos textes répondent déjà.",
+    "alts": "Pour les personnes qui ne les voient pas."
+  },
+  "choice": {
+    "target": "Dans quelle langue ?",
+    "texts": "Quels textes ?",
+    "photos": "Quelles photos ?",
+    "photo": "Photo {{number}}",
+    "allDone": "Rien ne manque : cochez ce que vous voulez réécrire.",
+    "max": "{{max}} photos au plus à la fois.",
+    "composed": "Vide : à écrire à partir de vos autres textes",
+    "start": "Préparer les propositions"
+  },
+  "working": {
+    "title": "L'assistant écrit ses propositions…",
+    "hint": "Cela peut prendre une minute ou deux. Vos textes ne changent pas.",
+    "stop": "Arrêter"
+  },
+  "failed": {
+    "intact": "Vos textes n'ont pas changé.",
+    "back": "Revenir au choix"
+  },
+  "failures": {
+    "ASSISTANT_OFF": "L'assistant n'est pas encore configuré : tout le reste fonctionne sans lui.",
+    "ASSISTANT_LIMIT": "La limite du jour est atteinte. L'assistant sera de nouveau disponible demain.",
+    "ASSISTANT_TOO_MUCH": "Il ne reste pas assez de demandes aujourd'hui pour tous ces textes. Choisissez-en moins.",
+    "ASSISTANT_KEY": "L'assistant est mal configuré (clé refusée) : prévenez la personne qui s'occupe du site.",
+    "ASSISTANT_CREDIT": "Le crédit de l'assistant est épuisé : prévenez la personne qui s'occupe du site.",
+    "ASSISTANT_SETTINGS": "L'assistant est mal configuré (nom du modèle) : prévenez la personne qui s'occupe du site.",
+    "ASSISTANT_BUSY": "Le service est très demandé. Réessayez dans une minute.",
+    "ASSISTANT_SILENT": "L'assistant n'a pas répondu à temps. Réessayez, avec moins de textes si besoin.",
+    "ASSISTANT_UNUSABLE": "L'assistant n'a pas pu répondre pour ce texte.",
+    "ASSISTANT_BLIND": "Cet assistant ne sait pas regarder les photos : décrivez-les vous-même.",
+    "TOO_MANY_REQUESTS": "Trop de demandes à la suite. Attendez une minute, puis réessayez.",
+    "VALIDATION_ERROR": "Un texte est trop long, ou une photo est introuvable. Corrigez la page, puis réessayez.",
+    "SERVER_ERROR": "L'assistant n'a pas pu répondre. Réessayez dans un instant."
+  },
+  "results": {
+    "toRead_one": "{{count}} proposition à relire.",
+    "toRead_other": "{{count}} propositions à relire.",
+    "none": "Aucune proposition cette fois.",
+    "allRead": "Vous avez tout relu.",
+    "save": "Ce que vous avez choisi est dans le formulaire : enregistrez la page pour le garder.",
+    "useReady": "Utiliser les {{count}} propositions sans point à vérifier",
+    "unchanged": "Rien à changer : {{fields}}.",
+    "unanswered": "Sans proposition : {{fields}}.",
+    "askLeft": "Demander de nouveau",
+    "other": "Nouvelle demande",
+    "back": "Revenir aux propositions",
+    "remaining_one": "{{count}} demande possible aujourd'hui",
+    "remaining_other": "{{count}} demandes possibles aujourd'hui"
+  },
+  "missing": {
+    "title": "Ce qui manque dans vos textes",
+    "hint": "L'assistant ne l'a pas inventé. Ajoutez-le si c'est utile aux voyageurs."
+  },
+  "card": {
+    "current": "Texte actuel",
+    "source": "Texte en {{language}}",
+    "proposal": "Proposition en {{language}}",
+    "empty": "Vide",
+    "automatic": "Vide : le site utilise son texte automatique.",
+    "links": "Liens ajoutés",
+    "edit": "Modifier",
+    "compare": "Voir les différences",
+    "read": "Relire",
+    "again": "Autre proposition",
+    "writing": "L'assistant écrit…",
+    "refuse": "Ne pas utiliser",
+    "refused": "Proposition écartée.",
+    "used": "C'est dans le formulaire.",
+    "undo": "Annuler",
+    "review": "La revoir"
+  },
+  "use": {
+    "text": "Utiliser ce texte",
+    "question": "Ajouter cette question",
+    "photo": "Utiliser ces descriptions",
+    "full": "Il y a déjà {{max}} questions, le maximum. Supprimez-en une dans le formulaire pour ajouter celle-ci."
+  },
+  "doubts": {
+    "title": "À vérifier",
+    "text": "Vos textes ne le disent pas. Cochez chaque point qui est exact, ou modifiez la proposition.",
+    "photo": "Une photo ne suffit pas pour le savoir. Cochez chaque point qui est exact, ou modifiez la description."
+  },
+  "photo": {
+    "in": "En {{language}}",
+    "current": "Actuellement : {{text}}",
+    "replaces": "Ces descriptions remplacent celles de la photo, si elle en a déjà."
+  }
+}

@@ -1,109 +1,83 @@
+import { Fragment } from "react";
 import Link from "next/link";
-import { toLines } from "@/utils/text";
-import type { Trip } from "./data";
-import { bookPath, tripLength, tripPath, tripSteps } from "./format";
-import { getDictionary, type Dictionary, type Locale } from "./i18n";
-import { ScrollToHash } from "./motion";
-import { Arrow, Lines, Meter, Photo, Pin } from "./parts";
+import { firstSentence, namedLength, shortPlace, tripPath } from "./format";
+import { getDictionary, type Locale } from "./i18n";
+import { Icon } from "./icon";
+import { langOf } from "./localize";
+import { EnglishMark, Meter, PlaceName } from "./parts";
+import { CARD_SIZES, mainCard, Photo } from "./photo";
+import type { Place } from "./place";
+import { placesOf } from "./related";
+import type { Trip } from "./trip";
 
-function Fold({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <details>
-      <summary>
-        {title}
-        <span className="plus" aria-hidden="true">
-          +
-        </span>
-      </summary>
-      <div className="fold">{children}</div>
-    </details>
-  );
-}
+type CardProps = {
+  /** Every destination: a card names those of its trip. */
+  places: readonly Place[];
+  locale: Locale;
+  /** The first sentence of its description too. */
+  withText?: boolean;
+};
 
-/** The plan: a line per day, or per step of a one-day trip. */
-function Plan({ trip, dict }: { trip: Trip; dict: Dictionary }) {
-  const steps = tripSteps(trip);
-  const lines = steps.length > 0 ? steps.map((step) => step.title || step.text) : trip.itinerary;
-  if (lines.length === 0) return null;
-  return (
-    <Fold title={steps.length > 0 ? dict.trip.stepByStep : dict.trip.dayByDay}>
-      <ol>
-        {lines.map((line, index) => (
-          <li key={index}>{line}</li>
-        ))}
-      </ol>
-    </Fold>
-  );
-}
-
-/** What is included, then what is not. */
-function Included({ trip, dict }: { trip: Trip; dict: Dictionary }) {
-  if (!trip.included) return null;
-  const excluded = trip.notIncluded ? toLines(trip.notIncluded).join(" · ") : dict.notIncluded[trip.kind];
-  const notIncluded = dict.trip.notIncludedInline(excluded);
-  const isList = toLines(trip.included).length > 1;
-  return (
-    <Fold title={dict.trip.whatIsIncluded}>
-      <Lines text={isList ? trip.included : `${trip.included} ${notIncluded}`} />
-      {isList && <p>{notIncluded}</p>}
-    </Fold>
-  );
-}
-
-/** Excursion or trek card: photo, key facts, summary, folds, then the booking button at the bottom. */
-export function TripCard({ trip, locale }: { trip: Trip; locale: Locale }) {
+/**
+ * Photo, kind and area, name, then length, difficulty and start. The whole card leads to the trip.
+ * `isMain`: its photo is the main one of the page.
+ */
+function TripCard({ trip, places, locale, withText = false, isMain = false }: CardProps & { trip: Trip; isMain?: boolean }) {
   const dict = getDictionary(locale);
   return (
-    <article className="card" id={trip.slug}>
+    <li className="card">
       <div className="photo">
         {trip.photo && (
-          <Photo
-            src={trip.photo.src}
-            alt={trip.photo.alt}
-            position={trip.photo.position}
-            sizes="(min-width: 900px) 34vw, 100vw"
-          />
+          <Photo src={trip.photo.src} alt={trip.photo.alt} position={trip.photo.position} sizes={CARD_SIZES} isMain={isMain} />
         )}
-        <span className="photo-chip">{tripLength(dict, trip)}</span>
       </div>
-      <div className="card-body">
-        <h3>
-          <Link href={tripPath(trip, locale)}>{trip.title}</Link>
-        </h3>
-        {(trip.level > 0 || trip.startPoint) && (
-          <div className="card-facts">
+      <p className="kicker">
+        {dict.kinds[trip.kind]}
+        {placesOf(trip, places).map((place) => (
+          <Fragment key={place.id}>
+            {" · "}
+            <PlaceName place={place} />
+          </Fragment>
+        ))}
+      </p>
+      <h3 lang={langOf(trip, "title")}>
+        <Link href={tripPath(trip, locale)}>{trip.title}</Link>
+        <EnglishMark page={trip} locale={locale} />
+      </h3>
+      {withText && (
+        <p className="card-text" lang={langOf(trip, "description")}>
+          {firstSentence(trip.summary)}
+        </p>
+      )}
+      <ul className="card-facts">
+        <li lang={langOf(trip, "formulas")}>
+          <Icon name="clock" />
+          {namedLength(dict, trip)}
+        </li>
+        {trip.level > 0 && (
+          <li>
             <Meter level={trip.level} labels={dict.levels} />
-            <Pin text={trip.startPoint} label={dict.starts} />
-          </div>
+          </li>
         )}
-        <p className="card-summary">{trip.summary}</p>
-        <div className="card-end">
-          <div className="folds">
-            <Plan trip={trip} dict={dict} />
-            <Included trip={trip} dict={dict} />
-          </div>
-          <div className="card-buttons">
-            <Link className="pill pill-outline" href={tripPath(trip, locale)}>
-              {dict.trip.see}
-            </Link>
-            <Link className="pill pill-dark" href={bookPath(locale, trip.slug)}>
-              {dict.trip.book}
-              <Arrow />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </article>
+        {trip.startPoint && (
+          <li lang={langOf(trip, "startPoint")}>
+            <Icon name="pin" />
+            {shortPlace(trip.startPoint)}
+          </li>
+        )}
+      </ul>
+    </li>
   );
 }
 
-export function TripCards({ trips, locale }: { trips: readonly Trip[]; locale: Locale }) {
+/** `isFirst`: the first cards of a list page. */
+export function TripCards({ trips, isFirst = false, ...props }: CardProps & { trips: readonly Trip[]; isFirst?: boolean }) {
+  const main = mainCard(trips, isFirst);
   return (
-    <div className="cards">
-      {trips.map((trip) => (
-        <TripCard key={trip.id} trip={trip} locale={locale} />
+    <ul className="cards">
+      {trips.map((trip, index) => (
+        <TripCard key={trip.id} trip={trip} isMain={index === main} {...props} />
       ))}
-      <ScrollToHash />
-    </div>
+    </ul>
   );
 }

@@ -1,209 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CircleCheck, Eye, MessageSquareQuote, Pencil, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
+import { PenLine } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CreateButton } from "@/components/shared/create-button";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-dialog";
-import { DataTable, type Column } from "@/components/shared/data-table";
-import { FilterSelect } from "@/components/shared/filter-select";
-import { ListToolbar } from "@/components/shared/list-toolbar";
+import { CreateButton } from "@/components/shared/create-button";
 import { PageHeader } from "@/components/shared/page-header";
-import { Pagination } from "@/components/shared/pagination";
-import { RowActions, type RowAction } from "@/components/shared/row-actions";
-import { SearchInput } from "@/components/shared/search-input";
-import { TableSkeleton } from "@/components/shared/skeletons";
-import { StarRating } from "@/components/shared/star-rating";
-import { CollectionState, EmptyState } from "@/components/shared/states";
-import { StatusBadge, TESTIMONIAL_TONES } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useFilterInAddress, useOpenedInAddress } from "@/hooks/use-address";
 import { useDialogTarget } from "@/hooks/use-dialog-target";
-import { useErrorMessage } from "@/hooks/use-error-message";
-import { useFormatters } from "@/hooks/use-formatters";
-import { ALL, compareText, TABLE_PAGE_SIZES, useListControls } from "@/hooks/use-list-controls";
-import { testimonialStatuses } from "@/modules/testimonials/testimonial.schema";
-import { useGetExperiencesQuery } from "@/store/api/experiences-api";
-import {
-  useDeleteTestimonialMutation,
-  useGetTestimonialsQuery,
-  useUpdateTestimonialMutation,
-} from "@/store/api/testimonials-api";
-import type { TestimonialDTO } from "@/types/entities";
-import { excerpt } from "@/utils/text";
-import {
-  GENERAL,
-  testimonialListConfig,
-  type TestimonialFilters,
-  type TestimonialSortKey,
-} from "./list-config";
-import { TestimonialDetailsDialog } from "./testimonial-details-dialog";
-import { TestimonialFormDialog } from "./testimonial-form-dialog";
+import { reviewState } from "@/modules/testimonials/testimonial.rules";
+import { useGetTestimonialsQuery } from "@/store/api/testimonials-api";
+import type { ReviewInviteDTO } from "@/types/entities";
+import { LinkDialog } from "./link-dialog";
+import { LinksTab } from "./links-tab";
+import { RefusalDialog } from "./refusal-dialog";
+import { ReviewDetailsDialog } from "./review-details-dialog";
+import { ReviewsTab } from "./reviews-tab";
+import { TeamReviewDialog } from "./team-review-dialog";
+import { useReviewActions } from "./use-review-actions";
 
+/** In the address, for a link that is not made from a booking (?invite=new). */
+const NEW = "new";
+const PANEL = "flex flex-col gap-4";
+
+/**
+ * Reviews of the travellers: asked for with a personal link, read here, then published or refused.
+ * `?review=<id>` opens a review, `?invite=<booking id>` asks the traveller of a booking.
+ */
 export function TestimonialsView() {
   const { t } = useTranslation("testimonials");
-  const { t: tc } = useTranslation();
-  const format = useFormatters();
-  const errorMessage = useErrorMessage();
+  const { data: reviews } = useGetTestimonialsQuery();
+  const [tab, setTab] = useFilterInAddress("tab");
+  const opened = useOpenedInAddress("review");
+  const asked = useOpenedInAddress("invite");
+  const [isAdding, setIsAdding] = useState(false);
+  const sending = useDialogTarget<ReviewInviteDTO>();
+  const { change, refusal, deletion, decisions, rowActions } = useReviewActions({ onPublished: opened.close });
 
-  const { data, isLoading, isError, refetch } = useGetTestimonialsQuery();
-  // Shared cache with the Experiences page: options for the filter and the form.
-  const { data: experiencesData } = useGetExperiencesQuery();
-  const list = useListControls(data, testimonialListConfig);
+  // Kept while its window closes.
+  const review = reviews?.find(({ id }) => id === opened.id);
+  const [shown, setShown] = useState(review);
+  if (review && review !== shown) setShown(review);
 
-  const details = useDialogTarget<TestimonialDTO>();
-  const deletion = useDialogTarget<TestimonialDTO>();
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<TestimonialDTO | null>(null);
-
-  const [updateTestimonial, { isLoading: isUpdating }] = useUpdateTestimonialMutation();
-  const [deleteTestimonial, { isLoading: isDeleting }] = useDeleteTestimonialMutation();
-
-  const experiences = useMemo(
-    () =>
-      (experiencesData ?? [])
-        .map(({ id, title }) => ({ id, title }))
-        .sort((a, b) => compareText(a.title, b.title)),
-    [experiencesData],
-  );
-
-  const detailsTestimonial = data?.find((item) => item.id === details.target?.id) ?? details.target;
-
-  const openCreate = () => {
-    setEditing(null);
-    setFormOpen(true);
-  };
-
-  const openEdit = (testimonial: TestimonialDTO) => {
-    details.close();
-    setEditing(testimonial);
-    setFormOpen(true);
-  };
-
-  const approve = async (testimonial: TestimonialDTO) => {
-    try {
-      await updateTestimonial({ id: testimonial.id, changes: { status: "APPROVED" } }).unwrap();
-      toast.success(t("toasts.approved"));
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
-
-  const confirmDelete = async () => {
-    const target = deletion.target;
-    if (!target) return;
-    try {
-      await deleteTestimonial(target.id).unwrap();
-      toast.success(t("toasts.deleted"));
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
-      deletion.close();
-    }
-  };
-
-  const actionsFor = (testimonial: TestimonialDTO): RowAction[] => [
-    { key: "view", label: t("actions.view"), icon: Eye, onSelect: () => details.show(testimonial) },
-    ...(testimonial.status === "PENDING"
-      ? [
-          {
-            key: "approve",
-            label: t("actions.approve"),
-            icon: CircleCheck,
-            disabled: isUpdating,
-            onSelect: () => void approve(testimonial),
-          },
-        ]
-      : []),
-    { key: "edit", label: t("actions.edit"), icon: Pencil, onSelect: () => openEdit(testimonial) },
-    {
-      key: "delete",
-      label: t("actions.delete"),
-      icon: Trash2,
-      destructive: true,
-      separated: true,
-      onSelect: () => deletion.show(testimonial),
-    },
-  ];
-
-  const columns: Column<TestimonialDTO, TestimonialSortKey>[] = [
-    {
-      id: "author",
-      header: t("columns.author"),
-      sortKey: "author",
-      cell: (testimonial) => (
-        <button
-          type="button"
-          onClick={() => details.show(testimonial)}
-          className="max-w-48 truncate rounded-sm text-left font-medium underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          {testimonial.authorName}
-        </button>
-      ),
-    },
-    {
-      id: "country",
-      header: t("columns.country"),
-      className: "hidden md:table-cell",
-      cell: (testimonial) => testimonial.country || <span className="text-muted-foreground">—</span>,
-    },
-    {
-      id: "rating",
-      header: t("columns.rating"),
-      sortKey: "rating",
-      cell: (testimonial) => <StarRating value={testimonial.rating} />,
-    },
-    {
-      id: "comment",
-      header: t("columns.comment"),
-      className: "hidden lg:table-cell",
-      cell: (testimonial) => (
-        <p className="max-w-72 text-muted-foreground">{excerpt(testimonial.content, 80)}</p>
-      ),
-    },
-    {
-      id: "experience",
-      header: t("columns.experience"),
-      className: "hidden xl:table-cell",
-      cell: (testimonial) =>
-        testimonial.experience ? (
-          <span className="block max-w-48 truncate">{testimonial.experience.title}</span>
-        ) : (
-          <span className="text-muted-foreground">{t("general")}</span>
-        ),
-    },
-    {
-      id: "status",
-      header: t("columns.status"),
-      cell: (testimonial) => (
-        <StatusBadge tone={TESTIMONIAL_TONES[testimonial.status]}>
-          {t(`status.${testimonial.status}`)}
-        </StatusBadge>
-      ),
-    },
-    {
-      id: "date",
-      header: t("columns.date"),
-      sortKey: "createdAt",
-      className: "hidden sm:table-cell",
-      cell: (testimonial) => (
-        <span className="whitespace-nowrap text-muted-foreground tabular-nums">
-          {format.date(testimonial.createdAt)}
-        </span>
-      ),
-    },
-    {
-      id: "actions",
-      header: tc("table.actions"),
-      hideHeader: true,
-      className: "w-10 text-right",
-      cell: (testimonial) => (
-        <RowActions
-          label={t("actions.actionsFor", { name: testimonial.authorName })}
-          actions={actionsFor(testimonial)}
-        />
-      ),
-    },
-  ];
+  const doomed = deletion.target;
 
   return (
     <>
@@ -211,105 +52,70 @@ export function TestimonialsView() {
         title={t("title")}
         description={t("description")}
         actions={
-          <CreateButton onClick={openCreate} label={t("addButton")} />
-        }
-      />
-
-      <ListToolbar
-        isFiltered={list.isFiltered}
-        onReset={list.resetFilters}
-        search={
-          <SearchInput
-            value={list.query}
-            onChange={list.setQuery}
-            placeholder={t("filters.searchPlaceholder")}
-          />
-        }
-        filters={
           <>
-            <FilterSelect<TestimonialFilters["status"]>
-              label={t("filters.status")}
-              value={list.filters.status}
-              onValueChange={(value) => list.setFilter("status", value)}
-              options={[
-                { value: ALL, label: t("filters.allStatuses") },
-                ...testimonialStatuses.map((status) => ({ value: status, label: t(`status.${status}`) })),
-              ]}
-            />
-            <FilterSelect
-              label={t("filters.experience")}
-              value={list.filters.experience}
-              onValueChange={(value) => list.setFilter("experience", value)}
-              options={[
-                { value: ALL, label: t("filters.allExperiences") },
-                { value: GENERAL, label: t("filters.generalOnly") },
-                ...experiences.map(({ id, title }) => ({ value: id, label: title })),
-              ]}
-            />
+            <Button variant="outline" className="max-sm:w-11 max-sm:px-0" onClick={() => setIsAdding(true)}>
+              <PenLine aria-hidden="true" />
+              <span className="max-sm:sr-only">{t("team.title")}</span>
+            </Button>
+            <CreateButton label={t("ask.title")} onClick={() => asked.open(NEW)} />
           </>
         }
       />
 
-      <CollectionState
-        isLoading={isLoading}
-        isError={isError}
-        onRetry={() => void refetch()}
-        totalCount={list.totalCount}
-        filteredCount={list.filteredCount}
-        onResetFilters={list.resetFilters}
-        skeleton={<TableSkeleton columns={6} />}
-        empty={
-          <EmptyState
-            icon={MessageSquareQuote}
-            title={t("empty.title")}
-            description={t("empty.description")}
+      <Tabs value={tab === "links" ? tab : "reviews"} onValueChange={(next) => setTab(next === "links" ? next : null)} className="gap-4">
+        <TabsList aria-label={t("tabs.label")}>
+          <TabsTrigger value="reviews" className="touch:min-w-11">
+            {t("tabs.reviews")}
+          </TabsTrigger>
+          <TabsTrigger value="links">{t("tabs.links")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="reviews" className={PANEL}>
+          <ReviewsTab
+            onOpen={opened.open}
+            actionsFor={(item) => rowActions(item, opened.open)}
+            onAsk={() => asked.open(NEW)}
           />
-        }
-      >
-        <DataTable
-          caption={t("title")}
-          columns={columns}
-          rows={list.pageItems}
-          getRowId={(testimonial) => testimonial.id}
-          sort={list.sort}
-          onSort={list.toggleSort}
+        </TabsContent>
+        <TabsContent value="links" className={PANEL}>
+          <LinksTab onSend={sending.show} onSeeReview={opened.open} />
+        </TabsContent>
+      </Tabs>
+
+      {shown && (
+        <ReviewDetailsDialog
+          key={shown.id}
+          review={shown}
+          open={!!review}
+          onClose={opened.close}
+          actions={decisions(shown)}
+          onChange={change}
         />
-        <Pagination
-          page={list.page}
-          pageCount={list.pageCount}
-          pageSize={list.pageSize}
-          pageSizeOptions={TABLE_PAGE_SIZES}
-          itemCount={list.filteredCount}
-          totalCount={list.totalCount}
-          onPageChange={list.setPage}
-          onPageSizeChange={list.setPageSize}
-        />
-      </CollectionState>
-
-      <TestimonialDetailsDialog
-        testimonial={detailsTestimonial}
-        open={details.open}
-        onOpenChange={details.onOpenChange}
-        onApprove={(testimonial) => void approve(testimonial)}
-        onEdit={openEdit}
-        isApproving={isUpdating}
+      )}
+      <RefusalDialog
+        review={refusal.target}
+        open={refusal.open}
+        onClose={refusal.close}
+        onDecide={change}
+        isLoading={refusal.isLoading}
       />
-
-      <TestimonialFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        testimonial={editing}
-        experiences={experiences}
-      />
-
       <ConfirmDeleteDialog
         open={deletion.open}
         onOpenChange={deletion.onOpenChange}
-        title={t("delete.title", { name: deletion.target?.authorName ?? "" })}
-        description={t("delete.description")}
-        onConfirm={() => void confirmDelete()}
-        isLoading={isDeleting}
+        title={t("delete.title", { name: doomed?.authorName ?? "" })}
+        description={
+          doomed && (
+            <>
+              {t("delete.description")} {doomed.invite && t("delete.link")}{" "}
+              {reviewState(doomed) === "PENDING" && t("delete.keep")}
+            </>
+          )
+        }
+        onConfirm={() => void deletion.confirm()}
+        isLoading={deletion.isLoading}
       />
+      <TeamReviewDialog open={isAdding} onClose={() => setIsAdding(false)} />
+      <LinkDialog open={!!asked.id} onClose={asked.close} bookingId={asked.id} />
+      <LinkDialog open={sending.open} onClose={sending.close} link={sending.target} />
     </>
   );
 }

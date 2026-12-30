@@ -1,65 +1,84 @@
 {
   "title": "Utilisateurs",
-  "description": "Comptes ayant accès au tableau de bord.",
-  "addButton": "Nouvel utilisateur",
+  "description": "Les personnes qui peuvent se connecter à ce tableau de bord.",
+  "add": "Ajouter une personne",
   "you": "Vous",
+  "roles": {
+    "ADMIN": "Peut tout faire, y compris les expériences, l'équipe, les paramètres du site et les utilisateurs.",
+    "EDITOR": "S'occupe des destinations, des guides de voyage, des réservations, des avis, des messages et des statistiques. Voit les expériences sans pouvoir les modifier.",
+    "USER": "N'a accès à rien dans le tableau de bord."
+  },
   "columns": {
     "name": "Nom",
-    "email": "Email",
+    "email": "Adresse email",
     "role": "Rôle",
-    "createdAt": "Créé le"
+    "createdAt": "Ajouté le"
   },
   "filters": {
-    "searchPlaceholder": "Rechercher par nom ou email…",
+    "searchPlaceholder": "Nom ou adresse email…",
     "role": "Rôle",
     "allRoles": "Tous les rôles"
   },
-  "roleDescriptions": {
-    "ADMIN": "Accès complet, y compris les utilisateurs et les expériences.",
-    "EDITOR": "Blogs, réservations, avis et messages. Expériences en lecture seule.",
-    "USER": "Aucun accès au tableau de bord."
-  },
   "actions": {
+    "label": "Actions pour {{name}}",
     "edit": "Modifier",
-    "delete": "Supprimer",
-    "actionsFor": "Actions pour {{name}}"
+    "delete": "Supprimer"
   },
   "form": {
-    "createTitle": "Nouvel utilisateur",
-    "createDescription": "Le mot de passe est envoyé au serveur, qui le stocke haché.",
-    "editTitle": "Modifier l'utilisateur",
-    "editDescription": "Laissez le mot de passe vide pour le conserver.",
-    "fields": {
-      "name": "Nom",
-      "email": "Email",
-      "password": "Mot de passe",
-      "passwordHint": "8 caractères minimum.",
-      "newPassword": "Nouveau mot de passe",
-      "newPasswordHint": "Laissez vide pour conserver le mot de passe actuel.",
-      "role": "Rôle",
-      "showPassword": "Afficher le mot de passe",
-      "hidePassword": "Masquer le mot de passe"
-    },
-    "selfRoleLocked": "Vous ne pouvez pas modifier votre propre rôle.",
-    "lastAdminLocked": "Le dernier administrateur doit garder ce rôle.",
-    "submitCreate": "Créer l'utilisateur",
+    "createTitle": "Ajouter une personne",
+    "createDescription": "Elle se connectera avec son adresse email et ce mot de passe.",
+    "editTitle": "Modifier {{name}}",
+    "editDescription": "Un nouveau rôle ou un nouveau mot de passe la déconnecte de tous ses appareils.",
+    "ownDescription": "Votre nom et l'adresse email avec laquelle vous vous connectez.",
+    "name": "Nom",
+    "email": "Adresse email",
+    "password": "Mot de passe",
+    "passwordHint": "12 caractères au minimum. Transmettez ce mot de passe à la personne. Elle pourra le changer dans « Mon compte ».",
+    "passwordRule": "12 caractères au minimum. Une courte phrase se retient bien.",
+    "newPassword": "Nouveau mot de passe (facultatif)",
+    "newPasswordHint": "Laissez vide pour garder l'actuel. Sinon, 12 caractères au minimum, à transmettre à la personne.",
+    "ownPassword": "Votre mot de passe se change dans",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "role": "Rôle",
+    "ownRole": "Vous ne pouvez pas changer votre propre rôle : demandez-le à un autre administrateur.",
+    "lastAdmin": "C'est le seul administrateur : le site doit toujours en garder un.",
+    "emailUsed": "Cette adresse est déjà celle d'un autre compte.",
+    "submitCreate": "Ajouter",
     "submitEdit": "Enregistrer"
   },
   "delete": {
-    "title": "Supprimer {{name}} ?",
-    "description": "Le compte sera supprimé définitivement.",
-    "inUse": "Impossible de supprimer cet utilisateur : il est l'auteur d'articles de blog.",
-    "selfLocked": "Vous ne pouvez pas supprimer votre propre compte.",
-    "lastAdminLocked": "Impossible de supprimer le dernier administrateur."
+    "title": "Supprimer le compte de {{name}} ?",
+    "description": "Cette personne ne pourra plus se connecter.",
+    "inUse": "Ce compte a créé des guides de voyage : il ne peut pas être supprimé. Pour lui retirer l'accès, changez son mot de passe sans le lui transmettre.",
+    "self": "Vous ne pouvez pas supprimer votre propre compte.",
+    "lastAdmin": "C'est le seul administrateur : il ne peut pas être supprimé."
   },
   "toasts": {
-    "created": "Utilisateur créé",
-    "updated": "Utilisateur mis à jour",
-    "deleted": "Utilisateur supprimé",
-    "emailConflict": "Cette adresse email est déjà utilisée."
+    "created": "Personne ajoutée",
+    "updated": "Compte enregistré",
+    "deleted": "Compte supprimé"
   },
   "empty": {
-    "title": "Aucun utilisateur",
-    "description": "Créez un compte pour un membre de l'équipe."
+    "title": "Personne pour le moment",
+    "description": "Ajoutez les personnes qui travaillent avec vous."
+  },
+  "account": {
+    "title": "Mon compte",
+    "description": "Votre nom et votre mot de passe pour ce tableau de bord.",
+    "identity": "Vous",
+    "nameHint": "Il est montré dans ce tableau de bord seulement.",
+    "emailHint": "Pour la changer, demandez à un administrateur.",
+    "emailHintAdmin": "Elle se change dans « Utilisateurs ».",
+    "saveName": "Enregistrer le nom",
+    "nameSaved": "Nom enregistré",
+    "password": "Mot de passe",
+    "passwordDescription": "Vos autres appareils devront se reconnecter avec le nouveau.",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "savePassword": "Changer le mot de passe",
+    "passwordSaved": "Mot de passe changé",
+    "wrongPassword": "Ce n'est pas votre mot de passe actuel.",
+    "tooMany": "Trop d'essais. Attendez un quart d'heure, puis recommencez."
   }
 }

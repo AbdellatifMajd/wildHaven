@@ -1,32 +1,46 @@
 {
   "title": "Vue d'ensemble",
-  "greeting": "Bonjour {{name}}. Voici ce qui demande votre attention.",
+  "greeting": "Bonjour {{name}}.",
+  "newExperience": "Nouvelle expérience",
   "seeAll": "Tout voir",
-  "loadError": "Chargement impossible. Ouvrez la page pour réessayer.",
   "guests_one": "{{count}} personne",
   "guests_other": "{{count}} personnes",
-  "stats": {
-    "pending": "Nouvelles demandes",
-    "pendingHint": "Réservations à confirmer ou annuler.",
-    "pendingNone": "Aucune réservation en attente.",
-    "toHandle": "À traiter",
-    "messages": "Messages (7 jours)",
-    "messagesHint_zero": "Aucun message pour l'instant.",
-    "messagesHint_one": "{{count}} message au total.",
-    "messagesHint_other": "{{count}} messages au total.",
-    "published": "Voyages en ligne",
-    "publishedHint_zero": "Tous sont publiés.",
-    "publishedHint_one": "{{count}} masqué (non publié).",
-    "publishedHint_other": "{{count}} masqués (non publiés)."
+  "requests": {
+    "title": "Demandes à traiter",
+    "titleWithCount": "Demandes à traiter ({{count}})",
+    "empty": "Aucune demande en attente. Les demandes envoyées depuis le site apparaîtront ici."
+  },
+  "tasks": {
+    "title": "À faire",
+    "empty": "Rien d'autre pour le moment.",
+    "messages_one": "{{count}} message sans réponse",
+    "messages_other": "{{count}} messages sans réponse",
+    "reviews_one": "{{count}} avis à relire",
+    "reviews_other": "{{count}} avis à relire",
+    "experiences_one": "Expérience à terminer : {{name}}",
+    "experiences_other": "{{count}} expériences à terminer",
+    "destinations_one": "Destination à terminer : {{name}}",
+    "destinations_other": "{{count}} destinations à terminer",
+    "guides_one": "Guide de voyage à terminer : {{name}}",
+    "guides_other": "{{count}} guides de voyage à terminer",
+    "translations_one": "Traduction à compléter : {{name}}",
+    "translations_other": "{{count}} traductions à compléter"
+  },
+  "taskHints": {
+    "messages": "Messages envoyés depuis le site.",
+    "reviews": "Ils n'apparaissent pas sur le site avant votre accord.",
+    "drafts": "Brouillon, pas encore visible sur le site.",
+    "translations": "En attendant, une partie du texte s'affiche en anglais."
   },
   "upcoming": {
     "title": "Prochains départs",
-    "description": "Réservations confirmées, à partir d'aujourd'hui.",
     "empty": "Aucun départ confirmé à venir."
   },
-  "latest": {
-    "title": "Dernières demandes",
-    "description": "Les 5 réservations reçues le plus récemment.",
-    "empty": "Aucune réservation pour l'instant. Les demandes du site apparaîtront ici."
+  "audience": {
+    "title": "Votre site, 30 derniers jours",
+    "link": "Statistiques",
+    "mostViewed": "Expérience la plus vue :",
+    "views_one": "{{number}} vue",
+    "views_other": "{{number}} vues"
   }
 }

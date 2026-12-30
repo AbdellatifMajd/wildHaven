@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { XIcon } from "lucide-react";
+import { useReturnFocus } from "@/hooks/use-return-focus";
 import { cn } from "@/utils/cn";
 import { MODAL_ANIMATION, MODAL_OVERLAY, MODAL_PANEL } from "./layers";
 
@@ -16,8 +17,9 @@ function DialogTrigger(props: React.ComponentProps<typeof DialogPrimitive.Trigge
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
+/** Without a `data-slot`: it would replace the one of the `Button` inside, which gives its height on a phone. */
 function DialogClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+  return <DialogPrimitive.Close {...props} />;
 }
 
 function DialogOverlay({
@@ -37,7 +39,7 @@ function DialogOverlay({
 function PanelCloseButton({ label }: { label?: string }) {
   return (
     <DialogPrimitive.Close
-      className="absolute top-3 right-3 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
+      className="absolute top-3 right-3 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none touch:top-1 touch:right-1 touch:size-11"
       aria-label={label ?? "Close"}
     >
       <XIcon className="size-4" aria-hidden="true" />
@@ -49,8 +51,11 @@ function DialogContent({
   className,
   children,
   closeLabel,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
+  const returnFocus = useReturnFocus(onOpenAutoFocus);
+
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
@@ -62,6 +67,7 @@ function DialogContent({
           "sm:max-w-lg",
           className,
         )}
+        {...returnFocus}
         {...props}
       >
         {children}
@@ -85,7 +91,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-body"
-      className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", className)}
+      className={cn("relative min-h-0 flex-1 overflow-y-auto px-5 py-4", className)}
       {...props}
     />
   );
@@ -96,7 +102,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-background px-5 py-3 max-sm:[&>button]:flex-1",
+        "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-background px-5 py-3 max-sm:[&>button]:flex-auto",
         className,
       )}
       {...props}

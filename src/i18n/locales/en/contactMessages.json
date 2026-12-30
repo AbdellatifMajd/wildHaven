@@ -1,34 +1,47 @@
 {
-  "title": "Contact Messages",
-  "description": "Messages sent through the website contact form.",
+  "title": "Messages",
+  "description": "Questions and requests without a date, sent from the website.",
+  "status": {
+    "waiting": "To answer",
+    "answered": "Answered"
+  },
   "columns": {
     "sender": "Sender",
-    "phone": "Phone",
     "message": "Message",
-    "receivedAt": "Received"
+    "status": "Status",
+    "receivedAt": "Received",
+    "answer": "Answer"
   },
   "filters": {
-    "searchPlaceholder": "Name, email, phone or message…",
+    "searchPlaceholder": "Name, email, message…",
+    "status": "Status",
+    "allStatuses": "All statuses",
     "period": "Period"
   },
   "actions": {
     "read": "Read message",
+    "mark": "Mark as answered",
+    "reopen": "Put back in “To answer”",
+    "book": "Create a booking",
     "delete": "Delete",
     "actionsFor": "Actions for the message from {{name}}"
   },
   "details": {
     "title": "Message from {{name}}",
-    "description": "Received on {{date}}",
+    "received": "Received on {{date}}",
+    "answered": "Answered on {{date}}",
     "email": "Email",
     "phone": "Phone",
     "noPhone": "Not provided",
-    "message": "Message"
+    "thenMark": "Once your answer is sent, mark this message as answered."
   },
   "delete": {
     "title": "Delete the message from {{name}}?",
     "description": "The message will be permanently deleted."
   },
   "toasts": {
+    "answered": "Message marked as answered",
+    "reopened": "Message put back in “To answer”",
     "deleted": "Message deleted"
   },
   "empty": {

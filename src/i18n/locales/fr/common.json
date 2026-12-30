@@ -1,9 +1,7 @@
 {
   "app": {
     "name": "Wild Haven",
-    "adminLabel": "Administration",
-    "skipToContent": "Aller au contenu principal",
-    "home": "Accueil"
+    "skipToContent": "Aller au contenu principal"
   },
   "nav": {
     "mainNavigation": "Navigation principale",
@@ -21,17 +19,20 @@
     "items": {
       "overview": "Vue d'ensemble",
       "experiences": "Expériences",
-      "blogs": "Blogs",
+      "destinations": "Destinations",
+      "blogs": "Guides de voyage",
+      "team": "Équipe",
       "bookings": "Réservations",
-      "testimonials": "Avis",
-      "contactMessages": "Messages de contact",
+      "testimonials": "Avis clients",
+      "contactMessages": "Messages",
+      "analytics": "Statistiques",
       "users": "Utilisateurs",
-      "settings": "Paramètres du site"
+      "settings": "Paramètres du site",
+      "account": "Mon compte"
     },
     "viewSite": "Voir le site"
   },
   "actions": {
-    "create": "Créer",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "delete": "Supprimer",
@@ -42,7 +43,6 @@
     "back": "Retour",
     "confirm": "Confirmer",
     "resetFilters": "Réinitialiser les filtres",
-    "moreActions": "Plus d'actions",
     "logout": "Se déconnecter"
   },
   "language": {
@@ -57,8 +57,8 @@
   },
   "userMenu": {
     "label": "Menu du profil",
-    "signedInAs": "Connecté en tant que",
-    "role": "Rôle"
+    "role": "Rôle",
+    "account": "Mon compte"
   },
   "list": {
     "search": "Rechercher",
@@ -81,7 +81,6 @@
     "perPage": "Par page"
   },
   "states": {
-    "loading": "Chargement…",
     "errorTitle": "Impossible de charger les données",
     "errorDescription": "Vérifiez votre connexion puis réessayez.",
     "noResultsTitle": "Aucun résultat",
@@ -92,135 +91,162 @@
     "notFoundDescription": "Il a peut-être été supprimé ou son lien est incorrect."
   },
   "errors": {
-    "UNAUTHORIZED": "Votre session a expiré. Veuillez vous reconnecter.",
+    "UNAUTHORIZED": "Votre session a expiré. Reconnectez-vous.",
+    "sessionKept": "Votre session a expiré. Reconnectez-vous : votre saisie est conservée dans ce navigateur.",
     "FORBIDDEN": "Vous n'avez pas l'autorisation d'effectuer cette action.",
     "INVALID_CREDENTIALS": "Email ou mot de passe incorrect.",
+    "WRONG_PASSWORD": "Le mot de passe actuel n'est pas le bon.",
+    "TOO_MANY_REQUESTS": "Trop d'essais à la suite. Réessayez dans quelques minutes.",
     "NOT_FOUND": "Élément introuvable.",
     "CONFLICT": "Cette valeur est déjà utilisée.",
+    "CHANGED": "Depuis que vous l'avez ouverte, cette fiche a été modifiée dans un autre onglet ou par une autre personne. Rien n'a été enregistré ; ce que vous avez écrit est toujours là.",
     "IN_USE": "Cet élément est lié à d'autres données et ne peut pas être supprimé.",
-    "VALIDATION_ERROR": "Certains champs sont invalides.",
-    "BAD_JSON": "La requête envoyée est invalide.",
-    "TOO_LARGE": "Les images dépassent la taille acceptée par le serveur (10 Mo par envoi).",
-    "SERVER_ERROR": "Erreur du serveur. Réessayez plus tard.",
-    "NETWORK": "Impossible de joindre le serveur. Vérifiez votre connexion.",
-    "UNKNOWN": "Une erreur inattendue est survenue."
+    "LAST_ADMIN": "Il doit rester au moins un administrateur.",
+    "VALIDATION_ERROR": "Certains champs sont à corriger.",
+    "BAD_JSON": "Le site n'a pas pu lire cet envoi. Réessayez dans un instant.",
+    "TOO_LARGE": "Les nouvelles photos sont trop lourdes pour un seul enregistrement. Retirez-en quelques-unes, enregistrez, puis ajoutez-les.",
+    "SERVER_ERROR": "Le site n'a pas pu enregistrer. Vos textes sont toujours là : réessayez dans un instant.",
+    "NETWORK": "Le site ne répond pas. Vérifiez votre connexion internet, puis réessayez.",
+    "UNKNOWN": "Quelque chose n'a pas fonctionné. Réessayez dans un instant."
   },
   "toasts": {
-    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "noChanges": "Aucune modification à enregistrer.",
     "fixErrors": "Corrigez les champs signalés avant d'enregistrer.",
     "region": "Notifications"
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
-    "minLength": "{{min}} caractères minimum.",
-    "maxLength": "{{max}} caractères maximum.",
-    "minValue": "La valeur doit être supérieure ou égale à {{min}}.",
-    "maxValue": "La valeur doit être inférieure ou égale à {{max}}.",
+    "minLength": "Trop court : {{min}} caractères au minimum.",
+    "maxLength": "Trop long : {{max}} caractères au maximum.",
+    "minValue": "{{min}} au minimum.",
+    "maxValue": "{{max}} au maximum.",
     "integer": "Saisissez un nombre entier.",
     "number": "Saisissez un nombre valide.",
-    "email": "Adresse email invalide.",
+    "email": "Cette adresse email n'est pas complète. Exemple : prenom@exemple.com.",
     "slug": "Lettres minuscules, chiffres et tirets uniquement.",
-    "date": "Date invalide.",
-    "option": "Choisissez une option valide.",
-    "sameLines": "Même nombre de lignes que l'anglais ({{count}}), dans le même ordre.",
-    "invalid": "Valeur invalide."
+    "date": "Cette date n'existe pas.",
+    "option": "Choisissez une réponse dans la liste.",
+    "phone": "Ce numéro n'est pas reconnu. Exemple : +212 6 00 00 00 00.",
+    "invalid": "Ce champ est à corriger."
   },
   "confirm": {
     "irreversible": "Cette action est irréversible."
   },
+  "order": {
+    "change": "Changer l'ordre",
+    "title": "L'ordre sur le site",
+    "hint": "Glissez une ligne par sa poignée, ou utilisez ses flèches. Chaque changement est enregistré tout de suite.",
+    "done": "Terminé",
+    "saved": "Ordre enregistré",
+    "changed": "La liste a changé entre-temps. Vérifiez l'ordre, puis recommencez.",
+    "handle": "Déplacer : {{name}}",
+    "up": "Monter : {{name}}",
+    "down": "Descendre : {{name}}",
+    "keyboardHint": "Avec le clavier : Espace pour saisir une ligne, flèches pour la déplacer, Espace pour la déposer.",
+    "position": "{{name}} : position {{position}} sur {{total}}.",
+    "moved": "{{name}} : maintenant en position {{position}} sur {{total}}.",
+    "cancelled": "Déplacement annulé."
+  },
   "form": {
     "required": "obligatoire",
-    "optional": "facultatif",
     "counter": "{{count}} / {{max}}"
   },
-  "formTabs": {
-    "label": "Sections du formulaire",
-    "general": "Général",
-    "images": "Images",
-    "seo": "SEO",
-    "hasErrors": "contient des erreurs",
-    "program": "Programme",
-    "map": "Carte et itinéraire",
-    "translations": "Traductions"
-  },
   "uploader": {
-    "dropSingle": "Glissez-déposez une image ici",
-    "dropMultiple": "Glissez-déposez des images ici",
-    "or": "ou",
-    "browse": "parcourir les fichiers",
-    "formats": "JPG, PNG ou WEBP · {{max}} maximum par image",
-    "remove": "Retirer l'image",
-    "removeNamed": "Retirer {{name}}",
-    "replaceNamed": "Remplacer {{name}}",
-    "makeCover": "Choisir comme couverture",
+    "chooseSingle": "Choisir une photo",
+    "chooseMultiple": "Choisir des photos",
+    "dropSingle": "ou glissez-la ici",
+    "dropMultiple": "ou glissez-les ici",
+    "formats": "JPG, PNG ou WebP. Une grande photo est réduite automatiquement.",
+    "preparingSingle": "Préparation de la photo…",
+    "preparingMultiple": "Préparation des photos…",
+    "progress": "{{number}} sur {{total}}",
+    "added_one": "{{count}} photo ajoutée.",
+    "added_other": "{{count}} photos ajoutées.",
+    "remove": "Retirer la photo {{position}}",
+    "removeSingle": "Retirer",
+    "removed": "Photo retirée.",
+    "takeBack": "La remettre",
+    "replace": "Remplacer la photo {{position}}",
+    "replaceSingle": "Remplacer",
+    "makeMain": "Choisir la photo {{position}} comme photo principale",
+    "earlier": "Déplacer la photo {{position}} vers le début",
+    "later": "Déplacer la photo {{position}} vers la fin",
     "undo": "Annuler les changements de photos",
     "newBadge": "Nouvelle",
-    "savedBadge": "Enregistrée",
-    "mainBadge": "Principale",
-    "dragHandle": "Déplacer l'image {{position}}",
-    "reorderHint": "Glissez les images pour les réordonner. La première sert d'image principale.",
-    "keyboardHint": "Avec le clavier : Espace pour saisir une image, flèches pour la déplacer, Espace pour la déposer.",
-    "imageAlt": "Image {{position}} de la galerie",
-    "totalSize": "Total : {{size}} / {{max}}",
+    "newSingle": "Nouvelle photo, pas encore enregistrée.",
+    "mainBadge": "Photo principale",
+    "dragHandle": "Déplacer la photo {{position}}",
+    "reorderHint": "Pour changer l'ordre, glissez une photo ou utilisez ses flèches.",
+    "keyboardHint": "Avec le clavier : Espace pour saisir une photo, flèches pour la déplacer, Espace pour la déposer.",
+    "imageAlt": "Photo {{position}}",
+    "totalSize": "Nouvelles photos : {{size}} sur {{max}} possibles par enregistrement.",
     "errors": {
-      "type": "« {{name}} » : format non accepté (JPG, PNG ou WEBP).",
-      "size": "« {{name}} » dépasse {{max}}.",
-      "empty": "« {{name}} » est un fichier vide.",
-      "total": "La taille totale des images dépasse {{max}} (limite d'une requête vers le serveur)."
+      "type": "« {{name}} » n'est pas une photo. Choisissez un fichier JPG, PNG ou WebP.",
+      "heic": "« {{name}} » est une photo d'iPhone au format HEIC, que ce navigateur ne sait pas lire. Ajoutez-la depuis l'iPhone, ou enregistrez-la d'abord en JPG.",
+      "unreadable": "« {{name}} » n'a pas pu être ouverte : le fichier est peut-être abîmé. Choisissez une autre photo.",
+      "total_one": "{{count}} photo n'a pas été ajoutée ({{names}}) : un enregistrement accepte {{max}} de nouvelles photos. Enregistrez, puis ajoutez-la.",
+      "total_other": "{{count}} photos n'ont pas été ajoutées ({{names}}) : un enregistrement accepte {{max}} de nouvelles photos. Enregistrez, puis ajoutez-les."
     },
     "announcements": {
-      "pickedUp": "Image {{position}} saisie.",
-      "movedOver": "Image déplacée en position {{position}}.",
-      "dropped": "Image déposée en position {{position}}.",
+      "pickedUp": "Photo {{position}} saisie.",
+      "movedOver": "Photo en position {{position}}.",
+      "moved": "Photo déplacée en position {{position}}.",
       "cancelled": "Déplacement annulé."
     }
   },
-  "seo": {
-    "title": "Référencement (SEO)",
-    "description": "Contrôlez l'apparence de la page dans les moteurs de recherche et lors des partages.",
-    "slug": "Slug (URL)",
-    "slugCreateHint": "Laissez vide : le serveur le génère à partir du titre.",
-    "slugEditHint": "Laissez vide pour conserver le slug actuel.",
-    "metaTitle": "Meta title",
-    "metaTitleHint": "Titre affiché par les moteurs de recherche. Par défaut : le titre.",
-    "metaDescription": "Meta description",
-    "metaDescriptionHint": "Résumé affiché sous le titre dans les résultats de recherche.",
-    "tooLong": "Trop long : le texte sera tronqué ou refusé.",
-    "ogImage": "Image Open Graph",
-    "ogImageHint": "Image utilisée lors des partages. Si vous n'en choisissez pas, le serveur utilise {{fallback}}.",
-    "googlePreview": "Aperçu dans Google",
-    "socialPreview": "Aperçu du partage",
-    "simulation": "Simulation indicative : l'affichage réel dépend du moteur de recherche et du réseau social.",
-    "domainNotice": "Domaine indicatif. Définissez NEXT_PUBLIC_SITE_URL pour afficher le vrai domaine.",
-    "untitled": "Titre de la page",
-    "noDescription": "Ajoutez une meta description pour contrôler ce texte.",
-    "noImage": "Pas d'image"
-  },
   "editor": {
-    "label": "Éditeur de contenu",
     "toolbar": "Mise en forme du texte",
-    "paragraph": "Paragraphe",
-    "heading2": "Titre de niveau 2",
-    "heading3": "Titre de niveau 3",
+    "title": "Titre",
+    "subtitle": "Sous-titre",
     "bold": "Gras",
     "italic": "Italique",
-    "underline": "Souligné",
     "bulletList": "Liste à puces",
     "orderedList": "Liste numérotée",
     "quote": "Citation",
-    "link": "Lien",
-    "linkUrl": "Adresse du lien",
-    "linkPlaceholder": "https://exemple.com",
-    "applyLink": "Appliquer",
-    "removeLink": "Retirer le lien",
-    "invalidUrl": "Saisissez une adresse web valide (http ou https).",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "placeholder": "Rédigez le contenu de l'article…"
+    "placeholder": "Écrivez ici, ou collez un texte de Word ou de Google Docs.",
+    "notDownloaded": "L'éditeur de texte n'a pas pu se charger. Vérifiez votre connexion, puis rechargez la page.",
+    "link": {
+      "label": "Lien",
+      "selectFirst": "Sélectionnez d'abord, dans le texte, les mots qui porteront le lien.",
+      "address": "Page du site ou adresse",
+      "placeholder": "Nom d'une page, ou wildhaven.ma/…",
+      "pages": "Pages du site",
+      "invalid": "Choisissez une page dans la liste, ou écrivez une adresse complète, comme wildhaven.ma/treks.",
+      "apply": "Mettre le lien",
+      "remove": "Retirer le lien",
+      "kinds": {
+        "page": "Page du site",
+        "trek": "Trek",
+        "excursion": "Excursion",
+        "destination": "Destination",
+        "guide": "Guide de voyage"
+      },
+      "fixed": {
+        "home": "Accueil",
+        "treks": "Tous les treks",
+        "excursions": "Toutes les excursions",
+        "destinations": "Toutes les destinations",
+        "guides": "Tous les guides de voyage",
+        "reviews": "Avis des voyageurs",
+        "about": "Qui sommes-nous ?",
+        "book": "Page de réservation"
+      }
+    },
+    "table": {
+      "label": "Tableau, à faire défiler s'il est plus large que l'écran",
+      "add": "Tableau",
+      "edit": "Lignes et colonnes",
+      "columnTitle": "Titre",
+      "addRow": "Ajouter une ligne en dessous",
+      "addColumn": "Ajouter une colonne à droite",
+      "deleteRow": "Supprimer cette ligne",
+      "deleteColumn": "Supprimer cette colonne",
+      "delete": "Supprimer le tableau"
+    }
   },
   "rating": {
-    "label": "Note",
     "value": "{{value}} sur 5",
     "option_one": "{{count}} étoile sur 5",
     "option_other": "{{count}} étoiles sur 5"

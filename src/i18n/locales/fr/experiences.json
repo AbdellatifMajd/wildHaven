@@ -1,296 +1,370 @@
 {
   "title": "Expériences",
-  "description": "Excursions et circuits proposés sur le site.",
-  "addButton": "Nouvelle expérience",
+  "description": "Excursions et treks proposés sur le site.",
   "newTitle": "Nouvelle expérience",
-  "newDescription": "Renseignez les informations de l'excursion ou du circuit.",
-  "editTitle": "Modifier l'expérience",
-  "editDescription": "Mise à jour de « {{title}} ».",
-  "readOnlyNotice": "Lecture seule : seuls les administrateurs peuvent créer ou modifier des expériences.",
+  "newDescription": "Seul le nom est nécessaire pour enregistrer un brouillon. Rien n'apparaît sur le site avant la publication.",
   "types": {
     "EXCURSION": "Excursion",
-    "TOUR": "Circuit"
+    "TOUR": "Trek"
   },
   "status": {
-    "published": "Publiée",
     "draft": "Brouillon"
   },
-  "filters": {
-    "searchPlaceholder": "Rechercher par titre…",
+  "list": {
+    "add": "Nouvelle expérience",
+    "readOnly": "Lecture seule : seuls les administrateurs peuvent créer ou modifier des expériences.",
+    "search": "Rechercher par nom…",
     "type": "Type",
     "allTypes": "Tous les types",
-    "status": "Statut",
-    "allStatuses": "Tous les statuts"
-  },
-  "sort": {
-    "website": "Ordre du site",
-    "recent": "Plus récentes",
-    "oldest": "Plus anciennes",
-    "title": "Titre (A → Z)",
-    "priceAsc": "Prix croissant",
-    "priceDesc": "Prix décroissant"
-  },
-  "card": {
-    "from": "À partir de",
-    "noPrice": "Prix non renseigné",
-    "noImage": "Aucune image",
-    "photos_one": "{{count}} photo",
-    "photos_other": "{{count}} photos",
-    "actionsFor": "Actions pour {{title}}",
+    "state": "État",
+    "allStates": "Tous les états",
+    "draft": "Brouillons",
+    "online": "En ligne",
+    "sort": {
+      "website": "Ordre du site",
+      "recent": "Plus récentes",
+      "oldest": "Plus anciennes",
+      "name": "Nom (A → Z)"
+    },
+    "groups": {
+      "TOUR": "Treks",
+      "EXCURSION": "Excursions"
+    },
     "days_one": "{{count}} jour",
-    "days_other": "{{count}} jours"
-  },
-  "actions": {
-    "edit": "Modifier",
-    "publish": "Publier",
-    "unpublish": "Dépublier",
-    "delete": "Supprimer"
-  },
-  "empty": {
-    "title": "Aucune expérience",
-    "description": "Créez votre première excursion ou votre premier circuit.",
-    "readOnlyDescription": "Aucune expérience n'a encore été créée."
-  },
-  "delete": {
-    "title": "Supprimer « {{title}} » ?",
-    "description": "L'expérience sera supprimée définitivement et les avis liés deviendront des avis généraux. Les fichiers images restent sur le serveur.",
-    "inUse": "Impossible de supprimer cette expérience : elle a des réservations. Dépubliez-la plutôt."
-  },
-  "toasts": {
-    "created": "Expérience créée",
-    "updated": "Expérience mise à jour",
-    "deleted": "Expérience supprimée",
-    "published": "Expérience publiée",
-    "unpublished": "Expérience dépubliée",
-    "slugConflict": "Ce slug est déjà utilisé par une autre expérience."
-  },
-  "form": {
-    "sections": {
-      "general": "Informations générales",
-      "generalDescription": "Ce que les visiteurs liront en premier.",
-      "pricing": "Prix",
-      "pricingDescription": "Prix par personne en dirhams. Le site affiche le prix le plus bas : « à partir de ».",
-      "gallery": "Galerie d'images",
-      "galleryDescription": "Photos de l'expérience, dans l'ordre d'affichage.",
-      "cover": "Photo de couverture",
-      "coverDescription": "La première photo de la galerie : elle illustre les listes, la bannière de la page et, par défaut, les partages.",
-      "publication": "Publication",
-      "publicationDescription": "Une expérience non publiée reste invisible sur le site.",
-      "length": "Durée",
-      "lengthDescription": "Les circuits sont regroupés par durée sur le site.",
-      "program": "Programme",
-      "programDescription": "Affiché dans la fiche de l'expérience sur le site.",
-      "practical": "Infos pratiques",
-      "practicalDescription": "Niveau et point de départ affichés sur la fiche."
+    "days_other": "{{count}} jours",
+    "featured": "En avant sur l'accueil",
+    "missing": "Il manque pour publier : {{list}}.",
+    "incomplete": "Textes incomplets {{list}}.",
+    "needs": {
+      "title": "le nom en anglais",
+      "description": "la description en anglais",
+      "shortDescription": "une description en anglais plus longue",
+      "images": "une photo"
     },
-    "fields": {
-      "title": "Titre",
-      "titlePlaceholder": "Ex. Excursion Ouirgane – Imlil",
-      "type": "Type",
-      "typePlaceholder": "Choisir un type",
-      "description": "Description",
-      "descriptionPlaceholder": "Décrivez le programme, les points forts, le niveau…",
-      "priceFrom": "Prix à partir de (MAD)",
-      "priceFromHint": "Montant entier en dirhams. 0 : prix non renseigné.",
-      "published": "Publier sur le site",
-      "publishedHint": "La page devient visible dès l'enregistrement.",
-      "descriptionHint": "Résumé affiché sur la fiche du site.",
-      "pricing": "Prix par taille de groupe",
-      "pricingHint": "Une ligne par tranche (ex. 1 à 1 personne, 2 à 15 personnes). Laissez vide pour un prix unique.",
-      "tierFrom": "De (pers.)",
-      "tierTo": "À (pers.)",
-      "tierPrice": "Prix / pers. (MAD)",
-      "addTier": "Ajouter une tranche",
-      "removeTier": "Retirer la tranche {{index}}",
-      "priceFromDerived": "Prix « à partir de » (le plus bas des tranches) :",
-      "childrenDiscount": "Réduction enfants",
-      "childrenDiscountHint": "Affiche « Moins de 6 ans gratuit, 6 à 12 ans demi-tarif ».",
-      "days": "Nombre de jours",
-      "featured": "Mettre en avant",
-      "featuredHint": "Les deux premières excursions mises en avant apparaissent en grand sur l'accueil.",
-      "sortOrder": "Ordre d'affichage",
-      "sortOrderHint": "Les plus petits nombres apparaissent en premier sur le site.",
-      "level": "Niveau",
-      "startPoint": "Point de départ",
-      "startPointHint": "Affiché « Starts: … » sur le site.",
-      "startPointPlaceholder": "Ex. Ouirgane",
-      "formulas": "Formules au choix",
-      "formulasHint": "Une ligne par formule (ex. « 2-hour ride »). Le visiteur en choisit une et elle est jointe à sa demande. Vide : aucun choix.",
-      "itinerary": "Jour par jour",
-      "itineraryHint": "Une ligne par jour. Pour une sortie d'un jour : une ligne par étape, sous la forme « Titre : texte ».",
-      "included": "Ce qui est inclus",
-      "includedHint": "Une phrase, ou une ligne par élément.",
-      "extras": "En option",
-      "extrasHint": "Services proposés sur demande, un par ligne.",
-      "notIncluded": "Ce qui n'est pas inclus",
-      "notIncludedHint": "Un élément par ligne. Vide : le site affiche son texte habituel.",
-      "details": "Autres rubriques",
-      "detailsHint": "Une ligne vide sépare les rubriques. La première ligne est le titre ; les suivantes forment un paragraphe ou une liste.",
-      "imageAlt": "Texte alternatif de la première image",
-      "imageAltHint": "Décrit la photo pour les lecteurs d'écran.",
-      "imagePosition": "Point de cadrage",
-      "imagePositionHint": "Cliquez sur la photo entière : ce point reste visible quand elle est recadrée."
+    "actions": {
+      "label": "Actions pour {{name}}",
+      "edit": "Modifier",
+      "feature": "Mettre en avant",
+      "unfeature": "Ne plus mettre en avant",
+      "copy": "Dupliquer",
+      "delete": "Supprimer"
     },
-    "removedFilesNotice": "Les images retirées ne sont plus affichées, mais leurs fichiers restent sur le serveur.",
-    "ogFallback": "la première image de la galerie",
-    "focalPoint": {
-      "label": "Point de cadrage : {{x}} % horizontal, {{y}} % vertical. Flèches du clavier pour le déplacer.",
-      "card": "Aperçu dans les listes",
-      "banner": "Aperçu en bannière"
+    "questions": {
+      "publish": "Publier « {{name}} » ?",
+      "unpublish": "Retirer « {{name}} » du site ?",
+      "delete": "Supprimer « {{name}} » ?",
+      "notReady": "« {{name}} » n'est pas prête à être publiée",
+      "open": "Ouvrir la fiche"
     },
-    "submitCreate": "Créer l'expérience",
-    "submitEdit": "Enregistrer les modifications",
-    "translations": {
-      "notice": "Les autres onglets contiennent les textes anglais, la langue par défaut du site. Ici, leurs versions française (pages /fr) et espagnole (pages /es). Un champ vide affiche le texte anglais, rappelé en gris.",
-      "fr": "Français",
-      "frDescription": "Textes de la page de l'expérience sur /fr.",
-      "es": "Espagnol",
-      "esDescription": "Textes de la page de l'expérience sur /es.",
-      "lineByLineHint": "Une ligne pour chaque ligne du texte anglais, dans le même ordre."
+    "deleteNote": "Sa page et sa carte disparaissent. Les avis liés deviennent des avis généraux.",
+    "inUse": "Impossible de supprimer cette expérience : elle a des réservations, ou un avis écrit avec un lien personnel. Retirez-la plutôt du site.",
+    "copying": "Copie en cours…",
+    "empty": {
+      "title": "Aucune expérience",
+      "description": "Créez votre première excursion ou votre premier trek.",
+      "readOnly": "Aucune expérience n'a encore été créée."
     }
   },
-  "levels": {
-    "0": "Non affiché",
-    "1": "Facile",
-    "2": "Montées douces",
-    "3": "Vraie journée de montagne",
-    "4": "Exigeant"
+  "toasts": {
+    "updated": "Modifications publiées",
+    "deleted": "Expérience supprimée",
+    "published": "Expérience publiée",
+    "unpublished": "Expérience retirée du site",
+    "copied": "Copie enregistrée en brouillon",
+    "featured": "Elle passe en premier sur la page d'accueil",
+    "unfeatured": "Elle n'est plus mise en avant sur la page d'accueil",
+    "draftSaved": "Brouillon enregistré",
+    "notReady": "Complétez les champs signalés avant de publier."
   },
-  "viewOnSite": "Voir sur le site",
-  "map": {
-    "title": "Carte et itinéraire",
-    "description": "Lieux et tracés de la rubrique « Explore your journey », sous le programme. Le texte du programme reste dans l'onglet Programme.",
-    "recentre": "Recentrer",
-    "invalid": "La carte contient des erreurs.",
-    "problem": "Étape {{number}} : {{message}}",
-    "statuses": {
-      "DRAFT": "Brouillon",
-      "REVIEW": "À relire",
-      "VERIFIED": "Vérifiée"
+  "form": {
+    "nameFirst": "Donnez un nom à l'expérience pour l'enregistrer.",
+    "mapInvalid_one": "Parcours : {{count}} point à corriger.",
+    "mapInvalid_other": "Parcours : {{count}} points à corriger.",
+    "viewPage": "Voir la page",
+    "steps": {
+      "label": "Étapes de la fiche",
+      "essentials": "L'essentiel",
+      "route": "Le parcours",
+      "review": "Vérifier et publier"
     },
-    "roles": {
-      "start": "Départ",
-      "stop": "Étape",
-      "end": "Arrivée"
+    "state": {
+      "draft": "Brouillon",
+      "online": "En ligne",
+      "unsaved": "Modifications non enregistrées",
+      "saving": "Enregistrement…",
+      "saved": "Tout est enregistré"
     },
-    "modes": {
-      "car": "En voiture",
-      "walk": "À pied",
-      "horse": "À cheval"
+    "actions": {
+      "saveDraft": "Enregistrer le brouillon",
+      "continue": "Continuer",
+      "publish": "Publier",
+      "publishChanges": "Publier les modifications",
+      "publishAndLeave": "Publier et quitter",
+      "unpublish": "Retirer du site"
     },
-    "google": {
-      "title": "Carte Google My Maps",
-      "description": "Si un lien est rempli, le site affiche cette carte à la place de celle dessinée plus bas.",
-      "label": "Lien de la carte",
-      "hint": "Dans Google My Maps : Partager, puis copiez le lien. La carte doit être visible par tous. Vide : la carte ci-dessous est utilisée.",
-      "invalid": "Collez un lien Google My Maps (google.com/maps/d/…mid=…)."
-    },
-    "publication": {
-      "title": "Publication de la carte",
-      "description": "Indépendante de la publication de l'expérience.",
-      "status": "État",
-      "visible": "Afficher la carte sur le site",
-      "visibleHint": "Un brouillon n'est jamais affiché. Les visiteurs ne voient que les lieux et les tracés vérifiés."
-    },
-    "preview": {
-      "toggle": "Aperçu visiteur",
-      "summary": "Les visiteurs verront {{places}} lieu(x) et {{routes}} tracé(s).",
-      "illustrative": "La mention « Itinéraire indicatif » sera affichée : une partie du parcours n'est pas vérifiée."
-    },
-    "canvas": {
-      "hint": "Glissez un repère pour le déplacer. Cliquez sur la carte pour placer une étape qui n'a pas encore de position. Repère blanc ou tracé pâle : à vérifier.",
-      "basemap": "Le fond de carte est indisponible : les repères et les tracés restent modifiables.",
-      "map": "La carte ne peut pas s'afficher dans ce navigateur : saisissez les coordonnées et importez les tracés."
-    },
-    "stops": {
-      "title": "Étapes",
-      "description": "Dans l'ordre du parcours. Choisissez une étape pour la modifier.",
-      "unnamed": "Sans nom",
-      "day": "Jour {{day}}",
-      "placeVerified": "lieu vérifié",
-      "placeToCheck": "lieu à vérifier",
-      "placeMissing": "sans position",
-      "routeVerified": "tracé vérifié",
-      "routeToCheck": "tracé à vérifier",
-      "routeMissing": "sans tracé",
-      "moveUp": "Monter {{name}}",
-      "moveDown": "Descendre {{name}}",
-      "remove": "Supprimer {{name}}",
-      "add": "Ajouter une étape",
-      "addAfter": "Ajouter une étape après celle-ci"
-    },
-    "search": {
-      "label": "Chercher un lieu",
-      "hint": "Recherche OpenStreetMap (Nominatim), © contributeurs OpenStreetMap. Une recherche à la fois, sur demande.",
-      "placeholder": "Ex. Tizi Oussem",
-      "action": "Chercher",
-      "results": "Lieux trouvés",
-      "empty": "Aucun lieu trouvé. Placez le repère sur la carte ou saisissez ses coordonnées.",
-      "failed": "La recherche ne répond pas. Placez le repère sur la carte ou saisissez ses coordonnées."
+    "unreadable": {
+      "map": "La carte enregistrée n'a pas pu être lue. Elle reste en place tant que vous n'en créez pas une nouvelle.",
+      "translations": "Une partie des textes en français ou en espagnol n'a pas pu être lue. Elle reste en place tant que vous ne modifiez pas les textes dans ces langues."
     },
     "fields": {
-      "title": "Étape {{number}}",
-      "titleDescription": "Textes en anglais (EN), puis en français et en espagnol. Un champ vide affiche l'anglais.",
-      "language": "Langue des textes",
-      "name": "Nom du lieu",
+      "title": "Nom de l'expérience",
       "description": "Description",
-      "role": "Rôle",
-      "day": "Journée",
-      "altitude": "Altitude (m)",
-      "coordinates": "Coordonnées (latitude, longitude)",
-      "coordinatesHint": "Collez-les depuis Google Maps, par exemple.",
-      "coordinatesError": "Deux nombres attendus, ex. 31.13682, -7.92076.",
-      "verified": "Lieu vérifié",
-      "verifiedHint": "À cocher une fois la position contrôlée. Un lieu non vérifié reste dans la liste, sans repère.",
-      "photo": "Photo",
-      "photoHint": "Une photo de l'onglet Images.",
-      "noPhoto": "Aucune photo",
-      "photoNumber": "Photo {{number}}",
-      "otherPhoto": "Photo du site",
-      "source": "Source et notes",
-      "sourceHint": "Pour l'équipe : jamais affiché sur le site."
+      "photos": "Photos",
+      "level": "Difficulté",
+      "included": "Compris",
+      "notIncluded": "Non compris",
+      "highlights": "Points forts",
+      "guideTip": "Conseil du guide",
+      "destinations": "Destinations",
+      "faq": "Questions et réponses",
+      "details": "Autres rubriques",
+      "formulas": "Formules au choix",
+      "extras": "Options payantes",
+      "itinerary": "Programme",
+      "startPoint": "Rendez-vous",
+      "endPoint": "Fin du parcours",
+      "metaTitle": "Titre dans Google",
+      "metaDescription": "Texte dans Google"
     },
-    "leg": {
-      "title": "Trajet jusqu'à cette étape",
-      "description": "De « {{from}} » à « {{to}} ».",
-      "mode": "Moyen de transport",
-      "noRoute": "Aucun tracé : la carte ne relie pas les deux étapes.",
-      "points_one": "Tracé de {{count}} point.",
-      "points_other": "Tracé de {{count}} points.",
-      "import": "Importer un GPX ou un GeoJSON",
-      "importHint": "Le fichier peut couvrir toute la journée : seule la partie entre les deux étapes est gardée.",
-      "draw": "Dessiner le tracé",
-      "edit": "Modifier le tracé",
-      "finish": "Terminer le tracé",
-      "clear": "Effacer le tracé",
-      "editHint": "Cliquez sur la carte pour ajouter un point, glissez-le pour le déplacer, double-cliquez dessus pour le supprimer.",
-      "fileSource": "Fichier {{name}}",
-      "verified": "Tracé vérifié",
-      "verifiedHint": "À cocher si le tracé suit vraiment le chemin et correspond à l'activité. Sinon, il n'est pas affiché.",
-      "distanceKm": "Distance (km)",
-      "durationMin": "Durée (min)",
-      "ascentM": "Montée (m)",
-      "descentM": "Descente (m)"
+    "name": {
+      "placeholder": "Ex. : Lac Ifni en 3 jours",
+      "reuse": "Reprendre « {{name}} »",
+      "sameAddress": "L'adresse de la page ne change pas : {{path}}"
     },
-    "errors": {
-      "nameMissing": "le nom est obligatoire.",
-      "outside": "les coordonnées sont hors du Maroc (latitude puis longitude).",
-      "positionMissing": "un lieu vérifié doit avoir une position.",
-      "startFirst": "le départ doit être la première étape.",
-      "endLast": "l'arrivée doit être la dernière étape.",
-      "dayOrder": "les journées doivent se suivre.",
-      "dayTooLate": "cette journée dépasse la durée de l'expérience.",
-      "routeMissing": "un tracé vérifié doit contenir un tracé.",
-      "routeStraight": "un tracé vérifié ne peut pas être une ligne droite : suivez le chemin.",
-      "routeGap": "le tracé ne rejoint pas les deux étapes (2 km d'écart au maximum).",
-      "invalid": "une valeur est invalide."
+    "type": {
+      "label": "Que proposez-vous ?",
+      "EXCURSION": "Une excursion, sur une journée",
+      "TOUR": "Un trek, sur plusieurs jours"
     },
-    "fileErrors": {
-      "size": "Fichier trop lourd (10 Mo au maximum).",
-      "format": "Fichier illisible : un GPX ou un GeoJSON est attendu.",
-      "empty": "Ce fichier ne contient aucun tracé.",
-      "outside": "Ce tracé sort du Maroc, ou ses coordonnées sont inversées.",
-      "gap": "Ce tracé contient un saut de plus de 2 km : exportez un tracé continu."
+    "days": {
+      "label": "Nombre de jours",
+      "less": "Un jour de moins",
+      "more": "Un jour de plus",
+      "value_one": "{{count}} jour",
+      "value_other": "{{count}} jours",
+      "moved_one": "Le texte et les lieux du jour {{days}} sont maintenant à la fin du jour {{to}}.",
+      "moved_other": "Les textes et les lieux des jours {{days}} sont maintenant à la fin du jour {{to}}.",
+      "movedToOne_one": "Le texte et les lieux du jour {{days}} sont maintenant à la fin de la journée.",
+      "movedToOne_other": "Les textes et les lieux des jours {{days}} sont maintenant à la fin de la journée."
+    },
+    "hints": {
+      "description": "Affichée sous le titre et dans les listes. Le début sert aussi de texte dans Google.",
+      "notIncluded": "Si ce champ est vide, le site affiche : « {{usual}} »"
+    },
+    "photos": {
+      "hint": "La première est la photo principale.",
+      "description": "Description de la photo",
+      "descriptionIn": "Description de la photo {{language}}",
+      "frame": "Cadrer la photo principale",
+      "frameHint": "Le site montre cette photo en largeur. Si elle est haute ou carrée, ses bords sont coupés : choisissez sur la photo l'endroit qui doit rester visible.",
+      "suggest": "Proposer les descriptions"
+    },
+    "focalPoint": {
+      "label": "Endroit toujours visible : à {{x}} % de la gauche et {{y}} % du haut. Les flèches du clavier le déplacent.",
+      "result": "Sur le site"
+    },
+    "levels": {
+      "none": "Non précisée",
+      "0": "La page ne dit rien de la difficulté.",
+      "1": "2 à 4 heures de marche par jour, peu de montée, de bons chemins.",
+      "2": "4 à 6 heures de marche par jour, des montées régulières.",
+      "3": "5 à 7 heures de marche par jour, de longues montées, des sentiers parfois caillouteux.",
+      "4": "7 heures de marche ou plus, de forts dénivelés ou de l'altitude : il faut être bien entraîné."
+    },
+    "optional": {
+      "title": "Pour enrichir la page (facultatif)",
+      "highlights": "Ce que le voyageur retiendra, en quelques lignes.",
+      "guideTip": "Un conseil de votre guide, en une ou deux phrases.",
+      "destinations": "Les lieux où se passe cette expérience.",
+      "faq": "Ce que les voyageurs vous demandent souvent.",
+      "details": "Équipement, sécurité, conditions… Chaque rubrique a un titre et un texte.",
+      "formulas": "Des durées ou des variantes : le visiteur en choisit une quand il réserve.",
+      "extras": "Ce que le voyageur peut ajouter, avec un supplément."
+    },
+    "labels": {
+      "highlights": "Les points forts de cette expérience",
+      "guideTip": "Le conseil de votre guide",
+      "destinations": "Choisissez une ou plusieurs destinations",
+      "faq": "Les questions des voyageurs",
+      "details": "Vos rubriques, dans l'ordre de la page",
+      "formulas": "Vos formules, dans l'ordre de la page",
+      "extras": "Vos options payantes"
+    },
+    "suggestQuestions": "Proposer des questions",
+    "destinations": {
+      "none": "Aucune destination pour le moment.",
+      "create": "Créer une destination"
+    },
+    "sections": {
+      "number": "Rubrique {{number}}",
+      "add": "Ajouter une rubrique",
+      "title": "Titre",
+      "titlePlaceholder": "Ex. : Équipement",
+      "text": "Texte",
+      "textHint": "Un paragraphe, ou un élément par ligne pour une liste.",
+      "noText": "Sans texte, cette rubrique ne sera pas affichée.",
+      "noTitle": "Sans titre, la première ligne du texte sert de titre."
+    },
+    "choices": {
+      "hint": "Chaque ligne est une formule, la même dans les trois langues.",
+      "number": "Formule {{number}}",
+      "add": "Ajouter une formule",
+      "placeholder": "Ex. : Demi-journée"
+    },
+    "rows": {
+      "up": "Monter : {{name}}",
+      "down": "Descendre : {{name}}",
+      "remove": "Supprimer : {{name}}",
+      "moved": "{{name}} : maintenant en position {{number}}.",
+      "removed": "Ligne supprimée.",
+      "undo": "Annuler",
+      "full": "{{max}} au maximum."
+    },
+    "advanced": {
+      "title": "Options avancées",
+      "hint": "Adresse de la page, photo de partage, page d'accueil, prix internes."
+    },
+    "address": {
+      "label": "Adresse de la page",
+      "automatic": "Laissez vide : l'adresse est faite à partir du nom.",
+      "draft": "Elle suit le nom de l'expérience jusqu'à la première publication.",
+      "online": "Si vous la changez, l'ancienne adresse mènera automatiquement à la nouvelle.",
+      "willChange": "L'adresse passera de {{from}} à {{to}}. L'ancienne adresse mènera automatiquement à la nouvelle."
+    },
+    "sharePhoto": {
+      "label": "Photo de partage",
+      "hint": "Affichée quand la page est partagée, sur WhatsApp par exemple. Sans choix, c'est la première photo."
+    },
+    "featured": {
+      "label": "Mettre en avant sur l'accueil",
+      "hint": "Les expériences mises en avant passent en premier sur la page d'accueil.",
+      "others": "Déjà en avant : {{names}}.",
+      "noOther": "Aucune autre ne l'est pour le moment."
+    },
+    "place": {
+      "label": "Place dans les listes",
+      "TOUR": "{{place}} sur {{total}} parmi les treks.",
+      "EXCURSION": "{{place}} sur {{total}} parmi les excursions.",
+      "new": "Une nouvelle expérience prend la dernière place.",
+      "change": "L'ordre se change dans la liste des expériences"
+    },
+    "prices": {
+      "label": "Prix internes",
+      "hint": "Pour l'équipe : jamais affichés sur le site.",
+      "number": "Prix {{number}}",
+      "add": "Ajouter un prix par taille de groupe",
+      "minPeople": "De (personnes)",
+      "maxPeople": "À (personnes)",
+      "price": "Prix par personne (MAD)",
+      "unfinished": "Complétez les trois cases : sinon, cette ligne ne sera pas enregistrée.",
+      "single": "Prix unique par personne (MAD)",
+      "children": "Réduction enfants",
+      "childrenHint": "Moins de 6 ans gratuit, 6 à 12 ans demi-tarif."
+    }
+  },
+  "languages": {
+    "name": {
+      "en": "anglais",
+      "fr": "français",
+      "es": "espagnol"
+    },
+    "in": {
+      "en": "en anglais",
+      "fr": "en français",
+      "es": "en espagnol"
+    },
+    "version": {
+      "en": "Version anglaise",
+      "fr": "Version française",
+      "es": "Version espagnole"
+    }
+  },
+  "recap": {
+    "noType": "Type à choisir",
+    "excursion": "Excursion d'une journée",
+    "trek_one": "Trek de {{count}} jour",
+    "trek_other": "Trek de {{count}} jours",
+    "route": "de {{start}} à {{end}}",
+    "routeFromVowel": "d'{{start}} à {{end}}",
+    "start": "départ : {{start}}",
+    "photos_zero": "aucune photo",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos"
+  },
+  "review": {
+    "title": "Avant de publier",
+    "titleOnline": "Votre page",
+    "preview": "Aperçu de la page",
+    "previewHint": "Ce que verront vos visiteurs, avec vos modifications non enregistrées.",
+    "translations": "Autres langues",
+    "translationsHint": "Votre texte et ses traductions, côte à côte.",
+    "suggestTranslation": "Proposer la traduction",
+    "search": "Résultat Google",
+    "searchHint": "Fait à partir du nom et de la description. Vous pouvez écrire autre chose.",
+    "searchEmpty": "Le résultat apparaît dès que la page a un nom.",
+    "suggestSearch": "Proposer un titre et un texte"
+  },
+  "questions": {
+    "publish": {
+      "title": "Publier cette page ?",
+      "description": "Elle sera visible par tout le monde."
+    },
+    "unpublish": {
+      "title": "Retirer cette page du site ?",
+      "description": "Vos textes et vos photos sont conservés."
+    },
+    "address": {
+      "title": "Changer l'adresse de la page ?",
+      "change": "Changer l'adresse",
+      "keep": "Garder l'adresse actuelle"
+    }
+  },
+  "checks": {
+    "type": "Choisissez : une excursion d'une journée, ou un trek de plusieurs jours.",
+    "title": "Écrivez le nom en anglais : c'est la langue de référence du site.",
+    "description": "Écrivez la description en anglais : c'est la langue de référence du site.",
+    "shortDescription": "La description en anglais est trop courte : écrivez au moins une phrase.",
+    "images": "Ajoutez au moins une photo.",
+    "address": "Cette adresse mène à une autre page du site. Choisissez-en une autre.",
+    "sameName": "Le nom anglais est le même que le nom {{language}}. Est-ce voulu ?",
+    "programme": "Le programme de la journée n'a pas encore de texte.",
+    "days_one": "Il manque le texte du jour {{days}}.",
+    "days_other": "Il manque le texte des jours {{days}}.",
+    "included": "Dites ce qui est compris : c'est l'une des premières questions des voyageurs.",
+    "level": "Indiquez la difficulté : elle aide à choisir.",
+    "noPlace": "La page n'aura pas de carte : il faut deux lieux confirmés, ou un chemin.",
+    "unconfirmed_one": "{{count}} lieu n'est pas confirmé : il n'apparaîtra pas sur la carte.",
+    "unconfirmed_other": "{{count}} lieux ne sont pas confirmés : ils n'apparaîtront pas sur la carte.",
+    "hiddenMap": "La carte est masquée : les visiteurs ne la verront pas.",
+    "destination": "Aucune destination choisie : la page n'apparaîtra dans aucune destination.",
+    "alts_one": "{{count}} photo sans description en {{language}}.",
+    "alts_other": "{{count}} photos sans description en {{language}}.",
+    "sections": "La rubrique « {{title}} » n'a pas de texte en {{language}} : elle ne sera pas affichée.",
+    "answers": "La question {{number}} est incomplète en {{language}} : elle ne sera pas affichée.",
+    "prices": "Un prix interne est incomplet : il ne sera pas enregistré.",
+    "language_one": "{{version}} : {{count}} texte à écrire. En attendant, la page l'affiche en anglais et n'est pas proposée dans Google en {{language}}.",
+    "language_other": "{{version}} : {{count}} textes à écrire. En attendant, la page les affiche en anglais et n'est pas proposée dans Google en {{language}}.",
+    "translation_one": "{{version}} : {{count}} texte à écrire. En attendant, la page l'affiche en anglais.",
+    "translation_other": "{{version}} : {{count}} textes à écrire. En attendant, la page les affiche en anglais.",
+    "languageUntold_one": "{{version}} : {{count}} texte à écrire. En attendant, la page ne le montre pas et n'est pas proposée dans Google en {{language}}.",
+    "languageUntold_other": "{{version}} : {{count}} textes à écrire. En attendant, la page ne montre que ceux qui existent en anglais et n'est pas proposée dans Google en {{language}}.",
+    "translationUntold_one": "{{version}} : {{count}} texte à écrire. En attendant, la page ne le montre pas.",
+    "translationUntold_other": "{{version}} : {{count}} textes à écrire. En attendant, la page ne montre que ceux qui existent en anglais.",
+    "english_one": "{{version}} : {{count}} texte à écrire. En attendant, la page en anglais ne le montre pas.",
+    "english_other": "{{version}} : {{count}} textes à écrire. En attendant, la page en anglais ne les montre pas.",
+    "done": {
+      "type": "Type d'expérience",
+      "title": "Nom en anglais",
+      "description": "Description en anglais",
+      "images": "Photos",
+      "programme": "Programme de la journée",
+      "days": "Texte de chaque jour",
+      "included": "Ce qui est compris",
+      "level": "Difficulté",
+      "noPlace": "Carte du parcours",
+      "destination": "Destinations",
+      "alts": "Description des photos",
+      "translation": "{{version}}"
     }
   }
 }

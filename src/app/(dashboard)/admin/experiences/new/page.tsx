@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NewExperienceView } from "@/components/experiences/experience-form-views";
+import { NewExperienceView } from "@/components/experiences/form/experience-views";
 
 export const metadata: Metadata = { title: "New experience" };
 

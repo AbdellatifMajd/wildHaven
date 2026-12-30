@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/utils/cn";
 import { findNavItem } from "./nav-config";
 
 type Crumb = { label: string; href?: string };
@@ -25,7 +26,8 @@ export function Breadcrumbs() {
         {crumbs.map((crumb, index) => {
           const last = index === crumbs.length - 1;
           return (
-            <li key={crumb.label} className="flex min-w-0 items-center gap-1">
+            // There is no room for both on a phone, where the title just below says the second one.
+            <li key={crumb.label} className={cn("flex min-w-0 items-center gap-1", index > 0 && "max-sm:sr-only")}>
               {index > 0 && (
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               )}

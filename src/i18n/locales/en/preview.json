@@ -1,0 +1,37 @@
+{
+  "label": "Page preview",
+  "hint": "The page as visitors will see it. Here, its links lead nowhere.",
+  "open": "See the preview",
+  "fullScreen": "Full screen",
+  "close": "Close the preview",
+  "device": "Screen size",
+  "devices": {
+    "phone": "Phone",
+    "computer": "Computer"
+  },
+  "language": "Page language",
+  "frame": {
+    "phone": "The page on a phone",
+    "computer": "The page on a computer"
+  },
+  "progress": {
+    "none": {
+      "fr": "In French: not translated yet.",
+      "en": "In English: not translated yet.",
+      "es": "In Spanish: not translated yet."
+    },
+    "partial": {
+      "fr": "In French: some texts are still missing.",
+      "en": "In English: some texts are still missing.",
+      "es": "In Spanish: some texts are still missing."
+    }
+  },
+  "empty": {
+    "title": "Nothing to show yet",
+    "description": "The preview appears as soon as the page has a name."
+  },
+  "late": {
+    "title": "The preview does not appear",
+    "description": "Check your connection, then try again."
+  }
+}

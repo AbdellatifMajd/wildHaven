@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NewBlogView } from "@/components/blogs/blog-form-views";
+import { NewGuideView } from "@/components/blogs/guide-views";
 
-export const metadata: Metadata = { title: "New article" };
+export const metadata: Metadata = { title: "New travel guide" };
 
 // Rendered in the browser below the admin layout (see src/app/(dashboard)/admin/layout.tsx).
 export const instant = false;
 
-export default function NewBlogPage() {
-  return <NewBlogView />;
+export default function NewGuidePage() {
+  return <NewGuideView />;
 }

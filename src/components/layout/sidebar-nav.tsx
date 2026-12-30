@@ -8,6 +8,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { usePermissions } from "@/hooks/use-permissions";
 import { cn } from "@/utils/cn";
 import { isActivePath, NAV_GROUPS, type NavItem } from "./nav-config";
+import { useWaiting } from "./use-waiting";
+import { WaitingCount } from "./waiting-count";
 
 type SidebarNavProps = {
   /** Icon-only rail: labels become tooltips (and stay available to screen readers). */
@@ -42,7 +44,7 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
               <p
                 id={labelId}
                 className={cn(
-                  "flex h-7 items-center px-2 text-xs font-medium whitespace-nowrap text-muted-foreground transition-opacity duration-150",
+                  "flex h-7 items-center px-2 text-xs font-medium whitespace-nowrap text-foreground-secondary transition-opacity duration-150",
                   collapsed && "opacity-0",
                 )}
               >
@@ -77,7 +79,9 @@ type NavLinkProps = {
 
 function NavLink({ item, active, collapsed, onNavigate }: NavLinkProps) {
   const { t } = useTranslation();
-  const label = t(`nav.items.${item.key}`);
+  const { counts, textOf } = useWaiting();
+  const name = t(`nav.items.${item.key}`);
+  const waiting = item.waiting && textOf(item.waiting);
   const Icon = item.icon;
 
   const link = (
@@ -86,7 +90,7 @@ function NavLink({ item, active, collapsed, onNavigate }: NavLinkProps) {
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex h-8 items-center gap-2.5 rounded-md px-2 text-13 font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40",
+        "group relative flex h-8 items-center gap-2.5 rounded-md px-2 text-13 font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 touch:min-h-11",
         active
           ? "bg-selected text-foreground"
           : "text-foreground-secondary hover:bg-accent hover:text-foreground",
@@ -99,7 +103,16 @@ function NavLink({ item, active, collapsed, onNavigate }: NavLinkProps) {
         )}
         aria-hidden="true"
       />
-      <span className={cn("truncate", collapsed && "sr-only")}>{label}</span>
+      <span className={cn("truncate", collapsed && "sr-only")}>{name}</span>
+      {item.waiting && waiting && (
+        <>
+          <WaitingCount
+            count={counts[item.waiting]}
+            className={collapsed ? "absolute -top-1 -right-1 min-w-4 leading-4" : "ml-auto"}
+          />
+          <span className="sr-only">{waiting}</span>
+        </>
+      )}
     </Link>
   );
 
@@ -107,7 +120,7 @@ function NavLink({ item, active, collapsed, onNavigate }: NavLinkProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
+      <TooltipContent side="right">{waiting ? `${name} · ${waiting}` : name}</TooltipContent>
     </Tooltip>
   );
 }

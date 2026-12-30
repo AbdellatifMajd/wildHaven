@@ -5,11 +5,13 @@ import {
   setWorkerUrl,
   type GeoJSONSource,
   type LineLayerSpecification,
+  type Marker,
   type RasterSourceSpecification,
   type StyleSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { TRAVEL_MODES, type TravelMode } from "@/modules/experiences/map.schema";
+import { MAP_STYLE_URL } from "@/lib/map-style";
+import { TRAVEL_MODES, type TravelMode } from "@/modules/experiences/map-kinds";
 import { boundsOf, type LngLat } from "@/utils/geo";
 
 /**
@@ -21,14 +23,8 @@ import { boundsOf, type LngLat } from "@/utils/geo";
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
 /**
- * Background map: OpenStreetMap vector tiles served by OpenFreeMap (free, no key, no quota,
- * no guarantee either). NEXT_PUBLIC_MAP_STYLE_URL switches to any other MapLibre style.
- */
-const STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty";
-
-/**
  * Satellite view of the trip pages: Sentinel-2 cloudless 2016 by EOX, the edition under CC BY 4.0
- * (the later ones are not for commercial use). The names and roads of STYLE_URL go over it.
+ * (the later ones are not for commercial use). The names and roads of MAP_STYLE_URL go over it.
  */
 const SATELLITE = "satellite";
 const SATELLITE_SOURCE: RasterSourceSpecification = {
@@ -124,13 +120,17 @@ function addRouteLayers(map: MapLibreMap) {
 type Style = StyleSpecification;
 type Layer = Style["layers"][number];
 
+/** MapLibre refuses a layer whose icon is `undefined`: the key itself has to go. */
+const withoutIcons = (layout: object) =>
+  Object.fromEntries(Object.entries(layout).filter(([key]) => !key.startsWith("icon-")));
+
 /** Names in white with a dark edge, readable on the satellite view; no icons. */
 const toSatelliteName = (layer: Layer): Layer[] =>
   layer.type === "symbol" && layer.layout?.["text-field"]
     ? [
         {
           ...layer,
-          layout: { ...layer.layout, "icon-image": undefined },
+          layout: withoutIcons(layer.layout),
           paint: { "text-color": "#fff", "text-halo-color": "rgba(0,0,0,.75)", "text-halo-width": 1.4 },
         },
       ]
@@ -177,6 +177,13 @@ type BaseMapOptions = {
   onBasemapMissing: () => void;
 };
 
+/** The credits are open at first, as their authors ask, then folded: on a phone they cover a third of the map. */
+const CREDITS_SHOWN = 6000;
+
+/** What the map does by itself when it is moved. */
+const foldCredits = (map: MapLibreMap) =>
+  map.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+
 /**
  * Creates the map on its own background, then downloads the names and roads over it. Throws when
  * the browser has no WebGL. `ready` resolves once routes can be drawn.
@@ -202,11 +209,13 @@ export function createBaseMap(container: HTMLElement, options: BaseMapOptions) {
   map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
   map.addControl(new FullscreenControl({ container: frame }), "bottom-right");
   watchBasemap(map, !isTool, onBasemapMissing);
+  const credits = setTimeout(() => foldCredits(map), CREDITS_SHOWN);
+  map.once("remove", () => clearTimeout(credits));
 
   const ready = new Promise<void>((resolve) => {
     map.once("load", () => {
       addRouteLayers(map);
-      map.setStyle(STYLE_URL, { transformStyle: withRoutes });
+      map.setStyle(MAP_STYLE_URL, { transformStyle: withRoutes });
       resolve();
     });
   });
@@ -220,4 +229,31 @@ export function drawRoutes(map: MapLibreMap, routes: readonly MapRoute[]) {
 /** Shows every point (nothing to do without points). */
 export function fitPoints(map: MapLibreMap, points: readonly LngLat[]) {
   if (points.length > 0) map.fitBounds(boundsOf(points), FIT);
+}
+
+/**
+ * The Tab key stops at the pins in sight only: the browser would scroll the page to the place of
+ * another one, beside the map. Returns what stops it.
+ */
+export function watchPins(map: MapLibreMap, markers: readonly Marker[]) {
+  const { top, right, bottom, left } = FIT.padding;
+  const update = () => {
+    const { clientWidth, clientHeight } = map.getContainer();
+    for (const marker of markers) {
+      const { x, y } = map.project(marker.getLngLat());
+      // One pixel more on each side: `fitPoints` puts the outermost pins on this very edge.
+      const isInSight = x > left - 1 && x < clientWidth - right + 1 && y > top - 1 && y < clientHeight - bottom + 1;
+      marker.getElement().tabIndex = isInSight ? 0 : -1;
+    }
+  };
+  for (const marker of markers) {
+    const pin = marker.getElement();
+    // The open credits may cover it.
+    pin.addEventListener("focus", () => pin.matches(":focus-visible") && foldCredits(map));
+  }
+  update();
+  map.on("moveend", update);
+  return () => {
+    map.off("moveend", update);
+  };
 }

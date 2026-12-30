@@ -31,7 +31,8 @@ export function LanguageSwitcher() {
           variant="ghost"
           size="sm"
           className="gap-1 px-2 text-foreground data-[state=open]:bg-accent"
-          aria-label={`${t("language.label")} (${t(`language.${current}`)})`}
+          // The letters shown come first: they are what is said to a computer to click the button.
+          aria-label={`${current.toUpperCase()}, ${t("language.label")} (${t(`language.${current}`)})`}
         >
           <span className="uppercase">{current}</span>
           <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />

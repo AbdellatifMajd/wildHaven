@@ -1,234 +1,117 @@
 "use client";
 
-import { useMemo } from "react";
-import { CalendarCheck, CircleCheck, CircleX, Eye } from "lucide-react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
+import { CalendarCheck, FileDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { DataTable, type Column } from "@/components/shared/data-table";
+import { ConfirmDeleteDialog } from "@/components/shared/confirm-dialog";
+import { CreateButton } from "@/components/shared/create-button";
 import { FilterSelect } from "@/components/shared/filter-select";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
-import { RowActions, type RowAction } from "@/components/shared/row-actions";
 import { SearchInput } from "@/components/shared/search-input";
 import { TableSkeleton } from "@/components/shared/skeletons";
 import { CollectionState, EmptyState } from "@/components/shared/states";
-import { BOOKING_TONES, StatusBadge } from "@/components/shared/status-badge";
-import { useDialogTarget } from "@/hooks/use-dialog-target";
-import { useErrorMessage } from "@/hooks/use-error-message";
-import { useFormatters } from "@/hooks/use-formatters";
+import { Button } from "@/components/ui/button";
+import { useFilterInAddress, useOpenedInAddress } from "@/hooks/use-address";
 import { ALL, compareText, TABLE_PAGE_SIZES, useListControls } from "@/hooks/use-list-controls";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { useWritingLocale } from "@/hooks/use-writing-locale";
 import { bookingStatuses } from "@/modules/bookings/booking.schema";
-import { useGetBookingsQuery, useUpdateBookingStatusMutation } from "@/store/api/bookings-api";
-import type { BookingDTO } from "@/types/entities";
+import { useGetBookingsQuery } from "@/store/api/bookings-api";
+import { AddBookingDialog } from "./add-booking-dialog";
+import { BookingCards } from "./booking-cards";
 import { BookingDetailsDialog } from "./booking-details-dialog";
-import {
-  bookingListConfig,
-  canCancel,
-  canConfirm,
-  participantCount,
-  type BookingFilters,
-  type BookingSortKey,
-} from "./list-config";
-import { ParticipantsSummary } from "./participants-summary";
+import { BookingTable } from "./booking-table";
+import { bookingListConfig, canCancel, matchesFilters } from "./list-config";
+import { StatusDialog } from "./status-dialog";
+import { useBookingActions } from "./use-booking-actions";
+import { useBookingExport } from "./use-booking-export";
 
-type StatusChange = { booking: BookingDTO; status: "CONFIRMED" | "CANCELLED" };
-
-/**
- * Bookings are consulted and confirmed or cancelled here. No manual creation,
- * deletion or editing of customer data, by design.
- */
+/** Requests of the site and bookings taken by the team: answered, confirmed, cancelled or deleted here. */
 export function BookingsView() {
   const { t } = useTranslation("bookings");
-  const { t: tc } = useTranslation();
-  const { t: tExperiences } = useTranslation("experiences");
-  const format = useFormatters();
-  const errorMessage = useErrorMessage();
-
+  const isWide = useMediaQuery("(min-width: 768px)");
   const { data, isLoading, isError, refetch } = useGetBookingsQuery();
-  const list = useListControls(data, bookingListConfig);
-  const details = useDialogTarget<BookingDTO>();
-  const statusChange = useDialogTarget<StatusChange>();
-  const [updateStatus, { isLoading: isUpdating }] = useUpdateBookingStatusMutation();
+  const [statusInAddress, setStatus] = useFilterInAddress("status");
+  const [tripInAddress, setTrip] = useFilterInAddress("trip");
+  const opened = useOpenedInAddress("booking");
+  const [isAdding, setIsAdding] = useState(false);
+  const { change, deletion, statusActions, rowActions } = useBookingActions();
+  const exportBookings = useBookingExport();
+  const [writing] = useWritingLocale();
 
-  // The details dialog follows the cached list, so a status change shows up immediately.
-  const detailsBooking = data?.find((item) => item.id === details.target?.id) ?? details.target;
+  const trips = useMemo(() => {
+    const titles = new Map(data?.map(({ experienceId, experience }) => [experienceId, experience.names[writing].title]));
+    return [...titles].map(([value, label]) => ({ value, label })).sort((a, b) => compareText(a.label, b.label));
+  }, [data, writing]);
+  const status = bookingStatuses.find((item) => item === statusInAddress) ?? ALL;
+  const trip = trips.find(({ value }) => value === tripInAddress)?.value ?? ALL;
+  const matching = useMemo(
+    () => data?.filter((booking) => matchesFilters(booking, { status, trip })),
+    [data, status, trip],
+  );
+  const list = useListControls(matching, bookingListConfig);
 
-  const experienceOptions = useMemo(() => {
-    const titles = new Map<string, string>();
-    for (const booking of data ?? []) titles.set(booking.experienceId, booking.experience.title);
-    return [...titles]
-      .sort((a, b) => compareText(a[1], b[1]))
-      .map(([value, label]) => ({ value, label }));
-  }, [data]);
+  // Kept while its window closes.
+  const booking = data?.find(({ id }) => id === opened.id);
+  const [shown, setShown] = useState(booking);
+  if (booking && booking !== shown) setShown(booking);
 
-  const requestStatus = (booking: BookingDTO, status: StatusChange["status"]) =>
-    statusChange.show({ booking, status });
-
-  const applyStatus = async () => {
-    const target = statusChange.target;
-    if (!target) return;
-    try {
-      await updateStatus({ id: target.booking.id, status: target.status }).unwrap();
-      toast.success(t(target.status === "CONFIRMED" ? "toasts.confirmed" : "toasts.cancelled"));
-      statusChange.close();
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
+  const filterBy = (set: (value: string | null) => void) => (value: string) => {
+    set(value === ALL ? null : value);
+    list.setPage(1);
   };
-
-  const actionsFor = (booking: BookingDTO): RowAction[] => [
-    { key: "view", label: t("actions.view"), icon: Eye, onSelect: () => details.show(booking) },
-    ...(canConfirm(booking)
-      ? [
-          {
-            key: "confirm",
-            label: t("actions.confirm"),
-            icon: CircleCheck,
-            onSelect: () => requestStatus(booking, "CONFIRMED"),
-          },
-        ]
-      : []),
-    ...(canCancel(booking)
-      ? [
-          {
-            key: "cancel",
-            label: t("actions.cancel"),
-            icon: CircleX,
-            destructive: true,
-            separated: true,
-            onSelect: () => requestStatus(booking, "CANCELLED"),
-          },
-        ]
-      : []),
-  ];
-
-  const columns: Column<BookingDTO, BookingSortKey>[] = [
-    {
-      id: "reference",
-      header: t("columns.reference"),
-      sortKey: "reference",
-      cell: (booking) => (
-        <button
-          type="button"
-          onClick={() => details.show(booking)}
-          className="rounded-sm text-xs font-medium whitespace-nowrap tabular-nums underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          {booking.reference}
-        </button>
-      ),
-    },
-    {
-      id: "client",
-      header: t("columns.client"),
-      sortKey: "client",
-      cell: (booking) => (
-        <div className="max-w-56 min-w-0">
-          <p className="truncate font-medium">{booking.fullName}</p>
-          <p className="truncate text-xs text-muted-foreground">{booking.email}</p>
-        </div>
-      ),
-    },
-    {
-      id: "experience",
-      header: t("columns.experience"),
-      className: "hidden md:table-cell",
-      cell: (booking) => (
-        <div className="max-w-60 min-w-0">
-          <p className="truncate">{booking.experience.title}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {booking.formula ?? tExperiences(`types.${booking.experience.type}`)}
-          </p>
-        </div>
-      ),
-    },
-    {
-      id: "date",
-      header: t("columns.date"),
-      sortKey: "date",
-      cell: (booking) => (
-        <span className="whitespace-nowrap tabular-nums">{format.calendarDate(booking.date)}</span>
-      ),
-    },
-    {
-      id: "participants",
-      header: t("columns.participants"),
-      sortKey: "participants",
-      className: "hidden sm:table-cell",
-      cell: (booking) => (
-        <span>
-          <span className="font-medium tabular-nums">{participantCount(booking)}</span>
-          <span className="block text-xs text-muted-foreground">
-            <ParticipantsSummary booking={booking} />
-          </span>
-        </span>
-      ),
-    },
-    {
-      id: "status",
-      header: t("columns.status"),
-      cell: (booking) => (
-        <StatusBadge tone={BOOKING_TONES[booking.status]}>{t(`status.${booking.status}`)}</StatusBadge>
-      ),
-    },
-    {
-      id: "createdAt",
-      header: t("columns.createdAt"),
-      sortKey: "createdAt",
-      className: "hidden lg:table-cell",
-      cell: (booking) => (
-        <span className="whitespace-nowrap text-muted-foreground tabular-nums">
-          {format.date(booking.createdAt)}
-        </span>
-      ),
-    },
-    {
-      id: "actions",
-      header: tc("table.actions"),
-      hideHeader: true,
-      className: "w-10 text-right",
-      cell: (booking) => (
-        <RowActions
-          label={t("actions.actionsFor", { reference: booking.reference })}
-          actions={actionsFor(booking)}
-        />
-      ),
-    },
-  ];
-
-  const pendingChange = statusChange.target;
+  const resetFilters = () => {
+    setStatus(null);
+    setTrip(null);
+    list.resetFilters();
+  };
+  const listProps = {
+    bookings: list.pageItems,
+    onOpen: opened.open,
+    actionsFor: (item: (typeof list.pageItems)[number]) => rowActions(item, opened.open),
+  };
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={
+          <>
+            <Button variant="outline" disabled={list.filteredCount === 0} onClick={() => exportBookings(list.matches)}>
+              <FileDown aria-hidden="true" />
+              <span className="max-sm:sr-only">{t("export.action")}</span>
+            </Button>
+            <CreateButton label={t("add.title")} onClick={() => setIsAdding(true)} />
+          </>
+        }
+      />
 
       <ListToolbar
-        isFiltered={list.isFiltered}
-        onReset={list.resetFilters}
+        isFiltered={list.isFiltered || status !== ALL || trip !== ALL}
+        onReset={resetFilters}
         search={
-          <SearchInput
-            value={list.query}
-            onChange={list.setQuery}
-            placeholder={t("filters.searchPlaceholder")}
-          />
+          <SearchInput value={list.query} onChange={list.setQuery} placeholder={t("filters.searchPlaceholder")} />
         }
         filters={
           <>
-            <FilterSelect<BookingFilters["status"]>
+            <FilterSelect
               label={t("filters.status")}
-              value={list.filters.status}
-              onValueChange={(value) => list.setFilter("status", value)}
+              value={status}
+              onValueChange={filterBy(setStatus)}
               options={[
                 { value: ALL, label: t("filters.allStatuses") },
-                ...bookingStatuses.map((status) => ({ value: status, label: t(`status.${status}`) })),
+                ...bookingStatuses.map((value) => ({ value, label: t(`status.${value}`) })),
               ]}
             />
             <FilterSelect
+              className="max-sm:basis-full"
               label={t("filters.experience")}
-              value={list.filters.experience}
-              onValueChange={(value) => list.setFilter("experience", value)}
-              options={[{ value: ALL, label: t("filters.allExperiences") }, ...experienceOptions]}
+              value={trip}
+              onValueChange={filterBy(setTrip)}
+              options={[{ value: ALL, label: t("filters.allExperiences") }, ...trips]}
             />
           </>
         }
@@ -238,58 +121,60 @@ export function BookingsView() {
         isLoading={isLoading}
         isError={isError}
         onRetry={() => void refetch()}
-        totalCount={list.totalCount}
+        totalCount={data?.length ?? 0}
         filteredCount={list.filteredCount}
-        onResetFilters={list.resetFilters}
-        skeleton={<TableSkeleton columns={6} />}
-        empty={
-          <EmptyState icon={CalendarCheck} title={t("empty.title")} description={t("empty.description")} />
-        }
+        onResetFilters={resetFilters}
+        skeleton={<TableSkeleton columns={isWide ? 6 : 2} />}
+        empty={<EmptyState icon={CalendarCheck} title={t("empty.title")} description={t("empty.description")} />}
       >
-        <DataTable
-          caption={t("title")}
-          columns={columns}
-          rows={list.pageItems}
-          getRowId={(booking) => booking.id}
-          sort={list.sort}
-          onSort={list.toggleSort}
-        />
+        {isWide ? (
+          <BookingTable {...listProps} sort={list.sort} onSort={list.toggleSort} />
+        ) : (
+          <BookingCards {...listProps} />
+        )}
         <Pagination
           page={list.page}
           pageCount={list.pageCount}
           pageSize={list.pageSize}
           pageSizeOptions={TABLE_PAGE_SIZES}
           itemCount={list.filteredCount}
-          totalCount={list.totalCount}
+          totalCount={data?.length ?? 0}
           onPageChange={list.setPage}
           onPageSizeChange={list.setPageSize}
         />
       </CollectionState>
 
-      <BookingDetailsDialog
-        booking={detailsBooking}
-        open={details.open}
-        onOpenChange={details.onOpenChange}
-        onConfirm={(booking) => requestStatus(booking, "CONFIRMED")}
-        onCancel={(booking) => requestStatus(booking, "CANCELLED")}
+      {shown && (
+        <BookingDetailsDialog
+          key={shown.id}
+          booking={shown}
+          open={!!booking}
+          onClose={opened.close}
+          actions={statusActions(shown)}
+        />
+      )}
+      <StatusDialog change={change.target} open={change.open} onClose={change.close} />
+      <ConfirmDeleteDialog
+        open={deletion.open}
+        onOpenChange={deletion.onOpenChange}
+        title={t("delete.title", { reference: deletion.target?.reference ?? "" })}
+        description={
+          deletion.target && (
+            <>
+              {t("delete.description", { name: deletion.target.fullName })} {canCancel(deletion.target) && t("delete.keep")}
+            </>
+          )
+        }
+        onConfirm={() => void deletion.confirm()}
+        isLoading={deletion.isLoading}
       />
-
-      <ConfirmDialog
-        open={statusChange.open}
-        onOpenChange={statusChange.onOpenChange}
-        tone={pendingChange?.status === "CANCELLED" ? "destructive" : "default"}
-        title={t(pendingChange?.status === "CANCELLED" ? "cancelDialog.title" : "confirmDialog.title", {
-          reference: pendingChange?.booking.reference ?? "",
-        })}
-        description={t(
-          pendingChange?.status === "CANCELLED" ? "cancelDialog.description" : "confirmDialog.description",
-        )}
-        confirmLabel={t(
-          pendingChange?.status === "CANCELLED" ? "cancelDialog.action" : "confirmDialog.action",
-        )}
-        cancelLabel={pendingChange?.status === "CANCELLED" ? t("cancelDialog.keep") : undefined}
-        onConfirm={() => void applyStatus()}
-        isLoading={isUpdating}
+      <AddBookingDialog
+        open={isAdding}
+        onClose={() => setIsAdding(false)}
+        onAdded={(id) => {
+          setIsAdding(false);
+          opened.open(id);
+        }}
       />
     </>
   );

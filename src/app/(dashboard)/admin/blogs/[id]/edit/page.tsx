@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { EditBlogView } from "@/components/blogs/blog-form-views";
+import { EditGuideView } from "@/components/blogs/guide-views";
 
-export const metadata: Metadata = { title: "Edit article" };
+export const metadata: Metadata = { title: "Edit travel guide" };
 
-// Rendered in the browser below the admin layout; the id is read with useParams.
+// Rendered in the browser below the admin layout (see src/app/(dashboard)/admin/layout.tsx).
 export const instant = false;
 
-export default function EditBlogPage() {
-  return <EditBlogView />;
+/** The id is read in the browser (`useParams`): the page itself is the same for every guide. */
+export default function EditGuidePage() {
+  return <EditGuideView />;
 }

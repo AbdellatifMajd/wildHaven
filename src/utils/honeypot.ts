@@ -1,5 +1,2 @@
-/**
- * Hidden field of the public booking form. People never see it; simple bots fill
- * every input. Shared by the form and src/lib/public-form.ts.
- */
+/** Hidden field of the public forms: people never see it, and simple robots fill every field. */
 export const HONEYPOT_FIELD = "wh_extra";

@@ -1,0 +1,119 @@
+{
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "es": "Español"
+  },
+  "writing": {
+    "label": "Je rédige en",
+    "toWrite": "{{count}} à écrire",
+    "missing_one": "{{count}} texte à écrire",
+    "missing_other": "{{count}} textes à écrire"
+  },
+  "text": {
+    "tooLong": "Texte trop long : {{max}} caractères au maximum.",
+    "onePerLine": "Un élément par ligne.",
+    "lineError": "Ligne {{number}} : {{message}}",
+    "day": "Jour {{number}}"
+  },
+  "faq": {
+    "question": "Question",
+    "answer": "Réponse",
+    "number": "Question {{number}}",
+    "add": "Ajouter une question",
+    "full": "{{max}} questions au maximum.",
+    "remove": "Supprimer la question {{number}}",
+    "moveUp": "Monter la question {{number}}",
+    "moveDown": "Descendre la question {{number}}",
+    "moved": "Question déplacée en position {{number}}.",
+    "removed": "Question supprimée.",
+    "undo": "Annuler",
+    "noAnswer": "Sans réponse, cette question ne sera pas affichée sur le site.",
+    "noQuestion": "Sans question, cette réponse ne sera pas affichée sur le site."
+  },
+  "steps": {
+    "position": "Étape {{number}} sur {{total}}",
+    "previous": "Étape précédente : {{label}}",
+    "next": "Étape suivante : {{label}}",
+    "problems_one": "{{count}} champ à corriger",
+    "problems_other": "{{count}} champs à corriger"
+  },
+  "checks": {
+    "needed": "Indispensable pour publier",
+    "ready": "Tout est prêt.",
+    "missing_one": "Il manque {{count}} élément.",
+    "missing_other": "Il manque {{count}} éléments.",
+    "advice": "Conseils",
+    "adviceHint": "Facultatif : rien de tout cela n'empêche de publier.",
+    "toDo": "À compléter",
+    "done": "Fait",
+    "open": "Ouvrir",
+    "doneAdvice_one": "{{count}} conseil déjà suivi",
+    "doneAdvice_other": "{{count}} conseils déjà suivis"
+  },
+  "publishing": {
+    "unsaved": "Modifications non enregistrées",
+    "saving": "Enregistrement…",
+    "saved": "Tout est enregistré",
+    "saveDraft": "Enregistrer le brouillon",
+    "publish": "Publier",
+    "publishChanges": "Publier les modifications",
+    "publishAndLeave": "Publier et quitter",
+    "unpublish": "Retirer du site",
+    "online": "En ligne",
+    "draft": "Brouillon"
+  },
+  "leave": {
+    "title": "Vous avez des modifications non enregistrées.",
+    "description": "Que voulez-vous en faire avant de quitter cette page ?",
+    "stay": "Rester",
+    "discard": "Quitter sans enregistrer",
+    "save": "Enregistrer et quitter"
+  },
+  "copy": {
+    "title": "Votre saisie du {{date}} a été conservée.",
+    "description": "Elle n'avait pas été enregistrée. Les photos sont à ajouter de nouveau.",
+    "old": "La fiche a changé depuis : seul ce que vous aviez écrit y sera remis.",
+    "restore": "La reprendre",
+    "forget": "L'ignorer"
+  },
+  "newer": {
+    "action": "Mettre à jour en gardant ma saisie",
+    "done": "La fiche est à jour, avec ce que vous aviez écrit. Vérifiez-la, puis enregistrez.",
+    "clashes": "Également modifié ailleurs : {{list}}. C'est votre version qui est affichée.",
+    "other": "d'autres informations"
+  },
+  "translations": {
+    "sourceText": {
+      "en": "le texte anglais",
+      "fr": "le texte français",
+      "es": "le texte espagnol"
+    },
+    "toWrite": "À écrire",
+    "toComplete": "À compléter",
+    "toCheck": "À relire : {{text}} a changé",
+    "read": "Marquer comme relu",
+    "toRead": "Traductions à relire : {{list}}.",
+    "done": "Traduit",
+    "complete": "Tout est traduit.",
+    "toCheckCount_one": "{{count}} à relire",
+    "toCheckCount_other": "{{count}} à relire",
+    "help": "En gris : {{text}}. Dans le cadre : sa traduction.",
+    "copy": "Reprendre {{text}}",
+    "line": "Ligne {{number}}",
+    "nothing": "Rien à traduire pour le moment : écrivez d'abord vos textes, ils apparaîtront ici.",
+    "untold": "Pas de texte d'origine"
+  },
+  "search": {
+    "language": "Résultat en",
+    "note": "Google peut choisir un autre passage de votre page.",
+    "edit": "Modifier le titre et le texte",
+    "editHint": "Facultatif : si vous n'écrivez rien, le site les compose à partir de cette page.",
+    "title": "Titre",
+    "titleHint": "Vide : le site utilise le titre automatique.",
+    "titleReset": "Revenir au titre automatique",
+    "description": "Texte",
+    "descriptionHint": "Vide : le site utilise le texte automatique.",
+    "descriptionReset": "Revenir au texte automatique"
+  }
+}

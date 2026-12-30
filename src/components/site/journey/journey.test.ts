@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExperienceMapInput, MapStop } from "@/modules/experiences/map.schema";
 import type { LngLat } from "@/utils/geo";
-import { journeyPins, pinLabel, stopsOnMap, toJourney } from "./journey";
+import { hasUndrawnWay, journeyLines, journeyPins, pinLabel, stopsOnMap, toJourney } from "./journey";
 
 const base: LngLat = [-7.92, 31.13];
 const top: LngLat = [-7.91, 31.06];
@@ -49,6 +49,46 @@ test("unconfirmed positions, routes and notes never leave the server", () => {
 test("a map is complete when every place and every route is confirmed", () => {
   assert.equal(toJourney(map(outAndBack), "en")?.isComplete, true);
   assert.deepEqual(toJourney(map(outAndBack), "en")?.start, base);
+});
+
+test("a day that begins where the last one ended needs no path", () => {
+  const morning = stop("morning", 2, top, { leg: undefined });
+  const journey = toJourney(map([...outAndBack.slice(0, 2), morning]), "en");
+  assert.equal(journey?.isComplete, true);
+  assert.equal(hasUndrawnWay(journey?.stops ?? []), false);
+  const elsewhere = toJourney(map([...outAndBack.slice(0, 2), { ...morning, position: base }]), "en");
+  assert.equal(elsewhere?.isComplete, false);
+  assert.equal(hasUndrawnWay(elsewhere?.stops ?? []), true);
+});
+
+test("the figures of a path are public once it is confirmed; those given without a path are", () => {
+  const legOf = (leg: MapStop["leg"]) => toJourney(map([outAndBack[0], stop("top", 1, top, { leg })]), "en")?.stops[1].leg;
+  const figures = { distanceKm: 4.9, durationMin: 150, ascentM: 850, descentM: 20 };
+  assert.deepEqual(legOf({ mode: "walk", route, verified: false, ...figures }), { mode: "walk", route: null, kind: null });
+  assert.equal(legOf({ mode: "walk", route, verified: true, ...figures })?.distanceKm, 4.9);
+  assert.equal(legOf({ mode: "walk", verified: false, ...figures })?.ascentM, 850);
+});
+
+test("each line says how one travels, where its path comes from and what its service asks to show", () => {
+  const leg = (mode: "car" | "walk", kind?: "recorded" | "drawn" | "computed", credit?: string) => ({ leg: { mode, kind, credit, route, verified: true } });
+  const stops = toJourney(
+    map([
+      outAndBack[0],
+      stop("top", 1, top, leg("car")),
+      stop("a", 1, base, leg("walk", "recorded")),
+      stop("b", 1, top, leg("walk", "recorded")),
+      stop("c", 1, base, leg("walk", "drawn")),
+      stop("d", 1, top, leg("walk", "computed", "© service")),
+      stop("e", 1, base, { leg: { mode: "car", kind: "recorded", route, verified: false } }),
+    ]),
+    "en",
+  )?.stops;
+  assert.deepEqual(journeyLines(stops ?? []).map(({ mode, kind, credit }) => [mode, kind, credit]), [
+    ["car", "computed", undefined],
+    ["walk", "recorded", undefined],
+    ["walk", "drawn", undefined],
+    ["walk", "computed", "© service"],
+  ]);
 });
 
 test("texts fall back to English", () => {

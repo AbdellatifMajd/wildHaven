@@ -1,9 +1,10 @@
 import type { LoginInput } from "@/modules/auth/auth.schema";
+import type { OwnNameInput, OwnPasswordInput } from "@/modules/users/user.schema";
 import type { UserDTO } from "@/types/entities";
 import type { ApiResponse } from "@/types/api";
-import { baseApi, unwrapData } from "./base-api";
+import { baseApi, onSuccess, unwrapData } from "./base-api";
 
-type LoginResponse = ApiResponse<{ user: Omit<UserDTO, "createdAt">; token: string }>;
+type SignedInUser = Omit<UserDTO, "createdAt">;
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -13,11 +14,20 @@ export const authApi = baseApi.injectEndpoints({
       transformResponse: unwrapData<UserDTO>,
       providesTags: ["CurrentUser"],
     }),
-    login: build.mutation<Omit<UserDTO, "createdAt">, LoginInput>({
+    updateMyName: build.mutation<UserDTO, OwnNameInput>({
+      query: (body) => ({ url: "/admin/me", method: "PATCH", body }),
+      transformResponse: unwrapData<UserDTO>,
+      invalidatesTags: onSuccess(["CurrentUser", { type: "User", id: "LIST" }]),
+    }),
+    /** The other sessions of the account end, this one goes on. */
+    changeMyPassword: build.mutation<void, OwnPasswordInput>({
+      query: (body) => ({ url: "/admin/me", method: "PATCH", body }),
+      transformResponse: () => undefined,
+    }),
+    /** The session itself is in a cookie that no script can read. */
+    login: build.mutation<SignedInUser, LoginInput>({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
-      // The response also contains the JWT: keep only the user so the token never
-      // reaches the Redux state (the HttpOnly cookie carries the session).
-      transformResponse: (response: LoginResponse) => response.data.user,
+      transformResponse: (response: ApiResponse<{ user: SignedInUser }>) => response.data.user,
     }),
     logout: build.mutation<void, void>({
       query: () => ({ url: "/auth/logout", method: "POST" }),
@@ -26,4 +36,4 @@ export const authApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMeQuery, useLoginMutation, useLogoutMutation } = authApi;
+export const { useGetMeQuery, useUpdateMyNameMutation, useChangeMyPasswordMutation, useLoginMutation, useLogoutMutation } = authApi;

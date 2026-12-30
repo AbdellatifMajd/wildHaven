@@ -1,80 +1,65 @@
 {
-  "title": "Blogs",
-  "description": "Journal articles. Not shown on the public website yet.",
-  "addButton": "New article",
-  "newTitle": "New article",
-  "newDescription": "Write an article for the Wild Haven journal.",
-  "editTitle": "Edit article",
-  "editDescription": "Updating “{{title}}”.",
-  "status": {
-    "DRAFT": "Draft",
-    "PUBLISHED": "Published"
-  },
-  "filters": {
-    "searchPlaceholder": "Search by title or author…",
-    "status": "Status",
-    "allStatuses": "All statuses"
-  },
-  "sort": {
-    "published": "Most recently published",
-    "updated": "Recently updated",
-    "oldest": "Oldest",
-    "title": "Title (A → Z)"
-  },
-  "card": {
-    "by": "By {{name}}",
-    "publishedOn": "Published on {{date}}",
-    "notPublished": "Not published",
-    "noCover": "No cover",
-    "actionsFor": "Actions for {{title}}"
-  },
-  "actions": {
-    "edit": "Edit",
-    "publish": "Publish",
-    "unpublish": "Move back to draft",
-    "delete": "Delete"
-  },
+  "title": "Travel guides",
+  "description": "Your answers to what travellers wonder before they leave.",
+  "add": "New guide",
+  "newTitle": "New travel guide",
+  "newDescription": "A title is enough to save a draft. Nothing appears on the website before you publish.",
   "empty": {
-    "title": "No articles",
-    "description": "Write your first blog article."
+    "title": "No travel guides",
+    "description": "Answer a question that you are often asked: one page per question."
   },
-  "delete": {
-    "title": "Delete “{{title}}”?",
-    "description": "The article will be permanently deleted. Image files stay on the server."
+  "deleteDescription": "Its texts and photo will be erased. Its destination and experiences stay.",
+  "fields": {
+    "title": "Title",
+    "summary": "The short answer",
+    "content": "The text of the guide",
+    "coverAlt": "Description of the photo",
+    "faq": "Questions and answers",
+    "metaTitle": "Title in Google",
+    "metaDescription": "Text in Google"
   },
-  "toasts": {
-    "created": "Article created",
-    "updated": "Article updated",
-    "deleted": "Article deleted",
-    "published": "Article published",
-    "unpublished": "Article moved back to draft",
-    "slugConflict": "This slug is already used by another article."
+  "ideas": {
+    "title": "Ideas for guides.",
+    "hint": "Questions that travellers ask: take one as the title, then write your answer."
   },
   "form": {
-    "sections": {
-      "content": "Content",
-      "contentDescription": "Title and body of the article.",
-      "cover": "Cover image",
-      "coverDescription": "Shown at the top of the article and in lists.",
-      "publication": "Publication",
-      "publicationDescription": "A draft stays hidden on the website."
-    },
-    "fields": {
-      "title": "Title",
-      "titlePlaceholder": "e.g. When to visit the High Atlas?",
-      "content": "Content",
-      "status": "Status",
-      "publishedAt": "Publication date",
-      "publishedAtHint": "Optional. Without a date, the server uses the moment of first publication.",
-      "coverImage": "Cover image",
-      "publishedAtEditHint": "Leave empty to keep the current date."
-    },
-    "contentTooShort": "The content must contain at least {{min}} characters.",
-    "coverEditNotice": "The update API cannot replace the cover image.",
-    "noCover": "No cover image.",
-    "ogFallback": "the cover image",
-    "ogEditNotice": "The update API cannot replace the Open Graph image.",
-    "submitCreate": "Create article",
-    "submitEdit": "Save changes"
+    "guide": "The guide",
+    "titleHint": "The traveller's question, in their own words.",
+    "summaryHint": "Two or three sentences that answer the question at once. They open the page.",
+    "contentHint": "What you know first-hand, part by part. A table helps to compare.",
+    "cover": "Main photo",
+    "coverLabel": "Photo at the top of the guide",
+    "coverHint": "It also appears with the guide in the lists and when its link is shared.",
+    "links": "Its destination and experiences",
+    "destination": "Which destination is it about?",
+    "destinationHint": "The guide will be offered on the page of this destination.",
+    "destinationDraft": "This destination is a draft: the guide will only name it once it is online.",
+    "noDestination": "None in particular",
+    "experiences": "Tick the experiences to offer at the end",
+    "faqHint": "Optional: other short questions on the same subject."
+  },
+  "people": {
+    "title": "Writer and reviewer",
+    "description": "People from your team. The account that creates the guide is never shown.",
+    "writer": "Who wrote it?",
+    "reviewer": "Who checked it?",
+    "reviewedAt": "Checked on",
+    "nobody": "Not specified",
+    "hidden": "{{name}} is not online in the team: the guide will not show their name.",
+    "empty": "Your team is empty for now: add the people to name on your guides.",
+    "emptyForEditor": "Your team is empty for now: an administrator can add the people to name on your guides.",
+    "add": "Add a person"
+  },
+  "checks": {
+    "summary": "Write the short answer: it opens the page.",
+    "cover": "No main photo: the guide will stand out less in the lists.",
+    "links": "No destination and no experience: the guide will lead to none of your offers.",
+    "writer": "Say who wrote it: the reader will know whom to trust.",
+    "done": {
+      "summary": "Short answer",
+      "cover": "Main photo",
+      "links": "Destination or experiences",
+      "writer": "Writer"
+    }
   }
 }

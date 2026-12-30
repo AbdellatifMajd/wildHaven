@@ -5,7 +5,7 @@ import { AppProviders } from "@/components/providers/app-providers";
 import { LoginSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = {
-  title: "Login",
+  title: "Connexion",
   robots: { index: false, follow: false },
 };
 

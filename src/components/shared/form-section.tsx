@@ -20,7 +20,7 @@ export function FormSection({ title, description, children, className }: FormSec
         </h2>
         {description && <p className="mt-0.5 text-13 text-muted-foreground">{description}</p>}
       </div>
-      <div className={cn("grid gap-4", className)}>{children}</div>
+      <div className={cn("grid grid-cols-1 gap-4", className)}>{children}</div>
     </section>
   );
 }

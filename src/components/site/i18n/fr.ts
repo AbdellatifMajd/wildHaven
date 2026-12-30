@@ -1,6 +1,10 @@
-import type { BookingMessage, Dictionary } from "./en";
+import type { Dictionary } from "./en";
+import { typeset } from "./typography";
 
-/** French texts of the public site (same keys as ./en.ts, the reference). Visitors are addressed as « vous ». */
+/**
+ * French texts of the public site (same keys as ./en.ts, the reference). Visitors are addressed
+ * as « vous ». Ordinary spaces everywhere: `typeset` puts the non-breaking ones where French needs them.
+ */
 
 const WORDS = ["Aucun", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze"];
 const count = (n: number) => WORDS[n] ?? String(n);
@@ -9,225 +13,243 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** "de deux", "d'un" */
 const from = (n: number) => (n === 1 ? "d'un" : `de ${word(n)}`);
 
-export const fr: Dictionary = {
+export const fr: Dictionary = typeset<Dictionary>({
   name: "Français",
   ogLocale: "fr_FR",
   dateLocale: "fr-FR",
   skip: "Aller au contenu",
 
   meta: {
-    homeTitle: "Wild Haven : treks dans le Haut Atlas",
+    homeTitle: "Wild Haven : treks et randonnées dans le Haut Atlas, Maroc",
     description:
-      "Treks de deux à huit jours dans le Haut Atlas : la vallée d'Azzaden, Imlil, le lac d'Ifni, la vallée d'Amizmiz et le sommet du Toubkal à 4 167 m.",
-    treksTitle: "Treks et circuits dans le Haut Atlas",
-    excursionsTitle: "Excursions autour d'Ouirgane",
-    excursionsDescription:
-      "Des excursions sans nuit sur place autour d'Ouirgane, dans les montagnes du Haut Atlas, au sud de Marrakech.",
-    bookTitle: "Réserver un trek dans le Haut Atlas",
+      "Treks de 2 à 8 jours dans le Haut Atlas, guide de montagne local et transferts compris : Toubkal, 4 167 m, lac d'Ifni, vallées d'Azzaden et d'Amizmiz.",
+    treksTitle: "Treks et randonnées dans le Haut Atlas, Maroc",
+    treksDescription:
+      "Treks dans le Haut Atlas avec transferts depuis Marrakech : Toubkal, lac d'Ifni, vallées d'Azzaden et d'Amizmiz. Étapes, nuits et détail des prestations.",
+    excursionsTitle: "Excursions autour d'Ouirgane, Haut Atlas, Maroc",
+    excursionsDescription: (names) => `Excursions de quelques heures ou d'une journée dans le Haut Atlas : ${names}.`,
+    bookTitle: "Demande de réservation, Haut Atlas, Maroc",
     bookDescription:
-      "Choisissez un trek ou un circuit dans le Haut Atlas et envoyez-nous votre demande. Chaque trek comprend les transferts depuis Marrakech, un guide de montagne et le déjeuner.",
+      "Choisissez un trek ou une excursion et envoyez votre demande. Les treks comprennent les transferts depuis Marrakech, un guide de montagne et le déjeuner.",
     notFound: "Page introuvable",
   },
 
   nav: {
-    main: "Principal",
+    main: "Menu principal",
     footer: "Pied de page",
-    activities: "Activités",
-    treks: "Treks et circuits",
+    menu: "Menu",
+    breadcrumb: "Fil d'Ariane",
     home: "Accueil",
     homeLabel: "Wild Haven, accueil",
-    book: "Réserver un voyage",
-    bookShort: "Réserver",
+    treks: "Treks",
+    excursions: "Excursions",
+    destinations: "Destinations",
+    guides: "Conseils",
+    about: "Qui sommes-nous ?",
+    reviews: "Avis",
+    book: "Réserver",
     language: "Langue",
   },
 
   alts: {
-    "discover-villages-of-toubkal.jpg": "Un randonneur sur le sentier au-dessus d'un village de pierre",
-    "ouirgane-trekking.jpg": "Une file de randonneurs traversant une vallée rocheuse",
-    "ouirgane-hiking.jpg": "Un lac entre des pentes boisées",
-    "hiking-ascent-mount-toubkal-01.jpg": "Un refuge de montagne et des tentes sous des sommets rocheux",
-    "hiking-ascent-mount-toubkal-04.jpg": "Une large vallée rocheuse aux arbres d'automne sous un ciel bleu",
-    "hiking-ascent-mount-toubkal-05.jpg": "Des randonneurs sur un sentier caillouteux au-dessus d'une vallée",
-    "hiking-ascent-to-mount-of-toubkal.jpg": "Des randonneurs sur l'arête rocheuse du sommet",
-    "hiking-in-amizmiz-valley.jpg": "Des champs verts en terrasses dans une vallée",
-    "trek-morocco-high-atlas.jpg": "Un randonneur entre rochers et neige dans une haute vallée",
-    "mount-toubkal-trek.jpg": "Trois randonneurs au repos au-dessus des chaînes de montagnes",
-    "berber-experience-cooking-class.jpg": "Des tajines et de petits plats posés sur une table ronde",
-    "atlas-landscape-with-mule-ride-in-mountain.jpg": "La vallée verdoyante d'Ouirgane vue d'en haut",
+    "discover-villages-of-toubkal.jpg": "Des randonneurs sur un sentier au-dessus d'un village de montagne au minaret rouge",
+    "ouirgane-trekking.jpg": "Une file de randonneurs parmi des rochers rouges, au pied de falaises",
+    "ouirgane-hiking.jpg": "Un lac aux eaux basses entre des collines boisées",
+    "hiking-ascent-mount-toubkal-01.jpg": "Un refuge de montagne en pierre aux fenêtres en arc, avec des tentes le long de son mur",
+    "hiking-ascent-mount-toubkal-04.jpg": "Un lit de rivière caillouteux, des arbres d'automne orangés et des pentes de genévriers",
+    "hiking-ascent-mount-toubkal-05.jpg": "Des randonneurs font une pause sur un sentier caillouteux au-dessus d'une vallée",
+    "hiking-in-amizmiz-valley.jpg": "Des champs verts en terrasses bordés de murets, des montagnes enneigées au loin",
+    "berber-experience-cooking-class.jpg": "Trois tajines prêts à cuire, avec épices et olives, sur des tables basses",
   },
 
   days: (n) => (n === 1 ? "1 jour" : `${n} jours`),
   options: (n) => plural(n, "formule", "formules"),
-  count,
-  daysRange: (min, max) => (min === max ? `d'une durée ${from(min)} jours` : `${from(min)} à ${word(max)} jours`),
-  or: " ou ",
+  daysRange: (min, max) =>
+    min === max ? `d'une durée ${from(min)} ${min === 1 ? "jour" : "jours"}` : `${from(min)} à ${word(max)} jours`,
 
-  levels: ["", "Facile", "Montées douces", "Un vrai effort de montagne", "Exigeant"],
-  starts: "Départ",
-  notIncluded: { excursion: "dépenses personnelles", trek: "dépenses personnelles, sodas" },
-  whatsappHello: "Bonjour, je voudrais des informations sur un voyage au départ d'Ouirgane.",
-  whatsappLabel: "Écrivez-nous sur WhatsApp",
+  kinds: { trek: "Trek", excursion: "Excursion" },
+  levels: ["", "Facile", "Modéré", "Difficile", "Très difficile"],
+  notIncluded: { excursion: "Dépenses personnelles", trek: "Dépenses personnelles\nSodas" },
+
+  whatsapp: {
+    name: "WhatsApp",
+    label: "Écrivez-nous sur WhatsApp",
+    choose: "À quel numéro souhaitez-vous écrire ?",
+    hello: "Bonjour, je souhaite des informations sur vos treks et vos excursions.\nLangue : français",
+    trip: (title, url, details = "") =>
+      `Bonjour, je souhaite des informations sur « ${title} ».\n${url}${details}\nLangue : français`,
+  },
 
   home: {
-    eyebrow: "Ouirgane · Haut Atlas · Maroc",
-    title: "Marchez dans le Haut Atlas\ndepuis *Ouirgane*",
-    chooseActivity: "Choisir une activité",
-    aboutEyebrow: "Où nous marchons",
-    aboutTitle: "Treks et circuits dans les vallées autour du *Toubkal*",
-    intro:
-      "Treks et circuits de deux à huit jours autour du parc national du Toubkal : depuis Ouirgane, un village berbère à environ 60 km au sud de Marrakech, et depuis Imlil, au pied du Toubkal.",
-    aboutSubtitle: "Des vallées paisibles, un lac de montagne et *le toit de l'Afrique du Nord*",
-    aboutText:
-      "Marchez dans la vallée d'Azzaden jusqu'à Imlil, campez au bord du lac d'Ifni ou montez au Toubkal : à 4 167 m, le point culminant de l'Afrique du Nord.",
-    highlightsEyebrow: "À la une",
-    highlightsTitle: (n) => (n === 1 ? "Commencez par *ce voyage*" : "Commencez par *ces deux voyages*"),
-    seeTrip: "Voir le voyage",
-    activitiesEyebrow: "Activités",
-    activitiesTitle: (hasExcursions) => (hasExcursions ? "Choisissez votre *activité*" : "Choisissez votre *trek*"),
-    activitiesLede: (treks, excursions) => {
-      const extra = excursions === 1 ? " et une excursion" : ` et ${word(excursions)} excursions`;
-      return `${count(treks)} treks et circuits${excursions > 0 ? extra : ""} dans le Haut Atlas.`;
+    kicker: "Ouirgane · Haut Atlas · Maroc",
+    title: "Randonnées dans le Haut Atlas\nau départ d'*Ouirgane*",
+    lede: "Des treks de deux à huit jours autour du Toubkal, et des excursions près d'Ouirgane, à environ 60 km au sud de Marrakech.",
+    seeTreks: "Voir les treks",
+    seeExcursions: "Voir les excursions",
+    facts: {
+      guide: "Un guide de montagne local sur chaque trek",
+      transfers: "Transferts depuis Marrakech compris dans les treks",
+      reply: "Une réponse à votre demande, par e-mail ou par téléphone",
     },
-    includedEyebrow: "Inclus",
+    listTitle: (hasExcursions) => (hasExcursions ? "Nos *treks et excursions*" : "Nos *treks*"),
+    listLede: (treks, excursions) => {
+      const walks = `${count(treks)} ${treks < 2 ? "trek" : "treks"}`;
+      const outings = `${excursions === 1 ? "une" : word(excursions)} ${excursions === 1 ? "excursion" : "excursions"}`;
+      return `${walks}${excursions > 0 ? ` et ${outings}` : ""} dans le Haut Atlas.`;
+    },
+    allTreks: (n) => (n === 1 ? "Voir le trek" : `Voir les ${n} treks`),
+    allExcursions: (n) => (n === 1 ? "Voir l'excursion" : `Voir les ${n} excursions`),
+    destinationsTitle: "Nos *destinations*",
+    allDestinations: "Toutes les destinations",
+    aboutTitle: "Les vallées autour du *Toubkal*",
+    aboutText: [
+      "Nous marchons dans le parc national du Toubkal et dans les vallées voisines, au départ d'Ouirgane, un village berbère à environ 60 km au sud de Marrakech, et d'Imlil, au pied du Toubkal.",
+      "Rejoignez Imlil par la vallée d'Azzaden, campez au bord du lac d'Ifni ou gravissez le Toubkal, point culminant de l'Afrique du Nord (4 167 m).",
+    ],
+    aboutLink: "Qui sommes-nous ?",
     includedTitle: "Ce que *chaque trek* comprend",
+    reviewsTitle: "Ce qu'en disent *nos voyageurs*",
+    allReviews: "Tous les avis",
+    allGuides: "Tous les conseils",
   },
 
   included: {
-    guide: { title: "Un guide de montagne", text: "Chaque trek comprend un guide de montagne local." },
+    guide: { title: "Un guide de montagne", text: "Un guide local vous accompagne sur tous nos treks." },
     transfers: {
       title: "Prise en charge et retour",
       text: "Les transferts depuis et vers votre hébergement à Marrakech sont compris.",
     },
     nights: {
-      title: "Mules et nuits",
-      text: "Les mules portent les bagages et la nourriture. Vous dormez chez l'habitant, en gîte, en refuge, sous la tente ou, pendant la semaine bien-être, en riad ou à l'hôtel.",
+      title: "Portage et hébergement",
+      text: "Les mules portent les bagages et la nourriture, et vous dormez chez l'habitant, en gîte, en refuge ou sous la tente. Seule la semaine bien-être diffère : nuits en riad ou à l'hôtel, sans mules.",
     },
     meals: {
       title: "Repas",
-      text: "Le déjeuner chaque jour et, sur la plupart des treks, le dîner et le petit-déjeuner aussi. Repas végétariens sur demande.",
+      text: "Le déjeuner est compris chaque jour de marche ; le dîner et le petit-déjeuner le sont aussi sur la plupart des treks. Repas végétariens sur demande.",
     },
   },
 
   conditions: {
-    eyebrow: "Bon à savoir",
-    title: "Avant *votre venue*",
+    title: "Avant *de partir*",
     payment: {
       title: "Réservation et paiement",
-      text: "Un acompte de 30 % quatre semaines avant l'arrivée, les 70 % restants en espèces à votre arrivée. Euros, dollars, livres sterling ou dirhams.",
+      text: "Pour un trek, vous versez un acompte de 30 % quatre semaines avant votre arrivée, puis les 70 % restants en espèces à votre arrivée : euros, dollars, livres sterling ou dirhams.",
     },
     bring: {
       title: "À emporter",
       text: "Des vêtements confortables et des chaussures de marche, des lunettes de soleil, un chapeau, de la crème solaire et un appareil photo.",
     },
-    food: { title: "Repas", text: "Repas végétariens sur demande." },
     pickup: {
       title: "Prise en charge",
       text: "Si votre hôtel n'est pas accessible en voiture, par exemple dans la médina, nous vous retrouvons au parking le plus proche.",
     },
   },
 
+  call: {
+    title: "Préparez *votre séjour*",
+    text: "Dites-nous où et quand vous aimeriez marcher, et combien vous serez. Nous vous répondons par e-mail ou par téléphone pour convenir des détails. Il n'y a rien à payer sur ce site.",
+    book: "Demander une réservation",
+  },
+
   footer: {
-    eyebrow: "Quand vous voulez",
-    title: "Partez d'*Ouirgane*",
-    whatsapp: "Écrire sur WhatsApp",
+    tagline: "Treks et excursions dans le Haut Atlas, au Maroc.",
+    explore: "Explorer",
+    contact: "Contact",
     phone: "Téléphone",
-    email: "E-mail",
+    licence: "Licence",
+    privacy: "Confidentialité",
   },
 
   treks: {
-    title: "Treks et circuits",
-    eyebrow: "Activités · Plusieurs jours",
-    lede: (n, range) => `${count(n)} voyages à pied dans le Haut Atlas, ${range}.`,
-    ledeFallback: "Des voyages à pied de plusieurs jours dans le Haut Atlas.",
-    filterLabel: "Filtrer par durée",
-    all: "Tous les treks et circuits",
+    title: "Treks dans le *Haut Atlas*",
+    lede: (n, range) =>
+      `${n === 1 ? "Un trek" : `${count(n)} treks`} autour du Toubkal et dans les vallées proches de Marrakech, ${range}.`,
+    ledeFallback: "Des treks de plusieurs jours autour du Toubkal et dans les vallées proches de Marrakech.",
+    jump: "Choisir une durée",
+    compareTitle: "Comparer *les treks*",
+    compareCaption: "Du plus court au plus long.",
   },
 
+  compare: { name: "Trek", length: "Durée", start: "Départ", end: "Arrivée", level: "Difficulté" },
+
   excursions: {
-    title: "Excursions",
-    eyebrow: "Activités · Sans nuit sur place",
-    lede: "Des sorties sans nuit sur place, autour d'Ouirgane et dans le Haut Atlas.",
-    listTitle: "Aller et retour *le jour même*",
+    title: "Excursions *autour d'Ouirgane*",
+    lede: "Quelques heures ou une journée entière dans les montagnes autour d'Ouirgane, sans nuit sur place.",
   },
 
   trekGroups: {
     short: {
-      label: "2 à 3 jours",
-      title: "Deux et trois jours",
-      intro: "Un premier aperçu des vallées, ou une montée rapide au sommet.",
+      label: "2 ou 3 jours",
+      title: "Deux ou trois jours",
+      intro: "Un premier aperçu des vallées, ou le sommet du Toubkal en deux jours.",
     },
-    mid: { label: "4 à 6 jours", title: "Quatre à six jours", intro: "Le temps de quitter les sentiers fréquentés." },
-    long: { label: "7 jours ou plus", title: "Sept jours ou plus", intro: "De longues traversées, et une semaine plus calme à Ouirgane." },
-  },
-
-  activities: {
-    groupLabel: "Afficher les activités",
-    all: "Toutes",
-    excursions: "Excursions",
-    treks: "Treks et circuits",
-    excursion: "Excursion",
-    trek: "Trek",
-    details: "Détails",
-    book: "Réserver",
+    mid: { label: "4 à 6 jours", title: "Quatre à six jours", intro: "D'Ouirgane à Imlil à pied, le Toubkal avec une journée d'entraînement, ou la vallée d'Amizmiz." },
+    long: { label: "7 jours ou plus", title: "Sept jours ou plus", intro: "Le lac d'Ifni et le sommet du Toubkal, ou une semaine calme à Ouirgane." },
   },
 
   trip: {
-    excursionList: "Excursions",
-    trekList: "Treks et circuits",
-    excursionEyebrow: "Excursion",
-    trekEyebrow: "Treks et circuits",
-    breadcrumb: "Fil d'Ariane",
-    factsLabel: "Infos pratiques",
+    facts: "L'essentiel",
     length: "Durée",
-    level: "Niveau",
+    level: "Difficulté",
     start: "Départ",
-    book: "Réserver ce voyage",
-    allExcursions: "Toutes les excursions",
-    allTreks: "Tous les treks et circuits",
-    see: "Voir le voyage",
-    planEyebrow: "Jour par jour",
-    planTitle: "Le programme, *jour par jour*",
-    dayByDay: "Jour par jour",
+    end: "Arrivée",
+    distance: "Distance",
+    ascent: "Dénivelé positif",
+    places: "Secteur",
+    book: "Demander une réservation",
+    bookNote: "Vous envoyez une simple demande : il n'y a rien à payer sur ce site. Nous vous répondons par e-mail ou par téléphone.",
+    untranslated: "Cette page n'est pas encore traduite : une partie du texte est en anglais.",
+    description: "Le parcours",
+    highlights: "Les points forts",
     day: (n) => `Jour ${n}`,
-    stepByStep: "Étape par étape",
-    stepsTitle: "Le programme, *étape par étape*",
-    formulasEyebrow: "Formules",
-    formulasTitle: "Choisissez *votre formule*",
-    formulasText: "Choisissez celle qui vous convient : elle est jointe à votre demande de réservation.",
-    extras: "En option, sur demande",
-    detailsEyebrow: "En détail",
-    detailsTitle: "À propos de *ce voyage*",
-    includedEyebrow: "Inclus",
-    includedTitle: "Ce qui est *compris*",
-    whatIsIncluded: "Ce qui est compris",
+    days: "Jour par jour",
+    steps: "Le programme",
+    choices: "Choisissez votre formule",
+    choicesText: "Elle sera indiquée dans votre demande de réservation.",
     included: "Compris",
     notIncluded: "Non compris",
-    notIncludedInline: (items) => `Non compris : ${items}.`,
-    photosEyebrow: "Photos",
-    photosTitle: "Plus de *photos*",
+    includedTitle: "Ce qui est compris",
+    extras: "En option, sur demande",
+    tip: "Le conseil du guide",
+    practical: "Informations pratiques",
+    faq: "Questions fréquentes",
+    reviews: "Avis des voyageurs",
+    similar: "À voir *aussi*",
     photoAlt: (title, n, total) => `${title} : photo ${n} sur ${total}`,
+    photos: (n) => `Voir les ${n} photos`,
+    closePhotos: "Fermer",
   },
 
-  journey: {
-    eyebrow: "Carte",
-    title: "Explorez *votre itinéraire*",
+  map: {
+    title: "Carte",
+    open: "Ouvrir la carte interactive",
+    openGoogle: "Afficher la carte",
+    googleNote: "Cette carte est hébergée par Google My Maps. Google peut déposer des cookies dès qu'elle s'affiche.",
+    googlePrivacy: "Règles de confidentialité de Google",
+    googleLink: "Ouvrir cette carte sur le site de Google",
     dayFilter: "Choisir une journée",
-    allDays: "Tout le parcours",
+    wholeTrip: "Tout le parcours",
     loading: "Chargement de la carte…",
     recentre: "Recentrer la carte",
-    showOnMap: "Voir sur la carte",
+    previous: "Lieu précédent",
+    next: "Lieu suivant",
     startLink: "Point de départ dans Google Maps",
-    illustrative: "Itinéraire indicatif",
-    illustrativeNote: "Seuls les lieux et les tracés confirmés sont dessinés.",
-    orientation: "Pour se repérer uniquement : n'utilisez pas cette carte pour vous orienter en montagne.",
+    illustrative: "Seuls les lieux et les tracés confirmés sont dessinés.",
+    orientation: "Carte indicative : ne l'utilisez pas pour vous orienter en montagne.",
     noBasemap: "Le fond de carte est indisponible pour le moment. Les lieux et les tracés restent affichés.",
     noMap: "La carte interactive ne peut pas s'afficher sur cet appareil. Le croquis montre les lieux et les tracés.",
     sketch: "Croquis des lieux et des tracés",
-    roles: { start: "Départ", end: "Arrivée" },
+    unconfirmed: "Pas encore placé sur la carte",
     modes: { car: "En voiture", walk: "À pied", horse: "À cheval" },
-    pin: (numbers, name) => `Étape ${numbers} : ${name}`,
+    kinds: {
+      recorded: "Tracé GPS confirmé par notre équipe",
+      drawn: "Tracé dessiné à la main, à titre indicatif",
+      computed: "Itinéraire calculé, à titre indicatif",
+    },
+    noPath: "Ordre des étapes, sans tracé",
+    pin: "Étape {number} : {name}",
     controls: {
-      title: "Carte du voyage",
+      title: "Carte du parcours",
       zoomIn: "Zoomer",
       zoomOut: "Dézoomer",
       enterFullscreen: "Plein écran",
@@ -240,86 +262,13 @@ export const fr: Dictionary = {
   },
 
   book: {
-    eyebrow: "Réservation",
-    title: "Réserver un voyage",
-    lede: "Répondez à quelques questions, puis envoyez-nous votre demande.",
+    title: "Demande *de réservation*",
+    lede: "Une minute suffit, et il n'y a rien à payer ici.",
   },
 
   notFound: {
-    eyebrow: "Erreur 404",
     title: "Page *introuvable*",
     text: "Cette page n'existe pas ou a été déplacée.",
     back: "Retour à l'accueil",
   },
-
-  booking: {
-    errors: {
-      trip: "Veuillez choisir un voyage.",
-      formula: "Veuillez choisir une formule.",
-      date: "Veuillez choisir une date, aujourd'hui ou plus tard.",
-      adults: (max) => `Veuillez choisir entre 1 et ${max} adultes.`,
-      children: (max) => `Veuillez choisir entre 0 et ${max} enfants.`,
-      name: "Veuillez indiquer votre nom.",
-      email: "Veuillez indiquer une adresse e-mail valide.",
-      phone: "Veuillez indiquer un numéro de téléphone où vous joindre (6 à 20 caractères).",
-      note: "Votre message est trop long (1 000 caractères au maximum).",
-    },
-    tooMany:
-      "Vous avez envoyé plusieurs demandes en peu de temps. Veuillez patienter quelques minutes, ou envoyez-la sur WhatsApp ou par e-mail.",
-    failed: "Désolés, nous n'avons pas pu envoyer votre demande. Veuillez réessayer, ou envoyez-la sur WhatsApp ou par e-mail.",
-    offline: "Désolés, nous n'avons pas pu envoyer votre demande. Vérifiez votre connexion et réessayez.",
-    message: ({ adults, children, trip, formula, date, name, note }: BookingMessage) => {
-      const total = adults + children;
-      const solo = total === 1;
-      const who =
-        children > 0
-          ? `${total} personnes (${plural(adults, "adulte", "adultes")} et ${plural(children, "enfant", "enfants")})`
-          : `${total} personnes`;
-      const what = trip ? `le voyage « ${trip} »${formula ? ` (formule : ${formula})` : ""}` : "un voyage";
-      return (
-        (solo ? "Bonjour, je voyage en solo" : `Bonjour, nous sommes ${who}`) +
-        ` et ${what} au départ d'Ouirgane ${solo ? "m'intéresse" : "nous intéresse"}. ` +
-        (date
-          ? `${solo ? "Je souhaiterais" : "Nous souhaiterions"} venir le ${date}.`
-          : "Les dates ne sont pas encore fixées.") +
-        ` Pouvez-vous ${solo ? "m'aider" : "nous aider"} à l'organiser ?` +
-        (name ? ` Je m'appelle ${name}.` : "") +
-        (note ? `\n\n${note}` : "")
-      );
-    },
-    subject: (trip) => (trip ? `Demande de réservation : ${trip}` : "Demande de réservation"),
-    thanks: (name) => (name ? `Merci, ${name}` : "Merci"),
-    sentBooking: [
-      "Nous avons bien reçu votre demande de réservation. Votre référence est ",
-      ". Nous vous contacterons par e-mail ou par téléphone pour la confirmer.",
-    ],
-    sentQuestion: "Nous avons bien reçu votre message. Nous vous répondrons par e-mail pour vous aider à organiser votre voyage.",
-    trip: "Quel voyage ?",
-    notSure: "Je ne sais pas encore",
-    formula: "Quelle formule ?",
-    chooseFormula: "Choisir une formule",
-    date: "Quand ?",
-    dateHint: "Pas encore fixé ? Vous pouvez laisser ce champ vide.",
-    adults: "Adultes",
-    children: "Enfants",
-    fewerAdults: "Moins d'adultes",
-    moreAdults: "Plus d'adultes",
-    fewerChildren: "Moins d'enfants",
-    moreChildren: "Plus d'enfants",
-    name: "Votre nom",
-    email: "E-mail",
-    phone: "Téléphone",
-    optional: " (facultatif)",
-    note: "Autre chose ? (facultatif)",
-    honeypot: "Laissez ce champ vide",
-    sending: "Envoi…",
-    sendBooking: "Envoyer la demande de réservation",
-    sendQuestion: "Envoyer ma question",
-    yourMessage: "Votre message",
-    sendWhatsapp: "Envoyer sur WhatsApp",
-    sendEmail: "Envoyer par e-mail",
-    preferTalk: "Vous préférez parler ?",
-    writeTo: "Écrivez à",
-    call: "Appelez le",
-  },
-};
+});

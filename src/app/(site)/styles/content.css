@@ -1,0 +1,74 @@
+/* Page of a travel guide: the question and its short answer, a wide photo, then the text with its table of contents. */
+.article{padding:22px var(--side) var(--space)}
+.article-photo{aspect-ratio:16/10;margin-bottom:clamp(28px,4vw,52px)}
+.article-text{min-width:0}
+.article-faq{max-width:var(--text);margin-top:clamp(40px,4.6vw,64px)}
+.article-faq h2{margin-bottom:18px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:4px;font-size:15px;line-height:1.5;color:var(--grey);list-style:none}
+.byline a{color:var(--ink);font-weight:600;text-decoration-color:var(--line);text-underline-offset:3px}
+.byline a:hover{color:var(--green);text-decoration-color:currentColor}
+.toc{margin-bottom:clamp(28px,4vw,44px);padding:18px 20px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.toc p{font-size:15px;font-weight:600;color:var(--gold-ink)}
+.toc ol{margin-top:4px;list-style:none}
+.toc a{display:flex;align-items:center;min-height:44px;padding:6px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.35;color:var(--ink);text-decoration:none}
+.toc li:first-child a{border-top:0}
+.toc a:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+@media (max-width:999px){.article-photo{margin-inline:calc(var(--gutter) * -1);border-radius:0}}
+@media (min-width:1000px){
+  .article-photo{aspect-ratio:21/9}
+  .has-toc{display:grid;grid-template:"text toc" auto / minmax(0,1fr) 348px;column-gap:clamp(40px,4.6vw,64px);align-items:start}
+  .has-toc .article-text{grid-area:text}
+  .toc{grid-area:toc;position:sticky;top:88px;max-height:calc(100vh - 108px);margin:0;overflow-y:auto}
+}
+
+/* Texts written in the dashboard's editor. */
+.prose{max-width:var(--text)}
+.prose>*+*{margin-top:1.05em}
+.prose>:first-child{margin-top:0}
+.prose h2{margin-top:1.7em}
+/* The headings around such a text look like its own. */
+.prose h2,.article-faq h2,.place .trip-main h2{font-size:clamp(22px,2.2vw,28px);font-weight:600;line-height:1.25;letter-spacing:-.015em;text-transform:none}
+.prose h3{margin-top:1.5em;font-size:19px}
+.prose ul,.prose ol{padding-left:1.3em}
+.prose li+li{margin-top:.4em}
+.prose li::marker{color:var(--gold-ink)}
+.prose a{text-underline-offset:3px}
+.prose blockquote{margin-inline:0;padding-left:20px;border-left:3px solid var(--gold);font:italic 400 1.15em/1.55 var(--serif)}
+.prose blockquote p+p{margin-top:.6em}
+.prose table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.prose th,.prose td{min-width:8.5em;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.prose thead th{border-bottom-color:var(--ink);font-size:14px;color:var(--gold-ink)}
+/* A wide table scrolls in its own frame, never the page. */
+.table-scroll{overflow-x:auto;scrollbar-width:thin}
+/* On a phone, four columns fit side by side. A table that is still too wide runs off the edge of the screen: one sees that it goes on. */
+@media (max-width:819px){
+  .table-scroll{margin-right:calc(var(--gutter) * -1);padding-right:var(--gutter)}
+  .prose table{font-size:clamp(14px,3.7vw,16px)}
+  .prose th,.prose td{min-width:0;padding-right:8px}
+  .prose :is(th,td):last-child{padding-right:0}
+}
+
+/* The map of a destination shows one place: a point, without a number. */
+.place .map-pin{min-width:0;width:26px;height:26px;padding:0;font-size:0;cursor:default}
+
+/* The members of the team. One alone has the photo next to the text. */
+.people{display:grid;gap:40px 28px;list-style:none}
+.person{display:grid;align-content:start;gap:16px;min-width:0}
+.person .photo{aspect-ratio:4/5}
+.person-text{display:grid;align-content:start;gap:10px;max-width:var(--text);font-size:16px;line-height:1.55;color:var(--grey)}
+.person-text h3,.person-text h4{color:var(--ink)}
+.person-text h3+.kicker{margin-top:-6px}
+.person-text h4{margin:4px 0 6px;font-size:15px}
+.person-text p+p{margin-top:8px}
+@media (min-width:620px){
+  .people:has(>:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .person:only-child{grid-template-columns:minmax(0,348px) minmax(0,1fr);gap:clamp(28px,4.6vw,64px)}
+  .person-text:only-child{grid-column:1/-1}
+}
+@media (min-width:1000px){.people:has(>:nth-child(2)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* /privacy: the button that refuses to be counted, and the date of the page. */
+.audience{display:grid;justify-items:start;gap:12px}
+.audience [role=status]:empty{display:none}
+.audience [role=status]{font-weight:600}
+.updated{font-size:15px;color:var(--grey)}

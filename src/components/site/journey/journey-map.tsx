@@ -2,22 +2,25 @@
 
 import { useEffect, useRef } from "react";
 import { Marker, type Map as MapLibreMap } from "maplibre-gl";
-import { createBaseMap, drawRoutes, fitPoints } from "@/components/map/base-map";
+import { createBaseMap, drawRoutes, fitPoints, watchPins } from "@/components/map/base-map";
 import type { Dictionary } from "../i18n";
+import { fill } from "./fill";
 import { journeyPins, journeyPoints, pinLabel, type JourneyPin, type JourneyStop } from "./journey";
 
 /** No background tiles (the places are still drawn), or no map at all. */
 export type MapProblem = "basemap" | "map";
 
-/** The stop shown as current; `zoom` when the visitor asked for it (not while the page scrolls). */
+/** The stop shown as current; `zoom` when the visitor asked for it. */
 export type JourneySelection = { id: string; zoom: boolean };
+
+type Labels = Pick<Dictionary["map"], "pin" | "controls">;
 
 export type JourneyMapProps = {
   stops: readonly JourneyStop[];
   selection: JourneySelection;
   /** Changes when the visitor asks to see the whole route again. */
   recentre: number;
-  dict: Dictionary["journey"];
+  labels: Labels;
   /** A pin was clicked: the stops it stands for. */
   onPin: (stops: readonly JourneyStop[]) => void;
   onProblem: (problem: MapProblem) => void;
@@ -30,12 +33,12 @@ const routesOf = (stops: readonly JourneyStop[]) =>
 
 type PlacedPin = { pin: JourneyPin; marker: Marker };
 
-function placePin(map: MapLibreMap, pin: JourneyPin, dict: Dictionary["journey"], onClick: () => void): PlacedPin {
+function placePin(map: MapLibreMap, pin: JourneyPin, labels: Labels, onClick: () => void): PlacedPin {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "journey-pin";
+  button.className = "map-pin";
   button.textContent = pinLabel(pin);
-  button.setAttribute("aria-label", dict.pin(pinLabel(pin), pin.stops[0].name));
+  button.setAttribute("aria-label", fill(labels.pin, { number: pinLabel(pin), name: pin.stops[0].name }));
   button.addEventListener("click", onClick);
   return { pin, marker: new Marker({ element: button }).setLngLat(pin.position).addTo(map) };
 }
@@ -53,8 +56,8 @@ function focusStop(map: MapLibreMap, pins: readonly PlacedPin[], { id, zoom }: J
   }
 }
 
-/** Interactive map of the stops (loaded when the visitor opens it, see ./journey-section.tsx). */
-export default function JourneyMap({ stops, selection, recentre, dict, onPin, onProblem }: JourneyMapProps) {
+/** Interactive map of the stops (loaded when the visitor opens it, see ./map-panel.tsx). */
+export default function JourneyMap({ stops, selection, recentre, labels, onPin, onProblem }: JourneyMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const view = useRef<ReturnType<typeof createBaseMap>>(null);
   const pins = useRef<PlacedPin[]>([]);
@@ -69,7 +72,7 @@ export default function JourneyMap({ stops, selection, recentre, dict, onPin, on
     if (!element) return;
     try {
       view.current = createBaseMap(element, {
-        labels: dict.controls,
+        labels: labels.controls,
         points: journeyPoints(latest.current.stops),
         frame: element.parentElement ?? element,
         onBasemapMissing: () => latest.current.onProblem("basemap"),
@@ -81,18 +84,22 @@ export default function JourneyMap({ stops, selection, recentre, dict, onPin, on
       view.current?.map.remove();
       view.current = null;
     };
-  }, [dict]);
+  }, [labels]);
 
   // Pins and routes of the stops shown (one day or the whole trip).
   useEffect(() => {
     const current = view.current;
     if (!current) return;
     const { map, ready } = current;
-    const placed = journeyPins(stops).map((pin) => placePin(map, pin, dict, () => latest.current.onPin(pin.stops)));
+    const placed = journeyPins(stops).map((pin) => placePin(map, pin, labels, () => latest.current.onPin(pin.stops)));
     pins.current = placed;
     void ready.then(() => drawRoutes(map, routesOf(stops)));
-    return () => placed.forEach(({ marker }) => marker.remove());
-  }, [stops, dict]);
+    const stopWatching = watchPins(map, placed.map(({ marker }) => marker));
+    return () => {
+      stopWatching();
+      placed.forEach(({ marker }) => marker.remove());
+    };
+  }, [stops, labels]);
 
   useEffect(() => {
     if (view.current) fitPoints(view.current.map, journeyPoints(stops));
@@ -102,5 +109,5 @@ export default function JourneyMap({ stops, selection, recentre, dict, onPin, on
     if (view.current) focusStop(view.current.map, pins.current, selection);
   }, [stops, selection]);
 
-  return <div ref={container} className="journey-canvas" />;
+  return <div ref={container} className="map-canvas" />;
 }

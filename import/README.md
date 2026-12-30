@@ -17,10 +17,12 @@ Il faut l'application démarrée avec les migrations appliquées, un compte ADMI
 dans `import/media/` (voir plus bas). Dans un second terminal :
 
 ```bash
-npm run import:experiences -- --dry-run   # simulation : rien n'est écrit
-npm run import:experiences                # import
-npm run import:experiences                # relance : tout est « déjà importée, identique »
+npm run import:experiences -- --dry-run
+npm run import:experiences
 ```
+
+La première commande est une simulation : rien n'est écrit. Relancer la seconde ne change rien : tout est
+« déjà importée, identique ».
 
 | Option | Effet |
 |---|---|
@@ -65,17 +67,16 @@ les quatre fichiers avant de lancer l'import.
 | `tasghimout-sommet.webp` | `05-tasghimout-sommet.webp` | Couverture, Tasghimout | Que le sommet est bien le Jbel Tasghimout ; autorisation des 17 personnes environ |
 
 Elles ne font qu'environ 720 px de large : un original d'au moins 2 000 px serait plus net sur
-grand écran. On les remplace dans l'onglet « Images ».
+grand écran. On les remplace à l'étape « L'essentiel ».
 
 ## Publier ensuite
 
-1. Onglets « Général » et « Programme » : compléter le prix, relire les textes. Onglet
-   « Traductions » : faire relire le français et l'espagnol.
-2. Onglet « Images » : remplacer ou valider les photos.
-3. Onglet « Carte et itinéraire » : vérifier les étapes avec le guide, passer l'état à
-   « Vérifiée », puis activer « Afficher la carte sur le site ».
-4. Onglet « Général » : activer « Publier sur le site ». La page `/excursions` et le filtre
-   « Excursions » apparaissent dès la première excursion publiée.
+Dans le dashboard, ouvrir l'expérience, puis suivre les trois étapes :
+
+1. **L'essentiel** : relire les textes, remplacer ou valider les photos, faire relire le français et l'espagnol.
+2. **Le parcours** : vérifier chaque lieu avec le guide, puis afficher la carte sur le site.
+3. **Vérifier et publier** : lire ce qui manque, regarder l'aperçu, publier. La page `/excursions` et son lien
+   dans le menu apparaissent dès la première excursion publiée.
 
 ## Serveur distant
 

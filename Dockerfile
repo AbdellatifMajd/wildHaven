@@ -1,10 +1,11 @@
 # syntax=docker/dockerfile:1.7
-# Wild Heaven: public site (wildhaven.ma) + dashboard (admin.wildhaven.ma), one Next.js app.
+# Wild Haven: public site (wildhaven.ma) + dashboard (admin.wildhaven.ma), one Next.js app.
 #
-#   runner   – the production server (`node server.js`, Next.js standalone output)
+#   runner   – the production server (server.js of the Next.js standalone output)
 #   migrator – Prisma CLI: `prisma migrate deploy` (default) and `prisma db seed`
 #
-# The build never connects to the database: public pages read it at request time.
+# The build never connects to the database: public pages read it at their first visit
+# (BUILD_WITHOUT_DATABASE, src/components/site/data.ts).
 
 ARG NODE_IMAGE=node:24-bookworm-slim
 
@@ -33,7 +34,8 @@ ARG NEXT_PUBLIC_SITE_URL=https://wildhaven.ma
 # Background of the maps; empty: OpenFreeMap (src/components/map/base-map.ts).
 ARG NEXT_PUBLIC_MAP_STYLE_URL=
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
-    NEXT_PUBLIC_MAP_STYLE_URL=${NEXT_PUBLIC_MAP_STYLE_URL}
+    NEXT_PUBLIC_MAP_STYLE_URL=${NEXT_PUBLIC_MAP_STYLE_URL} \
+    BUILD_WITHOUT_DATABASE=1
 RUN npx prisma generate && npm run build
 
 # ---------------------------------------------------------------- migrations / seed
@@ -55,8 +57,11 @@ COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 # Uploaded images (src/lib/storage.ts). Mount a volume here to keep them.
 RUN mkdir -p storage/uploads/blogs storage/uploads/experiences storage/uploads/site && chown -R node:node storage
+# Resized photos (docker-compose.yml keeps them in a volume).
+RUN mkdir -p .next/cache/images && chown -R node:node .next/cache
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/experiences').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
-CMD ["node", "server.js"]
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+# Pages made at run time are made again after a restart: only the memory knew which ones were out of date.
+CMD ["sh", "-c", "rm -rf .next/server/route-cache && exec node server.js"]

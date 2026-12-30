@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt";
-import { AUTH_COOKIE } from "@/lib/auth/cookie";
+import { readToken } from "@/lib/auth/cookie";
 import { DEFAULT_LOCALE, isLocale, localePath } from "@/components/site/i18n/config";
-import { experienceService } from "@/modules/experiences";
+import { withSecurityHeaders } from "@/lib/security-headers";
+import { currentPath, HAS_CONTENT, isListPath, type Section } from "@/modules/shared/addresses";
 
 /**
  * One app, two hosts:
@@ -27,16 +28,7 @@ const SITE_ORIGIN = originOf(process.env.NEXT_PUBLIC_SITE_URL);
 
 const isDashboardPage = (path: string) =>
   path === "/admin" || path.startsWith("/admin/") || path === "/login";
-/** Roles that may use the admin API (the USER role has no dashboard). */
-const TEAM_ROLES: readonly string[] = ["ADMIN", "EDITOR"];
-
 const isAdminApi = (path: string) => path.startsWith("/api/admin/") || path.startsWith("/api/auth/");
-
-function readToken(req: NextRequest) {
-  const header = req.headers.get("authorization");
-  if (header?.startsWith("Bearer ")) return header.slice(7);
-  return req.cookies.get(AUTH_COOKIE)?.value;
-}
 
 const errorResponse = (status: number, code: string, message: string) =>
   NextResponse.json({ error: { code, message } }, { status });
@@ -62,42 +54,57 @@ function localePrefix(path: string) {
   return isLocale(segment) ? segment : null;
 }
 
-/** Trip pages of the public site, without the language prefix: /treks/<slug>, /excursions/<slug>. */
-const TRIP_PAGE = /^\/(treks|excursions)\/([^/]+)\/?$/;
-const EXCURSIONS_PAGE = /^\/excursions\/?$/;
+/** Pages written in the dashboard, without the language prefix. */
+const CONTENT_PAGE = /^\/(treks|excursions|destinations|travel-guides)\/([^/]+)$/;
 
 /**
- * With Cache Components a page sends its static shell (status 200) before it reads
- * the database, so its own notFound() can only add `noindex`. Unknown, unpublished
- * or wrong-kind trips get a real 404 here instead, before the page renders.
+ * Where a page of the site really is: `path` itself, another path when it was renamed, or null when
+ * there is none. With Cache Components a page may send its status before it reads the database, so its
+ * own notFound() can only add `noindex`: a real 404 or a redirect has to be decided here, before.
  * If the database cannot be read, the page decides.
  */
-async function isMissingTrip(path: string) {
-  const match = TRIP_PAGE.exec(path);
-  if (!match) return false;
+async function locate(path: string) {
   try {
-    const type = match[1] === "excursions" ? "EXCURSION" : "TOUR";
-    return !(await experienceService.isPublished(decodeURIComponent(match[2]), type));
+    const [, section, slug] = CONTENT_PAGE.exec(path) ?? [];
+    if (section) return await currentPath(section as Section, slug);
+    if (isListPath(path) && !(await HAS_CONTENT[path]())) return null;
   } catch {
-    return false;
+    // No database.
   }
+  return path;
 }
 
-/** Without any published excursion, their page would be empty: visitors go to the treks instead. */
-async function hasNoExcursions(path: string) {
-  if (!EXCURSIONS_PAGE.test(path)) return false;
-  try {
-    return (await experienceService.listPublished("EXCURSION")).length === 0;
-  } catch {
-    return false;
-  }
+const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
+
+/**
+ * Cross-site request forgery. Browsers send `Origin` with every POST, PUT, PATCH and DELETE:
+ * it must be the dashboard. The session cookie is not enough: the public site is on the same
+ * "site" as the dashboard, so SameSite=Lax lets its pages send it.
+ * Scripts (import/import.ts) send no Origin: they sign in, then use a Bearer header, which
+ * no browser adds by itself.
+ */
+function isForgedChange(req: NextRequest, path: string) {
+  if (SAFE_METHODS.includes(req.method)) return false;
+  const origin = req.headers.get("origin");
+  if (origin === null) return path !== "/api/auth/login" && !req.headers.get("authorization")?.startsWith("Bearer ");
+  // Without ADMIN_URL (local use) the dashboard is on the host that was asked for.
+  return ADMIN_ORIGIN ? origin !== ADMIN_ORIGIN : originOf(origin)?.split("//")[1] !== requestHost(req);
 }
+
+const isAdminHost = (req: NextRequest) => ADMIN_ORIGIN !== null && requestHost(req) === new URL(ADMIN_ORIGIN).host;
 
 export async function proxy(req: NextRequest) {
+  const isDashboard = ADMIN_ORIGIN ? isAdminHost(req) : isDashboardPage(req.nextUrl.pathname);
+  return withSecurityHeaders(await route(req), { isDashboard, siteOrigin: SITE_ORIGIN });
+}
+
+async function route(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
+  if (isAdminApi(path) && isForgedChange(req, path)) return errorResponse(403, "FORBIDDEN", "Origine refusée");
+
   if (ADMIN_ORIGIN) {
-    const onAdminHost = requestHost(req) === new URL(ADMIN_ORIGIN).host;
+    const onAdminHost = isAdminHost(req);
 
     if (onAdminHost) {
       if (path === "/") return redirectTo(ADMIN_ORIGIN, req, "/admin");
@@ -114,13 +121,20 @@ export async function proxy(req: NextRequest) {
     // English has a single URL: /en/treks -> /treks.
     if (prefix === DEFAULT_LOCALE) return redirectTo(SITE_ORIGIN ?? req.nextUrl.origin, req, path.slice(3) || "/");
     const locale = prefix ?? DEFAULT_LOCALE;
-    const pagePath = prefix ? path.slice(3) || "/" : path;
-    // /<locale>/404 matches no page: it renders app/global-not-found.tsx with a 404 status.
-    if (await isMissingTrip(pagePath)) return NextResponse.rewrite(new URL(`/${locale}/404`, req.url));
-    // Temporary: the page comes back with the first published excursion.
-    if (await hasNoExcursions(pagePath)) {
+    const pagePath = (prefix ? path.slice(3) : path).replace(/(?<=.)\/$/, "") || "/";
+    // One address per page: /Treks/Mount-Toubkal-Trek -> /treks/mount-toubkal-trek.
+    const lowerPath = pagePath.toLowerCase();
+    if (lowerPath !== pagePath && /^\/[a-z0-9/-]*$/.test(lowerPath)) {
+      return redirectTo(SITE_ORIGIN ?? req.nextUrl.origin, req, localePath(locale, lowerPath));
+    }
+    const current = await locate(pagePath);
+    // Without any published excursion visitors go to the treks: temporary, the page comes back with the first one.
+    if (current === null && pagePath === "/excursions") {
       return redirectTo(SITE_ORIGIN ?? req.nextUrl.origin, req, localePath(locale, "/treks"), 307);
     }
+    // /<locale>/404 matches no page: it renders app/global-not-found.tsx with a 404 status.
+    if (current === null) return NextResponse.rewrite(new URL(`/${locale}/404`, req.url));
+    if (current !== pagePath) return redirectTo(SITE_ORIGIN ?? req.nextUrl.origin, req, localePath(locale, current));
     if (prefix) return NextResponse.next();
     // Only en, fr and es reach app/(site)/[lang]: any other first segment is an English path (or a 404).
     return NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}${path === "/" ? "" : path}${req.nextUrl.search}`, req.url));
@@ -128,17 +142,11 @@ export async function proxy(req: NextRequest) {
 
   if (!path.startsWith("/api/admin/")) return NextResponse.next();
 
+  // First filter only (signature and expiry). Every handler checks the account and its role in
+  // the database (adminHandler, src/lib/auth/admin-handler.ts).
   const token = readToken(req);
-  const user = token ? await verifyToken(token) : null;
-  if (!user) return errorResponse(401, "UNAUTHORIZED", "Authentification requise");
-  // /me stays open so the dashboard can tell a USER account it has no access.
-  if (!TEAM_ROLES.includes(user.role) && path !== "/api/admin/me")
-    return errorResponse(403, "FORBIDDEN", "Accès refusé");
-
-  const headers = new Headers(req.headers);
-  headers.set("x-user-id", user.sub);
-  headers.set("x-user-role", user.role);
-  return NextResponse.next({ request: { headers } });
+  if (!token || !(await verifyToken(token))) return errorResponse(401, "UNAUTHORIZED", "Authentification requise");
+  return NextResponse.next();
 }
 
 export const config = {

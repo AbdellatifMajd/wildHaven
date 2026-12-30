@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "radix-ui";
+import { useReturnFocus } from "@/hooks/use-return-focus";
 import { cn } from "@/utils/cn";
 import { PanelCloseButton } from "./dialog";
 import { MODAL_ANIMATION, MODAL_OVERLAY } from "./layers";
@@ -16,11 +17,14 @@ function SheetContent({
   children,
   side = "left",
   closeLabel,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "left" | "right";
   closeLabel?: string;
 }) {
+  const returnFocus = useReturnFocus(onOpenAutoFocus);
+
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay className={cn(MODAL_OVERLAY, MODAL_ANIMATION)} />
@@ -35,6 +39,7 @@ function SheetContent({
             "right-0 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
           className,
         )}
+        {...returnFocus}
         {...props}
       >
         {children}

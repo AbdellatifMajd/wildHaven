@@ -1,48 +1,76 @@
 import type { MetadataRoute } from "next";
-import { getSiteSettings, getTrips, type Trip } from "@/components/site/data";
-import { tripPath } from "@/components/site/format";
-import { DEFAULT_LOCALE, LOCALES, localePath } from "@/components/site/i18n";
+import { getGuides, getPlaces, getReviews, getSections, getTeam, getTeamLanguages, getTrips } from "@/components/site/data";
+import { guidePath, placePath, tripPath } from "@/components/site/format";
+import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from "@/components/site/i18n";
+import { PRIVACY_DATE } from "@/components/site/i18n/privacy";
 import { absoluteUrl, languageAlternates } from "@/components/site/seo";
 
-/** The most recent of the dates (undefined if there are none). */
-function newest(dates: readonly (string | Date | null)[]) {
-  const times = dates.flatMap((date) => (date ? [new Date(date).getTime()] : []));
-  return times.length > 0 ? new Date(Math.max(...times)) : undefined;
+/** `path` in English: each page becomes one entry per language in which it is really written. */
+type Page = { path: string; languages?: readonly Locale[]; lastModified?: Date; images?: string[] };
+
+/** ISO dates sort like text. */
+function newest(dates: readonly string[]) {
+  const last = dates.toSorted().at(-1);
+  return last ? new Date(last) : undefined;
 }
+const lastChange = (items: readonly { updatedAt: string }[]) => newest(items.map(({ updatedAt }) => updatedAt));
+const addresses = (photos: readonly { src: string }[]) => photos.map(({ src }) => absoluteUrl(src));
 
 /**
- * The public pages and one page per published trip, in English, French and Spanish:
- * each URL lists its versions in the other languages (hreflang). Read at request time
- * (getTrips() calls connection()), never at build time: the Docker build has no database.
+ * Every public page that has something to show, with its photos and its versions in the other
+ * languages (hreflang). Its date is the one of its own content: a page without one has no date,
+ * and a phone number saved in the settings does not make the whole site look new.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Slugs, dates and photos are the same in every language.
-  const [trips, settings] = await Promise.all([getTrips(DEFAULT_LOCALE), getSiteSettings()]);
-  // Every page shows the contact details from the settings; list pages also show their trips.
-  const changed = (shown: readonly Trip[]) => newest([settings.updatedAt, ...shown.map((trip) => trip.updatedAt)]);
-  const ofKind = (kind: Trip["kind"]) => trips.filter((trip) => trip.kind === kind);
+  // Addresses, dates and photos are the same in every language.
+  const [trips, places, guides, team, teamLanguages, reviews, sections] = await Promise.all([
+    getTrips(DEFAULT_LOCALE),
+    getPlaces(DEFAULT_LOCALE),
+    getGuides(DEFAULT_LOCALE),
+    getTeam(DEFAULT_LOCALE),
+    getTeamLanguages(),
+    getReviews(),
+    getSections(),
+  ]);
+  const guideDates = guides.map(({ changedAt }) => changedAt);
 
-  const excursions = ofKind("excursion");
-
-  // English paths: each becomes one entry per language.
-  const pages = [
-    { path: "/", lastModified: changed(trips) },
-    { path: "/treks", lastModified: changed(ofKind("trek")) },
-    // Without excursions, /excursions redirects to /treks (src/proxy.ts).
-    ...(excursions.length > 0 ? [{ path: "/excursions", lastModified: changed(excursions) }] : []),
-    { path: "/book", lastModified: changed(trips) },
+  const pages: (Page | false)[] = [
+    { path: "/", lastModified: newest([...trips, ...places].map(({ updatedAt }) => updatedAt).concat(guideDates)) },
+    { path: "/treks", lastModified: lastChange(trips.filter(({ kind }) => kind === "trek")) },
+    sections.excursions && { path: "/excursions", lastModified: lastChange(trips.filter(({ kind }) => kind === "excursion")) },
+    sections.destinations && { path: "/destinations", lastModified: lastChange(places) },
+    sections.guides && { path: "/travel-guides", lastModified: newest(guideDates) },
+    sections.about && { path: "/about", languages: teamLanguages, lastModified: lastChange(team) },
+    sections.reviews && { path: "/reviews", lastModified: newest(reviews.map(({ createdAt }) => createdAt)) },
+    { path: "/book" },
+    { path: "/privacy", lastModified: new Date(PRIVACY_DATE) },
     ...trips.map((trip) => ({
       path: tripPath(trip, DEFAULT_LOCALE),
-      lastModified: changed([trip]),
-      images: trip.images.map(absoluteUrl),
+      languages: trip.languages,
+      lastModified: new Date(trip.updatedAt),
+      images: addresses(trip.photos),
+    })),
+    ...places.map((place) => ({
+      path: placePath(place, DEFAULT_LOCALE),
+      languages: place.languages,
+      lastModified: new Date(place.updatedAt),
+      images: addresses(place.photos),
+    })),
+    ...guides.map((guide) => ({
+      path: guidePath(guide, DEFAULT_LOCALE),
+      languages: guide.languages,
+      lastModified: new Date(guide.changedAt),
+      images: addresses(guide.photo ? [guide.photo] : []),
     })),
   ];
 
-  return pages.flatMap(({ path, ...page }) =>
-    LOCALES.map((locale) => ({
+  return pages.flatMap((page) => {
+    if (!page) return [];
+    const { path, languages = LOCALES, ...entry } = page;
+    return languages.map((locale) => ({
       url: absoluteUrl(localePath(locale, path)),
-      ...page,
-      alternates: { languages: languageAlternates(path, absoluteUrl) },
-    })),
-  );
+      ...entry,
+      alternates: { languages: languageAlternates(path, languages, absoluteUrl) },
+    }));
+  });
 }

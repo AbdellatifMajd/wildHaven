@@ -1,4 +1,5 @@
-import type { ExperienceMapInput, MapLeg, MapStop, StopRole, TravelMode } from "@/modules/experiences/map.schema";
+import { routeKind, type RouteKind, type StopRole, type TravelMode } from "@/modules/experiences/map-kinds";
+import type { ExperienceMapInput, MapLeg, MapStop } from "@/modules/experiences/map.schema";
 import type { LngLat } from "@/utils/geo";
 import type { Locale } from "../i18n";
 
@@ -11,6 +12,10 @@ export type JourneyLeg = Pick<MapLeg, "distanceKm" | "durationMin" | "ascentM" |
   mode: TravelMode;
   /** Null: the route is not confirmed, so nothing is drawn (never a straight line). */
   route: LngLat[] | null;
+  /** Where the route comes from; null without one. */
+  kind: RouteKind | null;
+  /** What the service that computed it asks to show. */
+  credit?: string;
 };
 
 export type JourneyStop = {
@@ -37,14 +42,12 @@ export type Journey = {
   start: LngLat | null;
 };
 
-const toJourneyLeg = ({ mode, verified, route, distanceKm, durationMin, ascentM, descentM }: MapLeg): JourneyLeg => ({
-  mode,
-  route: verified && route ? route : null,
-  distanceKm,
-  durationMin,
-  ascentM,
-  descentM,
-});
+/** The figures measured on a route that nobody confirmed stay in the dashboard with it. */
+function toJourneyLeg(leg: MapLeg): JourneyLeg {
+  const { mode, verified, route, credit, distanceKm, durationMin, ascentM, descentM } = leg;
+  if (route && !verified) return { mode, route: null, kind: null };
+  return { mode, route: route ?? null, kind: route ? routeKind(leg) : null, credit, distanceKm, durationMin, ascentM, descentM };
+}
 
 function toJourneyStop(stop: MapStop, index: number, locale: Locale): JourneyStop {
   const text = locale === "en" ? undefined : stop.translations?.[locale];
@@ -62,6 +65,10 @@ function toJourneyStop(stop: MapStop, index: number, locale: Locale): JourneySto
   };
 }
 
+/** Whether nothing is drawn between a stop and the one before it, although there is a way. A day may begin where the last one ended. */
+const isUndrawn = (stop: JourneyStop, index: number, stops: readonly JourneyStop[]) =>
+  index > 0 && !stop.leg?.route && (!stop.position || stop.position.join() !== stops[index - 1].position?.join());
+
 /** The public map in `locale`, or null: a draft, a hidden map or no confirmed place. */
 export function toJourney({ status, visible, stops: stored }: ExperienceMapInput, locale: Locale): Journey | null {
   if (!visible || status === "DRAFT") return null;
@@ -69,7 +76,7 @@ export function toJourney({ status, visible, stops: stored }: ExperienceMapInput
   if (!stops.some((stop) => stop.position)) return null;
   return {
     stops,
-    isComplete: stops.every((stop, index) => stop.position && (index === 0 || stop.leg?.route)),
+    isComplete: stops.every((stop) => stop.position) && !stops.some(isUndrawn),
     start: stops.find((stop) => stop.role === "start")?.position ?? null,
   };
 }
@@ -77,10 +84,15 @@ export function toJourney({ status, visible, stops: stored }: ExperienceMapInput
 /** Days with at least one stop, in order. */
 export const journeyDays = (stops: readonly JourneyStop[]) => [...new Set(stops.map((stop) => stop.day))];
 
-/** Ways of travelling with a route on the map, in order of appearance (legend). */
-export const journeyModes = (stops: readonly JourneyStop[]) => [
-  ...new Set(stops.flatMap(({ leg }) => (leg?.route ? [leg.mode] : []))),
-];
+/** What each line of the map means, in order of appearance: how one travels, and where the route comes from. */
+export function journeyLines(stops: readonly JourneyStop[]) {
+  const lines = stops.flatMap(({ leg }) => (leg?.kind ? [{ mode: leg.mode, kind: leg.kind, credit: leg.credit }] : []));
+  const isSame = (a: (typeof lines)[number], b: (typeof lines)[number]) => a.mode === b.mode && a.kind === b.kind && a.credit === b.credit;
+  return lines.filter((line, index) => lines.findIndex((other) => isSame(other, line)) === index);
+}
+
+/** Whether the map only gives the order of some stops. */
+export const hasUndrawnWay = (stops: readonly JourneyStop[]) => stops.some(isUndrawn);
 
 /**
  * Stops drawn for a day (0: the whole trip): its own, and the one it sets off from. A day
@@ -108,6 +120,9 @@ export function journeyPins(stops: readonly JourneyStop[]): JourneyPin[] {
   }
   return [...pins.values()];
 }
+
+/** Whether there is something to draw: two places, or a path that comes back to the only one. */
+export const isDrawable = (stops: readonly JourneyStop[]) => journeyPins(stops).length > 1 || stops.some(({ leg }) => leg?.route);
 
 export const pinLabel = ({ stops }: JourneyPin) => stops.map((stop) => stop.number).join(" · ");
 
