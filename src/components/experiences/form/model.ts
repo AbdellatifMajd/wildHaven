@@ -59,7 +59,6 @@ export type ExperienceForm = {
   imagePosition: string;
   map: MapValues;
   googleMap: string;
-  featured: boolean;
   /** Empty: the automatic address. */
   slug: string;
   sortOrder: string;
@@ -142,7 +141,6 @@ const NEW_FORM: Omit<ExperienceForm, "texts" | "map"> = {
   alts: {},
   imagePosition: CENTRE,
   googleMap: "",
-  featured: false,
   slug: "",
   sortOrder: "",
   pricing: [],
@@ -178,7 +176,6 @@ export function toForm(experience?: ExperienceDTO): ExperienceForm {
     imagePosition: experience.imagePosition,
     map,
     googleMap: experience.googleMap ?? "",
-    featured: experience.featured,
     slug: experience.slug,
     sortOrder: String(experience.sortOrder),
     pricing: toPricingTiers(experience.pricing).map((tier) => newPricingRow(tier)),
@@ -357,7 +354,6 @@ function toPayload(form: ExperienceForm, savedImages: readonly string[]) {
     translations: toTranslations(form),
     map: toMapPayload(map, gallery, savedImages),
     googleMap: form.googleMap.trim(),
-    featured: form.featured,
     slug: slugify(form.slug) || undefined,
     sortOrder: toNumber(form.sortOrder),
     pricing: tiers,

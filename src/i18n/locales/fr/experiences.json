@@ -32,7 +32,6 @@
     },
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
-    "featured": "En avant sur l'accueil",
     "missing": "Il manque pour publier : {{list}}.",
     "incomplete": "Textes incomplets {{list}}.",
     "needs": {
@@ -44,8 +43,6 @@
     "actions": {
       "label": "Actions pour {{name}}",
       "edit": "Modifier",
-      "feature": "Mettre en avant",
-      "unfeature": "Ne plus mettre en avant",
       "copy": "Dupliquer",
       "delete": "Supprimer"
     },
@@ -71,8 +68,6 @@
     "published": "Expérience publiée",
     "unpublished": "Expérience retirée du site",
     "copied": "Copie enregistrée en brouillon",
-    "featured": "Elle passe en premier sur la page d'accueil",
-    "unfeatured": "Elle n'est plus mise en avant sur la page d'accueil",
     "draftSaved": "Brouillon enregistré",
     "notReady": "Complétez les champs signalés avant de publier."
   },
@@ -92,6 +87,7 @@
       "online": "En ligne",
       "unsaved": "Modifications non enregistrées",
       "saving": "Enregistrement…",
+      "tracing": "Tracé des chemins, puis enregistrement…",
       "saved": "Tout est enregistré"
     },
     "actions": {
@@ -222,7 +218,7 @@
     },
     "advanced": {
       "title": "Options avancées",
-      "hint": "Adresse de la page, photo de partage, page d'accueil, prix internes."
+      "hint": "Adresse de la page, photo de partage, place dans les listes, prix internes."
     },
     "address": {
       "label": "Adresse de la page",
@@ -235,18 +231,13 @@
       "label": "Photo de partage",
       "hint": "Affichée quand la page est partagée, sur WhatsApp par exemple. Sans choix, c'est la première photo."
     },
-    "featured": {
-      "label": "Mettre en avant sur l'accueil",
-      "hint": "Les expériences mises en avant passent en premier sur la page d'accueil.",
-      "others": "Déjà en avant : {{names}}.",
-      "noOther": "Aucune autre ne l'est pour le moment."
-    },
     "place": {
       "label": "Place dans les listes",
       "TOUR": "{{place}} sur {{total}} parmi les treks.",
       "EXCURSION": "{{place}} sur {{total}} parmi les excursions.",
       "new": "Une nouvelle expérience prend la dernière place.",
-      "change": "L'ordre se change dans la liste des expériences"
+      "change": "L'ordre se change dans la liste des expériences",
+      "home": "Sur la page d'accueil, les dernières publiées passent toujours en premier."
     },
     "prices": {
       "label": "Prix internes",

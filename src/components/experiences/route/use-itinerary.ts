@@ -4,19 +4,16 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { MapFocus } from "@/components/map/map-canvas";
-import type { ComputedTrack } from "@/lib/routing";
 import type { ExperienceTexts } from "@/modules/experiences/experience.texts";
-import type { MapLeg, MapStop, TravelMode } from "@/modules/experiences/map.schema";
+import type { MapStop, TravelMode } from "@/modules/experiences/map.schema";
 import type { MapPlace } from "@/modules/places/place.schema";
 import { CONTENT_LOCALES, type ContentLocale } from "@/modules/shared/content.schema";
-import { isInMorocco, type LngLat } from "@/utils/geo";
+import type { LngLat } from "@/utils/geo";
 import type { ExperienceFormApi } from "../form/use-experience-form";
 import { withStops, type MapValues } from "../map/map-model";
-import { toRoute, type FileRoute } from "../map/route-file";
 import {
   addStop,
   byHand,
-  changeStop,
   confirmStop,
   describeStop,
   fromPlace,
@@ -32,21 +29,10 @@ import {
   type NewPlace,
   type Spot,
 } from "../map/stops";
-import type { MissingWay } from "../map/trip-file";
-import {
-  changeWay,
-  confirmWays,
-  drawRoute,
-  insertPoint,
-  removePointNear,
-  removeRoute,
-  setMode,
-  setRoutes,
-  waysOf,
-  type KnownWays,
-} from "../map/ways";
+import { hasOnlyNewPaths, withPathsOf } from "../map/tracing";
+import { confirmWays, removeRoute, setMode, waysOf, type KnownWays } from "../map/ways";
 import { followEnds, formerEnds } from "./ends";
-import { focusOf, stillThere, toConfirm, type Shown } from "./shown";
+import { focusOf, focusOnTrip, stillThere, toConfirm, type Shown } from "./shown";
 
 /** Where the search is open: for a new place at `spot`, or for the position of `id`. */
 export type SearchTarget = { spot: Spot; name?: string } | { id: string };
@@ -54,7 +40,7 @@ export type SearchTarget = { spot: Spot; name?: string } | { id: string };
 /** On a phone, the list and the map are shown one at a time. */
 export type RouteView = "list" | "map";
 
-/** The last change that can be taken back, as long as nothing else has changed since. `id`: the place that it was about. */
+/** The last change that can be taken back, as long as nothing but paths has come since. `id`: the place that it was about. */
 type LastChange = { before: MapValues; after: MapValues; ends: Ends; id?: string };
 /** The texts of the language being written, when the meeting point and the end followed the places. */
 type Ends = { locale: ContentLocale; before: ExperienceTexts; after: ExperienceTexts };
@@ -67,7 +53,7 @@ const today = () => new Date().toISOString().slice(0, 10);
  */
 export function useItinerary(api: ExperienceFormApi) {
   const { t } = useTranslation("route");
-  const { form, opened, errors, locale, update, fieldId } = api;
+  const { form, opened, errors, locale, update, fieldId, tracing } = api;
   const { map } = form;
   const { stops } = map;
 
@@ -91,7 +77,7 @@ export function useItinerary(api: ExperienceFormApi) {
   }
 
   const shown = stillThere(asked, stops);
-  const undoable = lastChange?.after === map ? lastChange : null;
+  const undoable = lastChange && hasOnlyNewPaths(lastChange.after, map) ? lastChange : null;
   const days = Math.max(form.days, ...stops.map(({ day }) => day), ...CONTENT_LOCALES.map((language) => form.texts[language].itinerary.length));
 
   const idOf = (part: string) => `${fieldId("map")}.${part}`;
@@ -140,7 +126,7 @@ export function useItinerary(api: ExperienceFormApi) {
       setLastChange(null);
       setMessage(t("done.undone"));
       if (added) setView("list");
-      update(({ texts }) => ({ map: before, texts: { ...texts, [ends.locale]: formerEnds(texts[ends.locale], ends.before, ends.after) } }), "map");
+      update(({ texts, map: now }) => ({ map: withPathsOf(before, now), texts: { ...texts, [ends.locale]: formerEnds(texts[ends.locale], ends.before, ends.after) } }), "map");
     }, ...(id ? [id] : []), `add.${added?.day ?? 1}`, "search", "pane");
   };
 
@@ -195,7 +181,7 @@ export function useItinerary(api: ExperienceFormApi) {
   const movePin = (id: string, moved: LngLat) => go(() => setShown({ kind: "place", id, moved }), "answer");
 
   /** What nobody confirmed yet, and the one that follows what is shown. */
-  const pending = toConfirm(stops);
+  const pending = toConfirm(stops, (stop) => tracing.stateOf(stop) === "tracing");
   const at = pending.findIndex((item) => (item.kind === "place" ? shown?.kind === "place" && item.id === shown.id : shown?.kind === "ways"));
   const next = pending.length === 1 && at === 0 ? undefined : pending[(at + 1) % pending.length];
   const showNext = () => next && open(next);
@@ -206,15 +192,21 @@ export function useItinerary(api: ExperienceFormApi) {
     if (shown?.kind === "aim" && shown.spot && position) {
       const id = crypto.randomUUID();
       const next = addStop(stops, id, shown.spot, byHand(shown.name, position, source, locale), known);
-      return close({ kind: "place", id }, () => change(next, t("done.added", { name: shown.name }), id));
+      return close({ kind: "place", id }, () => {
+        change(next, t("done.added", { name: shown.name }), id);
+        setFocus(focusOnTrip(next));
+      });
     }
     if (!shown || shown.kind === "ways" || !shown.id) return;
     const { id } = shown;
     const next = position ? placeStop(stops, id, { position, source, verified: true }) : confirmStop(stops, id);
-    close({ kind: "place", id }, () => change(next, t(position ? "done.placed" : "done.confirmed", { name: nameOf(id) }), id));
+    close({ kind: "place", id }, () => {
+      change(next, t(position ? "done.placed" : "done.confirmed", { name: nameOf(id) }), id);
+      setFocus(focusOnTrip(next));
+    });
   };
 
-  /** "Annuler", "Pas encore": what was moved, put or drawn is forgotten. */
+  /** "Annuler", "Pas encore": what was moved or put is forgotten. */
   const cancel = () => {
     if (shown?.kind === "place") go(() => setShown({ kind: "place", id: shown.id }), "answer", "pane");
     else if (shown?.kind === "aim" && shown.spot) openSearch({ spot: shown.spot, name: shown.name });
@@ -249,7 +241,7 @@ export function useItinerary(api: ExperienceFormApi) {
       change(next, done, id);
       setSearch(null);
       setShown({ kind: "place", id });
-      setFocus(focusOf({ kind: "place", id }, next));
+      setFocus(focusOnTrip(next));
     }, opener, id);
   };
 
@@ -268,7 +260,7 @@ export function useItinerary(api: ExperienceFormApi) {
       change(next, done, id);
       setSearch(null);
       setShown({ kind: "place", id });
-      setFocus({ position: place.position });
+      setFocus(focusOnTrip(next));
     }, id);
   };
 
@@ -312,46 +304,18 @@ export function useItinerary(api: ExperienceFormApi) {
   const confirmPaths = (ids: readonly string[]) =>
     close(shown, () => change(confirmWays(stops, ids), t("done.pathsConfirmed", { count: ids.length })));
 
-  /** The paths found in a file: drawn at once, public after a yes. */
-  const addRoutes = (routes: ReadonlyMap<string, FileRoute>, missing: readonly MissingWay[], file: string, from: string) => {
-    const next = setRoutes(stops, routes, t("note.file", { name: file, date: today() }));
-    flushSync(() => change(next, t("done.fileAdded", { name: file })));
-    open({ kind: "ways", ids: [...routes.keys()], missing }, from, next);
-  };
-
-  /** A path that a service computed: drawn at once as well, its figures only proposed. */
-  const addComputed = (id: string, { points, altitudes, service, credit }: ComputedTrack, from: string) => {
-    const { route, distanceKm, ascentM } = toRoute({ points, altitudes: altitudes.length > 0 ? altitudes : null, kind: "computed" });
-    const next = setRoutes(stops, new Map([[id, { route, kind: "computed", credit }]]), t("note.computed", { service, date: today() }));
-    flushSync(() => change(next, t("done.pathComputed"), id));
-    open({ kind: "ways", ids: [id], proposed: { distanceKm, ascentM: ascentM && Math.round(ascentM / 50) * 50 } }, from, next);
-  };
-
-  /** Begins with the path that is there, or with a line between both places, to bend along the trail. */
-  const draw = (id: string, from: string) => {
-    const index = stops.findIndex((stop) => stop.id === id);
-    const ends = [stops[index - 1]?.position, stops[index]?.position].filter((point) => !!point);
-    const route = stops[index]?.leg?.route ?? ends;
-    if (route.length > 1) open({ kind: "draw", id, route }, from);
-  };
-  const keepDrawing = (isConfirmed: boolean) => {
-    if (shown?.kind !== "draw") return;
-    const { id, route } = shown;
-    const drawn = drawRoute(stops, id, route, t("note.drawn", { date: today() }));
-    close({ kind: "ways", ids: [id] }, () => change(isConfirmed ? confirmWays(drawn, [id]) : drawn, t("done.pathKept"), id));
-  };
-  /** The API only accepts Morocco: a point put elsewhere is not kept. */
-  const setDrawing = (route: LngLat[]) => {
-    if (shown?.kind === "draw" && route.every(isInMorocco)) setShown({ ...shown, route, before: shown });
-  };
-  const addPoint = (point: LngLat) => shown?.kind === "draw" && setDrawing(insertPoint(shown.route, point));
-  const removePoint = (near: LngLat) => shown?.kind === "draw" && setDrawing(removePointNear(shown.route, near));
-  const undoDrawing = () => shown?.kind === "draw" && shown.before && setShown(shown.before);
-
+  /** The link takes its place: nobody looks for another path before it is asked. */
   const removePath = (id: string) =>
-    close(null, () => change(removeRoute(stops, id), t("done.pathRemoved", { name: nameOf(id) }), id));
+    close(null, () => {
+      tracing.leave(id);
+      change(removeRoute(stops, id), t("done.pathRemoved", { name: nameOf(id) }), id);
+    });
+
+  /** The button goes away as soon as it is used. */
+  const trace = (ids: readonly string[], ...focusOn: string[]) => go(() => tracing.trace(ids), ...focusOn);
 
   return {
+    tracing,
     stops,
     days,
     locale,
@@ -387,18 +351,9 @@ export function useItinerary(api: ExperienceFormApi) {
     backToStart,
     rename: (id: string, name: string) => change(renameStop(stops, id, locale, name, isNew(id))),
     describe: (id: string, text: string) => change(describeStop(stops, id, locale, text)),
-    changePlace: (id: string, changes: Partial<MapStop>) => change(changeStop(stops, id, changes)),
     setMode: (id: string, mode: TravelMode | null) => change(setMode(stops, id, mode)),
-    changeWay: (id: string, changes: Partial<MapLeg>) => change(changeWay(stops, id, changes)),
-    addRoutes,
-    addComputed,
-    draw,
-    setDrawing,
-    addPoint,
-    removePoint,
-    undoDrawing,
-    keepDrawing,
     removePath,
+    trace,
   };
 }
 

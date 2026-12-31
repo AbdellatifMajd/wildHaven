@@ -97,7 +97,6 @@
     "putOnMap": "Put it on the map",
     "search": "Search for its position",
     "addAfter": "Add a place after it",
-    "details": "More details",
     "remove": "Delete",
     "name": "Name of the place",
     "description": "Detail (optional)",
@@ -114,8 +113,17 @@
     "toConfirm": "Path to confirm",
     "recorded": "Path recorded with a GPS.",
     "drawn": "Path drawn by hand: the page says “approximate”.",
-    "computed": "Path calculated from OpenStreetMap, without the recording of a guide: the page says “approximate”.",
-    "remove": "Remove this path"
+    "computed": "Path drawn automatically from OpenStreetMap: the page says “approximate”.",
+    "remove": "Remove this path",
+    "traced": "Path drawn",
+    "tracing": "Drawing the path…",
+    "link": "Dashed link",
+    "waiting": "Drawn once both places are confirmed",
+    "failed": "No path found: dashed link",
+    "trace": "Draw the path",
+    "retry": "Try again",
+    "wrong": "Is a trail missing or wrong?",
+    "report": "Report it to OpenStreetMap"
   },
   "spot": {
     "first": "first",
@@ -135,16 +143,11 @@
     "confirmed": "The position of “{{name}}” is confirmed.",
     "pathsConfirmed_one": "The path is confirmed.",
     "pathsConfirmed_other": "{{count}} paths are confirmed.",
-    "fileAdded": "The file “{{name}}” is on the map.",
-    "pathKept": "The path you drew is added to the route.",
-    "pathComputed": "A calculated path is on the map.",
     "pathRemoved": "The path that leads to “{{name}}” is removed.",
     "undone": "Change undone."
   },
   "note": {
     "byHand": "Put on the map by hand, {{date}}",
-    "drawn": "Drawn by hand on the map, {{date}}",
-    "file": "File {{name}}, added {{date}}",
     "computed": "{{service}}, from OpenStreetMap data, {{date}}"
   },
   "map": {
@@ -161,45 +164,9 @@
     "next": "Next to confirm",
     "paths_one": "{{count}} path",
     "paths_other": "{{count}} paths",
-    "found_one": "Path found for {{count}} part of the route out of {{total}}.",
-    "found_other": "Path found for {{count}} parts of the route out of {{total}}.",
-    "missing": "Nothing for “{{from}} → {{to}}”.",
-    "missingFar": "The file passes {{km}} km from “{{name}}”.",
-    "missingUnplaced": "“{{name}}” is not on the map yet.",
     "pathQuestion": "Is this the path you take with your customers?",
     "pathYes": "Yes, this is our path",
-    "pathNo": "Not yet",
-    "proposed": "According to the calculation: {{figures}}.",
-    "takeFigures": "Use these figures"
-  },
-  "draw": {
-    "hint": "Click along the trail to add points. Drag a point to move it, double-click it to remove it.",
-    "straight": "For now, this is a straight line, not a path. Add points along the trail.",
-    "addPoint": "Add a point in the middle of the map",
-    "removePoint": "Remove the point nearest to the middle",
-    "undo": "Undo the last change",
-    "yes": "This is our path",
-    "later": "Keep for later"
-  },
-  "file": {
-    "title": "Guide's GPS file (optional)",
-    "description": "The route recorded by a watch or a phone (.gpx file). One file is enough: it is shared out between your places.",
-    "choose": "Choose a GPS file",
-    "placesFirst": "First put at least two places on the map.",
-    "errors": {
-      "size": "This file is too large: 10 MB at most.",
-      "format": "This is not a GPS track. Ask the guide for a file that ends in “.gpx”.",
-      "empty": "This file does not contain any track. Ask the guide for a new recording.",
-      "outside": "This track is not in Morocco.",
-      "gap": "The recording was interrupted: more than 2 km in a row are missing.",
-      "noPlace": "This file does not join any of your places. Check their position, or the file."
-    },
-    "distance": "{{km}} km",
-    "distanceAndClimb": "{{km}} km and {{m}} m of climb",
-    "measured": "Measured on the recorded and confirmed paths: {{figures}}.",
-    "measuredPart": "Measured on {{ways}} of the {{total}} parts of the route: {{figures}}.",
-    "used": "The page shows them.",
-    "use": "Show these figures on the page"
+    "pathNo": "Not yet"
   },
   "visitors": {
     "places_one": "{{count}} place",
@@ -208,12 +175,18 @@
     "ways_other": "{{count}} paths",
     "and": "{{places}} and {{ways}}",
     "seen": "Visitors will see {{seen}}.",
-    "nothing": "Visitors will see the map once two places, or a path, are confirmed.",
+    "nothing": "Visitors will see the map once two places are confirmed.",
     "hidden": "This map is hidden on the website.",
     "show": "Show it",
     "afterGoogle": "Visitors see your Google map. The website's map shows {{seen}}.",
     "left": "To confirm: {{left}}.",
-    "check": "Check"
+    "check": "Check",
+    "tracing_one": "Drawing a path…",
+    "tracing_other": "Drawing {{count}} paths…",
+    "untraced_one": "{{count}} part of the route is joined by a dashed line.",
+    "untraced_other": "{{count}} parts of the route are joined by dashed lines.",
+    "trace_one": "Draw the path",
+    "trace_other": "Draw the paths"
   },
   "google": {
     "title": "Your Google map",
@@ -222,54 +195,13 @@
     "frame": "Google map of the route",
     "prepareHint": "The website's own map can replace it. You prepare it with the names of your places, and your Google map stays online in the meantime.",
     "prepare": "Prepare the website's map",
-    "confirmFirst": "To replace it with the website's map, add your places below and confirm at least two of them, or a path.",
+    "confirmFirst": "To replace it with the website's map, add your places below and confirm at least two of them.",
     "ready": "The website's map already shows {{seen}}. Your Google map stays online until you replace it.",
     "use": "Use the website's map",
     "askTitle": "Replace the Google map?",
     "askText": "Once the route is saved, your visitors will see the website's map, with {{seen}}. Your map stays in your Google account.",
     "replaced": "The website's map will replace your Google map once you save.",
     "keep": "Keep the Google map"
-  },
-  "options": {
-    "title": "Advanced options",
-    "hint": "Altitudes, photos of the places, times, path drawn by hand, Google link.",
-    "placePart": "Details of a place",
-    "place": "Place",
-    "position": "Position copied from Google Maps",
-    "positionHint": "On Google Maps, right-click the place, then click the two numbers: they are copied.",
-    "positionFormat": "Paste the two numbers copied from Google Maps, separated by a comma.",
-    "showPosition": "See it",
-    "altitude": "Altitude (m)",
-    "photo": "Photo of the place",
-    "noPhoto": "No photo",
-    "photoNumber": "Photo {{number}}",
-    "currentPhoto": "Current photo",
-    "noGallery": "First add photos in the step “The essentials”.",
-    "note": "Note for the team",
-    "noteHint": "Where the information comes from, what is still to be checked. Never shown on the website.",
-    "wayFile": "GPS file of this part",
-    "draw": "Draw the path by hand",
-    "changePath": "Change the path by hand",
-    "compute": "Suggest a calculated path",
-    "computeFailed": "No path was found, or the service is not answering. You can add a GPS file, or draw the path.",
-    "placesFirst": "First put these two places on the map to add their path.",
-    "distanceKm": "Distance (km)",
-    "durationMin": "Time (min)",
-    "ascentM": "Climb (m)",
-    "descentM": "Descent (m)",
-    "figuresHint": "Only figures that were measured or given by the guide.",
-    "notPossible": "This number is not possible here.",
-    "tripPart": "The whole route",
-    "trip": {
-      "distanceKm": "Total distance (km)",
-      "ascentM": "Total climb (m)",
-      "hint": "Shown at the top of the page. Only figures that were measured or given by the guide."
-    },
-    "hide": "Hide the map on the website",
-    "hideHint": "Your places stay saved here.",
-    "google": "Link to a Google My Maps map",
-    "googleHint": "Your visitors then see this map instead of the website's own.",
-    "googleError": "Paste the link to a map made with Google My Maps (google.com/maps/d/…)."
   },
   "problems": {
     "nameMissing": "Give this place a name, or delete it.",
@@ -281,9 +213,9 @@
     "dayTooLate": "This place is on day {{day}}, after the end of the route. Move it.",
     "duplicate": "This place is stored twice. Delete it, then add it again.",
     "routeMissing": "The path to this place is empty. Remove it.",
-    "routeStraight": "This is a straight line, not a path. Add points along the trail, or remove it.",
+    "routeStraight": "This is a straight line, not a path. Remove it.",
     "routeGap": "The path does not reach this place. Check the place, or remove the path.",
-    "invalid": "A number is not possible in the details of this place.",
-    "stops": "The path stops {{km}} km from “{{name}}”. Check the place, or the file."
+    "invalid": "The website refuses a value of this place. Delete it, then add it again.",
+    "stops": "The path stops {{km}} km from “{{name}}”. Check the place, or remove the path."
   }
 }

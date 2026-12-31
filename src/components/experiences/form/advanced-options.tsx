@@ -5,10 +5,8 @@ import { useTranslation } from "react-i18next";
 import { FoldedSection } from "@/components/content/folded-section";
 import { FormField } from "@/components/shared/form-field";
 import { ImageUploader } from "@/components/shared/image-uploader";
-import { SwitchRow } from "@/components/shared/switch-row";
 import { Input } from "@/components/ui/input";
 import { slugify } from "@/lib/slugify";
-import { namesOf } from "@/modules/shared/names";
 import { useGetExperiencesQuery } from "@/store/api/experiences-api";
 import { newImageBytes } from "@/types/images";
 import { SITE_URL } from "@/utils/site-url";
@@ -28,7 +26,7 @@ export function AdvancedOptions({ api }: FieldProps) {
       <div className="grid max-w-3xl grid-cols-1 gap-6">
         <AddressField api={api} />
         <SharePhotoField api={api} />
-        <HomePageFields api={api} />
+        <PlaceInLists api={api} />
         <InternalPrices api={api} />
       </div>
     </FoldedSection>
@@ -92,36 +90,25 @@ function SharePhotoField({ api: { form, errors, fieldId, set } }: FieldProps) {
   );
 }
 
-/** Its place on the home page and among the experiences of the same kind. Nothing is said of the others before they are known. */
-function HomePageFields({ api: { form, saved, locale, fieldId, set } }: FieldProps) {
+/** Its place among the experiences of the same kind. Nothing is said before the others are known. */
+function PlaceInLists({ api: { form, saved } }: FieldProps) {
   const { t } = useTranslation("experiences");
   const { data: experiences } = useGetExperiencesQuery();
   const kind = typeOf(form);
-  const featured = experiences?.filter((other) => other.featured && other.id !== saved?.id).map((other) => namesOf(other)[locale]);
-  const others = featured && t(featured.length > 0 ? "form.featured.others" : "form.featured.noOther", { names: featured.join(", ") });
   const sameKind = experiences?.filter((other) => other.type === kind) ?? [];
   const place = sameKind.findIndex((other) => other.id === saved?.id) + 1;
 
+  if (saved && place === 0) return null;
   return (
-    <>
-      <SwitchRow
-        id={fieldId("featured")}
-        label={t("form.featured.label")}
-        hint={[t("form.featured.hint"), others].filter(Boolean).join(" ")}
-        checked={form.featured}
-        onCheckedChange={(featured) => set("featured", featured)}
-      />
-      {(!saved || place > 0) && (
-        <div className="grid gap-1">
-          <p className="text-13 font-medium">{t("form.place.label")}</p>
-          <p className="text-xs text-muted-foreground">
-            {saved ? t(`form.place.${kind}`, { place, total: sameKind.length }) : t("form.place.new")}{" "}
-            <Link href="/admin/experiences?order=1" className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40">
-              {t("form.place.change")}
-            </Link>
-          </p>
-        </div>
-      )}
-    </>
+    <div className="grid gap-1">
+      <p className="text-13 font-medium">{t("form.place.label")}</p>
+      <p className="text-xs text-muted-foreground">
+        {saved ? t(`form.place.${kind}`, { place, total: sameKind.length }) : t("form.place.new")}{" "}
+        <Link href="/admin/experiences?order=1" className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40">
+          {t("form.place.change")}
+        </Link>
+      </p>
+      <p className="text-xs text-muted-foreground">{t("form.place.home")}</p>
+    </div>
   );
 }

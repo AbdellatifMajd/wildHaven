@@ -27,7 +27,6 @@ const EMPTY: TripRow = {
   imageAlt: null,
   imageAlts: {},
   imagePosition: "50% 50%",
-  featured: false,
   metaTitle: null,
   metaDescription: null,
   ogImage: null,

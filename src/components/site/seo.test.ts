@@ -34,7 +34,6 @@ const trip = (locale: "en" | "fr" | "es", changes: Partial<TripRow> = {}) =>
       imageAlt: "Three walkers",
       imageAlts: null,
       imagePosition: "50% 50%",
-      featured: false,
       metaTitle: null,
       metaDescription: null,
       ogImage: null,

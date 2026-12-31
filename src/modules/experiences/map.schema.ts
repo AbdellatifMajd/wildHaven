@@ -16,7 +16,7 @@ export * from "./map-kinds";
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 
-export const legSchema = z.object({
+const legSchema = z.object({
   mode: z.enum(TRAVEL_MODES),
   route: z.array(pointSchema).min(2).max(MAX_ROUTE_POINTS).optional(),
   /** Unknown for the maps stored before it existed: see `routeKind`. */

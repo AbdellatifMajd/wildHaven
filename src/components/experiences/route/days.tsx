@@ -31,11 +31,10 @@ type DaysProps = {
   /** Without the map of the site, only the texts are written. */
   hasPlaces: boolean;
   problemOf: (id: string) => string | undefined;
-  onDetails: (id: string) => void;
 };
 
 /** The days: what is done, and the places, which can be dragged from one day to another. */
-export function Days({ api, itinerary, hasPlaces, problemOf, onDetails }: DaysProps) {
+export function Days({ api, itinerary, hasPlaces, problemOf }: DaysProps) {
   const { t } = useTranslation("route");
   const dndId = useId();
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -85,7 +84,7 @@ export function Days({ api, itinerary, hasPlaces, problemOf, onDetails }: DaysPr
         {Array.from({ length: days }, (_, index) => index + 1).map((day) => (
           <FormSection key={day} title={days > 1 ? t("day.title", { day }) : t("day.only")}>
             <DayText api={api} day={day} days={days} />
-            {hasPlaces && <DayPlaces itinerary={itinerary} day={day} draggedId={draggedId} problemOf={problemOf} onDetails={onDetails} />}
+            {hasPlaces && <DayPlaces itinerary={itinerary} day={day} draggedId={draggedId} problemOf={problemOf} />}
           </FormSection>
         ))}
       </div>

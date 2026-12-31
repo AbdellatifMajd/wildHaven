@@ -96,6 +96,13 @@ test("a new place goes where it is asked, and travels like the one before it", (
   assert.equal(addStop(riding, "new", { day: 1, index: 2 }, place)[2].leg?.mode, "horse");
 });
 
+test("the road from the city says nothing of the trek that follows", () => {
+  const city: MapStop = { ...stop("city", 1, 0), position: [-8, 31.63] };
+  const arrived = addStop([city], "a", { day: 1, index: 1 }, { ...place, position: at(0), verified: true });
+  assert.equal(arrived[1].leg?.mode, "car");
+  assert.equal(addStop(arrived, "b", { day: 1, index: 2 }, { ...place, position: at(1) })[2].leg?.mode, "walk");
+});
+
 test("a way that nobody described stays so", () => {
   const silent = stops.map((item) => ({ ...item, leg: undefined }));
   assert.equal(summary(moveStop(silent, "d", { day: 1, index: 1 })), "a1 d1- b1- c2-");

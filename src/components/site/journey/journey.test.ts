@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExperienceMapInput, MapStop } from "@/modules/experiences/map.schema";
 import type { LngLat } from "@/utils/geo";
-import { hasUndrawnWay, journeyLines, journeyPins, pinLabel, stopsOnMap, toJourney } from "./journey";
+import { getDictionary } from "../i18n";
+import { journeyLines, journeyPins, pinLabel, pinName, stopsOnMap, toJourney } from "./journey";
 
 const base: LngLat = [-7.92, 31.13];
 const top: LngLat = [-7.91, 31.06];
@@ -24,7 +25,10 @@ const map = (stops: MapStop[], changes: Partial<ExperienceMapInput> = {}): Exper
   stops,
   ...changes,
 });
-const outAndBack = [stop("base", 1, base, { role: "start" }), stop("top", 2, top), stop("back", 2, base, { role: "end" })];
+const outAndBack = [stop("base", 1, base, { role: "start" }), stop("top", 2, top), stop("back", 2, base, {
+  role: "end",
+  leg: { mode: "walk", route: route.toReversed(), verified: true, source: "private note" },
+})];
 
 test("drafts, hidden maps and maps without a confirmed place are not public", () => {
   assert.equal(toJourney(map(outAndBack, { status: "DRAFT" }), "en"), null);
@@ -42,11 +46,12 @@ test("unconfirmed positions, routes and notes never leave the server", () => {
   );
   assert.equal(journey?.stops[1].position, null);
   assert.equal(journey?.stops[1].leg?.route, null);
-  assert.equal(journey?.isComplete, false);
+  // A single place is on the map: nothing is linked to it.
+  assert.equal(journey?.isComplete, true);
   assert.ok(!JSON.stringify(journey).includes("private note"));
 });
 
-test("a map is complete when every place and every route is confirmed", () => {
+test("a map is complete when a path follows the whole trip", () => {
   assert.equal(toJourney(map(outAndBack), "en")?.isComplete, true);
   assert.deepEqual(toJourney(map(outAndBack), "en")?.start, base);
 });
@@ -55,10 +60,8 @@ test("a day that begins where the last one ended needs no path", () => {
   const morning = stop("morning", 2, top, { leg: undefined });
   const journey = toJourney(map([...outAndBack.slice(0, 2), morning]), "en");
   assert.equal(journey?.isComplete, true);
-  assert.equal(hasUndrawnWay(journey?.stops ?? []), false);
   const elsewhere = toJourney(map([...outAndBack.slice(0, 2), { ...morning, position: base }]), "en");
   assert.equal(elsewhere?.isComplete, false);
-  assert.equal(hasUndrawnWay(elsewhere?.stops ?? []), true);
 });
 
 test("the figures of a path are public once it is confirmed; those given without a path are", () => {
@@ -101,4 +104,16 @@ test("a day shows its stops and the place it sets off from; a place visited twic
   const stops = toJourney(map(outAndBack), "en")?.stops ?? [];
   assert.deepEqual(stopsOnMap(stops, 2).map(({ id, leg }) => [id, !!leg]), [["base", false], ["top", true], ["back", true]]);
   assert.deepEqual(journeyPins(stops).map(pinLabel), ["1 · 3", "2"]);
+});
+
+test("the first and the last stops shown have their own markers, a round trip both on the same one", () => {
+  const { stops } = toJourney(map(outAndBack), "en") ?? { stops: [] };
+  const ends = (day: number) => journeyPins(stopsOnMap(stops, day)).map(({ isStart, isEnd }) => [isStart, isEnd]);
+  assert.deepEqual(ends(0), [[true, true], [false, false]]);
+  assert.deepEqual(journeyPins(stops.slice(0, 2)).map(({ isStart, isEnd }) => [isStart, isEnd]), [[true, false], [false, true]]);
+  assert.deepEqual(journeyPins(stops.slice(0, 1)).map(({ isStart, isEnd }) => [isStart, isEnd]), [[false, false]]);
+  const labels = getDictionary("en").map;
+  const [first, second] = journeyPins(stops).map((pin) => pinName(pin, labels));
+  assert.ok(first.startsWith(`${labels.start} · ${labels.end}. `) && first.includes("base"));
+  assert.ok(!second.includes(labels.start) && second.includes("top"));
 });

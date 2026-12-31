@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HEIGHT, placeName, projection, WIDTH, type SketchName } from "./sketch";
+import { halfWidth, HEIGHT, placeName, projection, WIDTH, type SketchName } from "./sketch";
 
 const LONG = "Sommet du Jbel Tasghimout";
 /** With the letters of a phone. */
@@ -44,4 +44,12 @@ test("a name wider than the drawing is shortened", () => {
   const name = placeName("Tizi n'Ouanoums, le col qui sépare la vallée du lac Ifni et celle de Toubkal", { x: 80, y: 80 }, []);
   assert.ok(name.text.endsWith("…") && name.text.startsWith("Tizi n'Ouanoums"));
   assert.ok(isInside(name));
+});
+
+test("a pin with a flag is longer, and its name stands further", () => {
+  const plain = halfWidth("2", { isStart: false, isEnd: false });
+  const both = halfWidth("1 · 5", { isStart: true, isEnd: true });
+  assert.ok(both > plain);
+  const [near, far] = [plain, both].map((half) => placeName("Imlil", { x: 400, y: 60 }, [], half).x);
+  assert.ok(far - near >= both - plain);
 });

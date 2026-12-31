@@ -32,9 +32,16 @@ test("clicking again on the pin goes from one of its places to the next", () => 
   assert.equal(stopAtPin(stops, "b", "a"), "b");
 });
 
-test("a path to be confirmed is pale; the one being drawn is left to its tool", () => {
-  assert.deepEqual(editorRoutes(stops).map(({ isDraft }) => isDraft), [false, true]);
-  assert.equal(editorRoutes(stops, "b").length, 1);
+test("the line of the trip never stops: a path to be confirmed is pale, a link joins the others", () => {
+  assert.deepEqual(editorRoutes(stops).map(({ mode, isDraft }) => [mode, isDraft]), [["walk", false], ["walk", true]]);
+  const bare = [stops[0], stop("b", top, { leg: { mode: "walk", verified: false } })];
+  assert.deepEqual(editorRoutes(bare), [{ mode: "link", points: [base, top] }]);
+});
+
+test("the first and the last places have their flags", () => {
+  assert.deepEqual(editorPins(stops, "fr").map(({ isStart, isEnd }) => [isStart, isEnd]), [[true, true], [false, false]]);
+  assert.deepEqual(editorPins(stops.slice(0, 2), "fr").map(({ isStart, isEnd }) => [isStart, isEnd]), [[true, false], [false, true]]);
+  assert.equal(editorPins(stops.slice(0, 1), "fr")[0].isStart, false);
 });
 
 test("visitors only see what is confirmed", () => {

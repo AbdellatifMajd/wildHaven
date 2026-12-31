@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { Marker, type Map as MapLibreMap } from "maplibre-gl";
-import { createBaseMap, drawRoutes, fitPoints, watchPins } from "@/components/map/base-map";
+import { createBaseMap, drawRoutes, fitPoints, keepFitted, watchPins } from "@/components/map/base-map";
+import { createFlag } from "@/components/map/flag";
 import type { Dictionary } from "../i18n";
-import { fill } from "./fill";
-import { journeyPins, journeyPoints, pinLabel, type JourneyPin, type JourneyStop } from "./journey";
+import { journeyPins, journeyPoints, pinLabel, pinName, type JourneyPin, type JourneyStop } from "./journey";
+import { END_FLAG, START_FLAG } from "./markers";
+import { trackOf } from "./track";
 
 /** No background tiles (the places are still drawn), or no map at all. */
 export type MapProblem = "basemap" | "map";
@@ -13,7 +15,7 @@ export type MapProblem = "basemap" | "map";
 /** The stop shown as current; `zoom` when the visitor asked for it. */
 export type JourneySelection = { id: string; zoom: boolean };
 
-type Labels = Pick<Dictionary["map"], "pin" | "controls">;
+type Labels = Pick<Dictionary["map"], "pin" | "start" | "end" | "controls">;
 
 export type JourneyMapProps = {
   stops: readonly JourneyStop[];
@@ -28,17 +30,16 @@ export type JourneyMapProps = {
 
 const CLOSE_ZOOM = 13;
 
-const routesOf = (stops: readonly JourneyStop[]) =>
-  stops.flatMap(({ leg }) => (leg?.route ? [{ mode: leg.mode, points: leg.route }] : []));
-
 type PlacedPin = { pin: JourneyPin; marker: Marker };
 
 function placePin(map: MapLibreMap, pin: JourneyPin, labels: Labels, onClick: () => void): PlacedPin {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "map-pin";
-  button.textContent = pinLabel(pin);
-  button.setAttribute("aria-label", fill(labels.pin, { number: pinLabel(pin), name: pin.stops[0].name }));
+  button.toggleAttribute("data-start", pin.isStart);
+  button.toggleAttribute("data-end", pin.isEnd);
+  button.append(...(pin.isStart ? [createFlag(START_FLAG)] : []), pinLabel(pin), ...(pin.isEnd ? [createFlag(END_FLAG)] : []));
+  button.setAttribute("aria-label", pinName(pin, labels));
   button.addEventListener("click", onClick);
   return { pin, marker: new Marker({ element: button }).setLngLat(pin.position).addTo(map) };
 }
@@ -93,7 +94,7 @@ export default function JourneyMap({ stops, selection, recentre, labels, onPin, 
     const { map, ready } = current;
     const placed = journeyPins(stops).map((pin) => placePin(map, pin, labels, () => latest.current.onPin(pin.stops)));
     pins.current = placed;
-    void ready.then(() => drawRoutes(map, routesOf(stops)));
+    void ready.then(() => drawRoutes(map, trackOf(stops)));
     const stopWatching = watchPins(map, placed.map(({ marker }) => marker));
     return () => {
       stopWatching();
@@ -102,7 +103,11 @@ export default function JourneyMap({ stops, selection, recentre, labels, onPin, 
   }, [stops, labels]);
 
   useEffect(() => {
-    if (view.current) fitPoints(view.current.map, journeyPoints(stops));
+    const map = view.current?.map;
+    if (!map) return;
+    const points = journeyPoints(stops);
+    fitPoints(map, points);
+    return keepFitted(map, points);
   }, [stops, recentre]);
 
   useEffect(() => {

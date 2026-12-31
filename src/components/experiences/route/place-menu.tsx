@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { EllipsisVertical, ListPlus, MapPin, Pencil, Search, SlidersHorizontal, TextCursorInput, Trash2, type LucideIcon } from "lucide-react";
+import { EllipsisVertical, ListPlus, MapPin, Pencil, Search, TextCursorInput, Trash2, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,14 +22,13 @@ type PlaceMenuProps = {
   onDescribe: () => void;
   onSearch: () => void;
   onPutOnMap: () => void;
-  onDetails: () => void;
   onRemove: () => void;
 };
 
 type Action = { label: string; Icon: LucideIcon; act: () => void };
 
 /** What can be done with a place, beside moving it. */
-export function PlaceMenu({ id, name, hasDescription, onAddAfter, onRename, onDescribe, onSearch, onPutOnMap, onDetails, onRemove }: PlaceMenuProps) {
+export function PlaceMenu({ id, name, hasDescription, onAddAfter, onRename, onDescribe, onSearch, onPutOnMap, onRemove }: PlaceMenuProps) {
   const { t } = useTranslation("route");
   // Every action moves the focus: it waits until the menu, which gives it back to its button, is closed.
   const chosen = useRef<(() => void) | null>(null);
@@ -39,7 +38,6 @@ export function PlaceMenu({ id, name, hasDescription, onAddAfter, onRename, onDe
     { label: t("place.putOnMap"), Icon: MapPin, act: onPutOnMap },
     { label: t("place.search"), Icon: Search, act: onSearch },
     ...(onAddAfter ? [{ label: t("place.addAfter"), Icon: ListPlus, act: onAddAfter }] : []),
-    { label: t("place.details"), Icon: SlidersHorizontal, act: onDetails },
   ];
 
   return (

@@ -59,7 +59,6 @@ export type Trip = {
   /** Every photo, in order; the first one is the cover. */
   photos: TripPhoto[];
   photo: TripPhoto | null;
-  featured: boolean;
   /** Map and stops, when they are public and at least one place is confirmed. */
   journey: Journey | null;
   /** Frame of the trip's Google My Maps map, shown instead of `journey`. */
@@ -103,7 +102,6 @@ export type TripRow = {
   imageAlt: string | null;
   imageAlts: unknown;
   imagePosition: string;
-  featured: boolean;
   metaTitle: string | null;
   metaDescription: string | null;
   ogImage: string | null;
@@ -158,7 +156,6 @@ function toEnglishTrip(row: TripRow): Trip {
     faq: readJson(faqSchema, row.faq, []).filter(isAnswered),
     photos,
     photo: photos[0] ?? null,
-    featured: row.featured,
     journey: null,
     googleMap: googleMapFrame(row.googleMap ?? ""),
     metaTitle: row.metaTitle ?? "",
@@ -221,6 +218,10 @@ export function localizeTrip({ trip: source, alts, translations, map }: TripSour
     english: english(),
   };
 }
+
+/** The latest published first: the home page. Trips of the same moment keep the order chosen in the dashboard. */
+export const newestFirst = (trips: readonly Trip[]) =>
+  trips.toSorted((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
 
 /**
  * Whether the page is really written in its language. When it is not, visitors still find it,

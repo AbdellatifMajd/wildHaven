@@ -8,7 +8,6 @@ import {
   getSections,
   getSiteSettings,
   getTrips,
-  type Trip,
 } from "@/components/site/data";
 import { getDictionary, localePath, photoOf, type Dictionary, type Locale } from "@/components/site/i18n";
 import { guideWords } from "@/components/site/i18n/guides";
@@ -20,6 +19,7 @@ import { Band, More, Rich } from "@/components/site/parts";
 import { Photo } from "@/components/site/photo";
 import { ReviewList } from "@/components/site/review-list";
 import { homeSchema, pageMetadata } from "@/components/site/seo";
+import { newestFirst } from "@/components/site/trip";
 import { TripCards } from "@/components/site/trip-card";
 import { DEFAULT_MEALS_IMAGE } from "@/modules/settings/settings.schema";
 
@@ -87,23 +87,20 @@ async function ExcursionsButton({ locale }: { locale: Locale }) {
   );
 }
 
-/** Trips chosen in the dashboard ("featured") first, then the others in their order. */
-const pick = (trips: readonly Trip[], max: number) =>
-  [...trips.filter((trip) => trip.featured), ...trips.filter((trip) => !trip.featured)].slice(0, max);
-
 async function Trips({ locale }: { locale: Locale }) {
   const { home } = getDictionary(locale);
   const [trips, places] = await Promise.all([getTrips(locale), getPlaces(locale)]);
   if (trips.length === 0) return null;
-  const treks = trips.filter((trip) => trip.kind === "trek");
-  const excursions = trips.filter((trip) => trip.kind === "excursion");
+  const newest = newestFirst(trips);
+  const treks = newest.filter((trip) => trip.kind === "trek");
+  const excursions = newest.filter((trip) => trip.kind === "excursion");
   return (
     <Band
       id="activities"
       title={home.listTitle(excursions.length > 0)}
       intro={home.listLede(treks.length, excursions.length)}
     >
-      <TripCards trips={[...pick(treks, MAX.treks), ...pick(excursions, MAX.excursions)]} places={places} locale={locale} />
+      <TripCards trips={[...treks.slice(0, MAX.treks), ...excursions.slice(0, MAX.excursions)]} places={places} locale={locale} />
       <div className="band-foot">
         {treks.length > 0 && <More href={localePath(locale, "/treks")}>{home.allTreks(treks.length)}</More>}
         {excursions.length > 0 && (

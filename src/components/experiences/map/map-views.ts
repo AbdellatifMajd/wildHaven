@@ -1,6 +1,7 @@
 import type { MapRoute } from "@/components/map/base-map";
 import type { MapPin } from "@/components/map/map-canvas";
 import { isDrawable, journeyPins, toJourney } from "@/components/site/journey/journey";
+import { trackOf } from "@/components/site/journey/track";
 import type { MapStop } from "@/modules/experiences/map.schema";
 import type { ContentLocale } from "@/modules/shared/content.schema";
 import type { MapValues } from "./map-model";
@@ -38,6 +39,8 @@ export const editorPins = (stops: readonly MapStop[], locale: ContentLocale, sel
       title: titleOf(group, locale),
       position: stop.position,
       isVerified: group.every((item) => item.stop.verified),
+      isStart: stops.length > 1 && group.some(({ number }) => number === 1),
+      isEnd: stops.length > 1 && group.some(({ number }) => number === stops.length),
     };
   });
 
@@ -48,9 +51,9 @@ export function stopAtPin(stops: readonly MapStop[], id: string, selectedId?: st
   return group[(selected + 1) % group.length]?.stop.id ?? id;
 }
 
-/** Every path, the ones to be confirmed being pale. The one being drawn has its own tool. */
-export const editorRoutes = (stops: readonly MapStop[], editedId?: string): MapRoute[] =>
-  stops.flatMap(({ id, leg }) => (leg?.route && id !== editedId ? [{ mode: leg.mode, points: leg.route, isDraft: !leg.verified }] : []));
+/** The same line as on the site, from the start to the finish, with the paths to be confirmed: those are pale. */
+export const editorRoutes = (stops: readonly MapStop[]): MapRoute[] =>
+  trackOf(stops.map(({ position, leg }) => ({ position, leg: leg && { mode: leg.mode, route: leg.route, isDraft: !leg.verified } })));
 
 /** What the visitors would see on the map if it were shown: same rules as the site (`toJourney`, `TripMap`). */
 export function visitorView(map: MapValues) {

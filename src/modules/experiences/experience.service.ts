@@ -53,6 +53,13 @@ function checkEssentials(next: Publishable & { published: boolean }, current?: P
   if (missing) throw invalidField(missing, ESSENTIAL_MESSAGES[missing]);
 }
 
+/**
+ * Whether it has never been published. Until v2 no date was recorded, and the rows of that time
+ * received the one of their creation, drafts included: on a page that is not online, it says nothing.
+ */
+const isUnpublished = ({ published, publishedAt, createdAt }: Experience) =>
+  !published && (!publishedAt || publishedAt.getTime() === createdAt.getTime());
+
 /** The English name, or nothing when the column borrows the one of another language. */
 const englishName = (title: string, translations?: ExperienceTranslations) => (translations?.nameFrom ? "" : title);
 
@@ -172,7 +179,8 @@ export class ExperienceService {
       slug,
       priceFrom: lowestPrice(input.pricing) ?? input.priceFrom,
       ogImage: nextOgImage(current, input),
-      publishedAt: publishedAt ?? (input.published ? new Date() : undefined),
+      // The latest published comes first on the home page: hiding a page for a while does not change its date.
+      publishedAt: input.published && isUnpublished(current) ? new Date() : (publishedAt ?? undefined),
     };
     const updated = await this.experiences.update(id, changes, updatedAt);
     if (publishedAt && updated.slug !== current.slug) {

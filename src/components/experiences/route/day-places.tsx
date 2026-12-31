@@ -17,11 +17,10 @@ type DayPlacesProps = {
   day: number;
   draggedId: string | null;
   problemOf: (id: string) => string | undefined;
-  onDetails: (id: string) => void;
 };
 
 /** The places of a day, in order, with the way that leads to each of them. */
-export function DayPlaces({ itinerary, day, draggedId, problemOf, onDetails }: DayPlacesProps) {
+export function DayPlaces({ itinerary, day, draggedId, problemOf }: DayPlacesProps) {
   const { t } = useTranslation("route");
   const { stops, days, search, idOf } = itinerary;
   const places = stopsOfDay(stops, day);
@@ -51,7 +50,7 @@ export function DayPlaces({ itinerary, day, draggedId, problemOf, onDetails }: D
                     <SearchBox itinerary={itinerary} target={target} />
                   </div>
                 )}
-                <PlaceRow itinerary={itinerary} stop={stop} problem={problemOf(stop.id)} onDetails={() => onDetails(stop.id)} />
+                <PlaceRow itinerary={itinerary} stop={stop} problem={problemOf(stop.id)} />
                 {search && "id" in search && search.id === stop.id && (
                   <div className="pt-2">
                     <SearchBox itinerary={itinerary} target={search} />

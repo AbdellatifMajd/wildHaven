@@ -19,12 +19,10 @@ type PlaceRowProps = {
   stop: MapStop;
   /** What has to be corrected. */
   problem?: string;
-  /** Opens the advanced options on this place. */
-  onDetails: () => void;
 };
 
 /** A place of the list: its number and its name, whether it is confirmed, and the ways to move it. */
-export function PlaceRow({ itinerary, stop, problem, onDetails }: PlaceRowProps) {
+export function PlaceRow({ itinerary, stop, problem }: PlaceRowProps) {
   const { t } = useTranslation("route");
   const [isWriting, setIsWriting] = useState(false);
   const { stops, days, locale, shown, idOf } = itinerary;
@@ -124,7 +122,6 @@ export function PlaceRow({ itinerary, stop, problem, onDetails }: PlaceRowProps)
             onDescribe={() => write("description")}
             onSearch={() => itinerary.openSearch({ id })}
             onPutOnMap={() => itinerary.aimAt(id, id)}
-            onDetails={onDetails}
             onRemove={() => itinerary.remove(id)}
           />
         </span>

@@ -3,14 +3,17 @@ import {
   Map as MapLibreMap,
   NavigationControl,
   setWorkerUrl,
+  type ExpressionSpecification,
   type GeoJSONSource,
   type LineLayerSpecification,
   type Marker,
   type RasterSourceSpecification,
   type StyleSpecification,
+  type SymbolLayerSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLE_URL } from "@/lib/map-style";
+import type { TrackLine } from "@/components/site/journey/track";
 import { TRAVEL_MODES, type TravelMode } from "@/modules/experiences/map-kinds";
 import { boundsOf, type LngLat } from "@/utils/geo";
 
@@ -41,13 +44,24 @@ const DATA_CREDIT = '<a href="https://www.openstreetmap.org/copyright" target="_
 /** Our own sources and layers: their names all start with it. */
 const ROUTES = "routes";
 const CASING = `${ROUTES}-casing`;
-const ROUTE_LINES: Record<TravelMode, LineLayerSpecification["paint"]> = {
-  car: { "line-color": "#FF4D4D", "line-width": 5 },
-  walk: { "line-color": "#1FA34A", "line-width": 5 },
-  horse: { "line-color": "#F5A300", "line-width": 5, "line-dasharray": [0.8, 1.2] },
-};
+const ARROW = `${ROUTES}-arrow`;
+/** A path is a plain line, in the colour of its way of travelling. */
+const PATH_COLOURS: Record<TravelMode, string> = { car: "#FF4D4D", walk: "#1FA34A", horse: "#F5A300" };
+/** A link between two places is thin and dashed: nobody takes it for a path. */
+const LINK_LINE = { "line-color": "#161714", "line-width": 2.5, "line-dasharray": [2.4, 1.8] } as const satisfies LineLayerSpecification["paint"];
 /** Routes still to be checked are pale (dashboard only). */
-const OPACITY = { "line-opacity": ["case", ["get", "isDraft"], 0.4, 1] } as const satisfies LineLayerSpecification["paint"];
+const OPACITY: ExpressionSpecification = ["case", ["get", "isDraft"], 0.4, 1];
+/** Pixels between two arrows; a shorter line has one, in its middle. */
+const ARROW_SPACING = 110;
+const ARROWS = {
+  "symbol-placement": "line",
+  "symbol-spacing": ARROW_SPACING,
+  "icon-image": ARROW,
+  "icon-rotation-alignment": "map",
+  // The names of the villages stay on the map, and so does the direction of the trip.
+  "icon-allow-overlap": true,
+  "icon-ignore-placement": true,
+} as const satisfies SymbolLayerSpecification["layout"];
 
 /** Plain background: the places and routes are readable on it before, or without, the tiles. */
 const BLANK_STYLE: StyleSpecification = {
@@ -77,7 +91,7 @@ export type MapLabels = {
   twoFingers: string;
 };
 
-export type MapRoute = { mode: TravelMode; points: readonly LngLat[]; isDraft?: boolean };
+export type MapRoute = TrackLine;
 
 const toLocale = (labels: MapLabels) => ({
   "Map.Title": labels.title,
@@ -100,21 +114,56 @@ const toGeoJson = (routes: readonly MapRoute[]): GeoJSON.FeatureCollection => ({
   })),
 });
 
-/** One line layer per way of travelling (the dash pattern differs too, not only the colour). */
+/** The arrow of the direction, twice as large as it is shown: a dark head with a white edge, pointing right. */
+function drawArrow() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 36;
+  const pen = canvas.getContext("2d");
+  if (!pen) return null;
+  pen.lineJoin = "round";
+  pen.beginPath();
+  pen.moveTo(9, 7);
+  pen.lineTo(29, 18);
+  pen.lineTo(9, 29);
+  pen.lineTo(14, 18);
+  pen.closePath();
+  pen.strokeStyle = "#fff";
+  pen.lineWidth = 7;
+  pen.stroke();
+  pen.fillStyle = "#161714";
+  pen.fill();
+  return pen.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+/** One white band under the whole trip, the paths and the links on it, then the arrows. */
 function addRouteLayers(map: MapLibreMap) {
   const layout = { "line-cap": "round", "line-join": "round" } as const;
+  const isLink: ExpressionSpecification = ["==", ["get", "mode"], "link"];
   map.addSource(ROUTES, { type: "geojson", data: toGeoJson([]) });
-  map.addLayer({ id: CASING, type: "line", source: ROUTES, layout, paint: { "line-color": "#fff", "line-width": 8 } });
+  map.addLayer({
+    id: CASING,
+    type: "line",
+    source: ROUTES,
+    layout,
+    paint: { "line-color": "#fff", "line-width": ["case", isLink, 5.5, 8] },
+  });
+  map.addLayer({ id: `${ROUTES}-link`, type: "line", source: ROUTES, filter: isLink, paint: { ...LINK_LINE, "line-opacity": OPACITY } });
   for (const mode of TRAVEL_MODES) {
     map.addLayer({
       id: `${ROUTES}-${mode}`,
       type: "line",
       source: ROUTES,
       filter: ["==", ["get", "mode"], mode],
-      layout: mode === "walk" ? layout : {},
-      paint: { ...ROUTE_LINES[mode], ...OPACITY },
+      layout,
+      paint: { "line-color": PATH_COLOURS[mode], "line-width": 5, "line-opacity": OPACITY },
     });
   }
+  // The style that arrives later brings its own images and forgets this one: it is given each time it is missing.
+  map.setMissingStyleImageResolver((id) => {
+    const arrow = id === ARROW ? drawArrow() : null;
+    if (arrow) map.addImage(ARROW, arrow, { pixelRatio: 2 });
+  });
+  map.addLayer({ id: `${ROUTES}-arrows`, type: "symbol", source: ROUTES, layout: ARROWS, paint: { "icon-opacity": OPACITY } });
 }
 
 type Style = StyleSpecification;
@@ -227,8 +276,29 @@ export function drawRoutes(map: MapLibreMap, routes: readonly MapRoute[]) {
 }
 
 /** Shows every point (nothing to do without points). */
-export function fitPoints(map: MapLibreMap, points: readonly LngLat[]) {
-  if (points.length > 0) map.fitBounds(boundsOf(points), FIT);
+export function fitPoints(map: MapLibreMap, points: readonly LngLat[], isAnimated = true) {
+  if (points.length > 0) map.fitBounds(boundsOf(points), { ...FIT, animate: isAnimated }, { isFit: true });
+}
+
+/**
+ * Keeps every point in sight when the map changes size (a phone turned round, full screen), as long
+ * as nobody has moved it since `fitPoints`. Returns what stops it.
+ */
+export function keepFitted(map: MapLibreMap, points: readonly LngLat[]) {
+  const view = () => [map.getZoom(), ...map.getCenter().toArray()].join(" ");
+  let fitted = view();
+  const note = (event: object) => {
+    if ("isFit" in event) fitted = view();
+  };
+  const refit = () => {
+    if (view() === fitted) fitPoints(map, points, false);
+  };
+  map.on("moveend", note);
+  map.on("resize", refit);
+  return () => {
+    map.off("moveend", note);
+    map.off("resize", refit);
+  };
 }
 
 /**

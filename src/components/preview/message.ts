@@ -49,7 +49,6 @@ const tripRow = z.object({
   imageAlt: optionalText,
   imageAlts: json,
   imagePosition: text,
-  featured: z.boolean(),
   metaTitle: optionalText,
   metaDescription: optionalText,
   ogImage: optionalText,

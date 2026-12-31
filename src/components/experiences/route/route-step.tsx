@@ -13,8 +13,6 @@ import { mapProblems } from "../map/map-model";
 import { Days } from "./days";
 import { GoogleMapCard } from "./google-map-card";
 import { MapPane } from "./map-pane";
-import { RouteOptions } from "./route-options";
-import { TripFile } from "./trip-file";
 import { UndoBar } from "./undo-bar";
 import { useItinerary, type Itinerary } from "./use-itinerary";
 import { Visitors } from "./visitors";
@@ -24,16 +22,16 @@ const UNDER_SWITCH = "@max-4xl:[&_:is(button,input,textarea,summary)]:scroll-mt-
 const ABOVE_UNDO_BAR = "[&_:is(button,input,textarea,summary)]:scroll-mb-16";
 
 /**
- * Second step of the form: what is done day by day, and the places in order, found by their names.
+ * Second step of the form: what is done day by day, and the places in order, found by their names:
+ * the start, the finish, and those between them. The paths follow by themselves (./use-tracing.ts).
  * The map is beside them, or takes their place on a phone.
  */
 export function RouteStep({ api }: { api: ExperienceFormApi }) {
   const { t } = useTranslation("route");
   const itinerary = useItinerary(api);
-  const { form, fieldId, goTo } = api;
+  const { form, fieldId } = api;
   const { map, googleMap, days } = form;
   const { stops, view, setView, idOf, nameOf } = itinerary;
-  const [detailsId, setDetailsId] = useState<string | null>(null);
   /** The map of the site is being prepared, while the visitors still see the one of Google. */
   const [isPreparing, setIsPreparing] = useState(false);
   const hasGoogleMap = !!googleMapFrame(googleMap.trim());
@@ -46,12 +44,6 @@ export function RouteStep({ api }: { api: ExperienceFormApi }) {
     const { id, day } = stops[index];
     return { id, reason, name: `${index + 1}. ${nameOf(id)}`, text: t(`problems.${reason}`, { day }) };
   });
-
-  const openDetails = (id: string) => {
-    flushSync(() => setDetailsId(id));
-    goTo("map.place");
-  };
-  const openProblem = ({ id, reason }: (typeof problems)[number]) => (reason === "invalid" ? openDetails(id) : itinerary.select(id));
 
   const prepare = () => {
     flushSync(() => setIsPreparing(true));
@@ -77,7 +69,7 @@ export function RouteStep({ api }: { api: ExperienceFormApi }) {
                   <li key={`${problem.id}-${problem.reason}`} className="flex gap-2">
                     <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
                     <span className="min-w-0">
-                      <button type="button" onClick={() => openProblem(problem)} className="block text-left font-medium underline underline-offset-2 touch:min-h-11">
+                      <button type="button" onClick={() => itinerary.select(problem.id)} className="block text-left font-medium underline underline-offset-2 touch:min-h-11">
                         {problem.name}
                       </button>
                       {problem.text}
@@ -94,11 +86,8 @@ export function RouteStep({ api }: { api: ExperienceFormApi }) {
             itinerary={itinerary}
             hasPlaces={hasMap}
             problemOf={(id) => problems.find((problem) => problem.id === id)?.text}
-            onDetails={openDetails}
           />
           <ExperienceText api={api} field="endPoint" hint={t("ends.end")} />
-          {hasMap && <TripFile api={api} itinerary={itinerary} />}
-          <RouteOptions api={api} itinerary={itinerary} placeId={detailsId} onPlaceChange={setDetailsId} />
         </div>
         {hasMap && (
           <MapPane

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { RETIRED_PHOTOS } from "./content";
 import { langOf } from "./localize";
-import { isTranslated, localizeTrip, toTripSource, type TripRow } from "./trip";
+import { isTranslated, localizeTrip, newestFirst, toTripSource, type TripRow } from "./trip";
 
 const row = (changes: Partial<TripRow> = {}): TripRow => ({
   id: "trip",
@@ -29,7 +29,6 @@ const row = (changes: Partial<TripRow> = {}): TripRow => ({
   imageAlt: "Three walkers",
   imageAlts: { "/images/photos/b.jpg": { en: "The refuge" } },
   imagePosition: "40% 50%",
-  featured: false,
   metaTitle: "Climb Toubkal in four days",
   metaDescription: null,
   ogImage: null,
@@ -85,4 +84,11 @@ test("a translated page never borrows the English search engine texts", () => {
 test("each photo has the text of the page's language, or the English one", () => {
   assert.deepEqual(inLocale("fr").photos.map((photo) => photo.alt), ["Trois marcheurs", "The refuge"]);
   assert.deepEqual(inLocale("en").photos.map((photo) => photo.alt), ["Three walkers", "The refuge"]);
+});
+
+test("the latest published comes first; trips of the same moment keep the order of the dashboard", () => {
+  const trip = (id: string, day: string | null) => localizeTrip(toTripSource(row({ id, slug: id, publishedAt: day ? new Date(day) : null })), "en");
+  const trips = [trip("a", "2026-11-02T08:00:00Z"), trip("undated", null), trip("b", "2026-11-02T08:00:00Z"), trip("new", "2026-12-31T09:00:00Z")];
+  assert.deepEqual(newestFirst(trips).map(({ slug }) => slug), ["new", "a", "b", "undated"]);
+  assert.deepEqual(trips.map(({ slug }) => slug), ["a", "undated", "b", "new"]);
 });

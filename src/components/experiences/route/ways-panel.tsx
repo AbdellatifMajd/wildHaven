@@ -4,21 +4,16 @@ import { Check, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useFormatters } from "@/hooks/use-formatters";
-import { routeKind, type MapLeg } from "@/modules/experiences/map.schema";
-import { pathProblem, type MissingWay } from "../map/trip-file";
+import { routeKind } from "@/modules/experiences/map.schema";
+import { pathProblem } from "../map/ways";
 import { NextButton } from "./place-panel";
-import type { ProposedFigures } from "./shown";
 import type { Itinerary } from "./use-itinerary";
 
-type WaysPanelProps = {
-  itinerary: Itinerary;
-  ids: readonly string[];
-  missing?: readonly MissingWay[];
-  proposed?: ProposedFigures;
-};
+/** Where a trail that is missing or wrong on the map is reported: the routing services follow it. */
+const REPORT_URL = "https://www.openstreetmap.org/fixthemap";
 
-/** One path, or all those of a file: is it the one that the guide follows? */
-export function WaysPanel({ itinerary, ids, missing = [], proposed }: WaysPanelProps) {
+/** One path, or several: is it the one that the guide follows? */
+export function WaysPanel({ itinerary, ids }: { itinerary: Itinerary; ids: readonly string[] }) {
   const { t } = useTranslation("route");
   const format = useFormatters();
   const { stops, idOf, nameOf, hasNext } = itinerary;
@@ -36,19 +31,6 @@ export function WaysPanel({ itinerary, ids, missing = [], proposed }: WaysPanelP
         <p className="font-semibold break-words">
           {only ? t("way.label", { from: nameOf(only.from.id), to: nameOf(only.to.id) }) : t("pane.paths", { count: ways.length })}
         </p>
-        {missing.length > 0 && (
-          <>
-            <p>{t("pane.found", { count: ways.length, total: ways.length + missing.length })}</p>
-            <ul className="list-disc pl-5">
-              {missing.map(({ from, to, stop, km }) => (
-                <li key={to.id}>
-                  {t("pane.missing", { from: nameOf(from.id), to: nameOf(to.id) })}
-                  {stop && ` ${t(km ? "pane.missingFar" : "pane.missingUnplaced", { name: nameOf(stop.id), km: km && format.number(km) })}`}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
         {kinds.map((kind) => (
           <p key={kind} className="text-foreground-secondary">
             {t(`way.${kind}`)}
@@ -62,9 +44,16 @@ export function WaysPanel({ itinerary, ids, missing = [], proposed }: WaysPanelP
               </p>
             ),
         )}
-        {only && proposed && <Proposed figures={proposed} leg={only.leg} onUse={() => itinerary.changeWay(only.to.id, proposed)} />}
         {ready.length > 0 && <p>{t("pane.pathQuestion")}</p>}
-        {asked.length === 0 && <p>{t("way.confirmed")}</p>}
+        {asked.length === 0 && !kinds.includes("computed") && <p>{t("way.confirmed")}</p>}
+        {kinds.includes("computed") && (
+          <p className="text-foreground-secondary">
+            {t("way.wrong")}{" "}
+            <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              {t("way.report")}
+            </a>
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -88,27 +77,5 @@ export function WaysPanel({ itinerary, ids, missing = [], proposed }: WaysPanelP
         {hasNext && <NextButton itinerary={itinerary} />}
       </div>
     </>
-  );
-}
-
-/** What a service says of the path that it computed. It becomes a figure of the trip when somebody takes it. */
-function Proposed({ figures: { distanceKm, ascentM }, leg, onUse }: { figures: ProposedFigures; leg: MapLeg; onUse: () => void }) {
-  const { t } = useTranslation("route");
-  const format = useFormatters();
-  if (!distanceKm) return null;
-  const isUsed = leg.distanceKm === distanceKm && leg.ascentM === ascentM;
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p>
-        {t("pane.proposed", {
-          figures: t(ascentM ? "file.distanceAndClimb" : "file.distance", { km: format.number(distanceKm), m: format.number(ascentM ?? 0) }),
-        })}
-      </p>
-      {!isUsed && (
-        <Button type="button" variant="outline" size="sm" onClick={onUse}>
-          {t("pane.takeFigures")}
-        </Button>
-      )}
-    </div>
   );
 }

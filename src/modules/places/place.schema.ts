@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRAVEL_MODES } from "@/modules/experiences/map-kinds";
 import { pointSchema } from "@/modules/shared/content.schema";
 import type { LngLat } from "@/utils/geo";
 
@@ -53,7 +54,7 @@ export type MapPlace = {
   origin: PlaceOrigin;
 };
 
-/** What the dashboard knows before any search, and which services are available. `canCompute`: paths on foot. */
+/** What the dashboard knows before any search, and which services are available. `canCompute`: the path between two places. */
 export type KnownPlaces = { places: MapPlace[]; canSuggest: boolean; canSearch: boolean; canCompute: boolean };
 
 const text = z.string().trim().min(2).max(120);
@@ -72,6 +73,6 @@ export const placeQuerySchema = z.discriminatedUnion("mode", [
 ]);
 export type PlaceQuery = z.input<typeof placeQuerySchema>;
 
-/** The two ends of a path to compute. */
-export const trackQuerySchema = z.object({ from: point.pipe(pointSchema), to: point.pipe(pointSchema) });
+/** The two ends of a path to compute, and how one travels between them. */
+export const trackQuerySchema = z.object({ from: point.pipe(pointSchema), to: point.pipe(pointSchema), mode: z.enum(TRAVEL_MODES) });
 export type TrackQuery = z.input<typeof trackQuerySchema>;

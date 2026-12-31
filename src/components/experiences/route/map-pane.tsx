@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 import type { LngLat } from "@/utils/geo";
 import { editorPins, editorRoutes, stopAtPin } from "../map/map-views";
-import { DrawPanel } from "./draw-panel";
 import { AimPanel, PlacePanel } from "./place-panel";
 import type { Itinerary } from "./use-itinerary";
 import { WaysPanel } from "./ways-panel";
@@ -24,7 +23,7 @@ type MapPaneProps = {
 export function MapPane({ itinerary, className, children }: MapPaneProps) {
   const { t } = useTranslation("route");
   const { stops, locale, shown, focus, idOf } = itinerary;
-  /** Middle of the map, where a place is put or a path drawn; null until there is a map. */
+  /** Middle of the map, where a place is put; null until there is a map. */
   const [centre, setCentre] = useState<LngLat | null>(null);
   const [fits, setFits] = useState(0);
 
@@ -37,7 +36,6 @@ export function MapPane({ itinerary, className, children }: MapPaneProps) {
 
   const selectedId = shown?.kind === "place" ? shown.id : undefined;
   const moved = shown?.kind === "place" ? shown.moved : undefined;
-  const drawing = shown?.kind === "draw" ? shown : null;
   const isPlacing = shown?.kind === "aim";
   /** Under the fixed pin, the former position would only confuse. */
   const hiddenId = isPlacing ? shown.id : undefined;
@@ -49,7 +47,7 @@ export function MapPane({ itinerary, className, children }: MapPaneProps) {
       .filter(({ id }) => id !== hiddenId)
       .map((pin) => (moved && pin.id === selectedId ? { ...pin, position: moved, isVerified: false } : pin));
   }, [stops, locale, selectedId, hiddenId, moved]);
-  const routes = useMemo(() => editorRoutes(stops, drawing?.id), [stops, drawing?.id]);
+  const routes = useMemo(() => editorRoutes(stops), [stops]);
 
   return (
     <div className={cn("grid grid-cols-1 gap-3", className)}>
@@ -58,23 +56,19 @@ export function MapPane({ itinerary, className, children }: MapPaneProps) {
         pins={pins}
         routes={routes}
         selectedId={selectedId}
-        editedRoute={drawing?.route}
         isPlacing={isPlacing}
         focus={focus}
         fitKey={String(fits)}
         onSelect={(id) => itinerary.select(stopAtPin(stops, id, selectedId))}
         onCentre={setCentre}
         onMovePin={itinerary.movePin}
-        onRouteChange={itinerary.setDrawing}
-        onRoutePoint={itinerary.addPoint}
       />
       <div id={idOf("pane")} role="group" tabIndex={-1} aria-label={t("pane.label")} className="grid grid-cols-1 gap-3 rounded-md border p-3 outline-none">
         {shown?.kind === "place" && <PlacePanel itinerary={itinerary} id={shown.id} moved={shown.moved} />}
         {shown?.kind === "aim" && <AimPanel itinerary={itinerary} name={shown.name} centre={centre} />}
-        {shown?.kind === "ways" && <WaysPanel itinerary={itinerary} {...shown} />}
-        {drawing && <DrawPanel itinerary={itinerary} drawing={drawing} centre={centre} />}
+        {shown?.kind === "ways" && <WaysPanel itinerary={itinerary} ids={shown.ids} />}
         {!shown && <p className="text-13 text-foreground-secondary">{t(stops.length > 0 ? "pane.choose" : "pane.empty")}</p>}
-        {stops.length > 1 && !isPlacing && !drawing && (
+        {stops.length > 1 && !isPlacing && (
           <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => setFits(fits + 1)}>
             <Maximize2 aria-hidden="true" />
             {t("pane.all")}

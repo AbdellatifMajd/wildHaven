@@ -9,9 +9,11 @@ const AREA = { left: 56, right: WIDTH - 56, top: 44, bottom: HEIGHT - 44 };
 /** About 1 km: a single place still gets a scale. */
 const MIN_SPAN = 0.01;
 
-/** From the centre of a pin to its name, beside it, then on the line above or under it. */
-const BESIDE = 32;
+/** From the centre of a pin to its name, on the line above or under it. */
 const NEXT_LINE = 44;
+/** On a phone, the pins are drawn larger (map.css), and a name beside one keeps this distance. */
+const PHONE_SCALE = 1.4;
+const BESIDE = 7;
 /** Space to plan for a letter, half a line and half a pin: on a phone, where they are drawn larger (map.css). */
 const LETTER = 14;
 const HALF_LINE = 14;
@@ -36,16 +38,21 @@ export function projection(points: readonly LngLat[]) {
   });
 }
 
+/** Half the width of a pin: a circle for one number, longer with several of them or with a flag. */
+export const halfWidth = (label: string, { isStart, isEnd }: { isStart: boolean; isEnd: boolean }) =>
+  Math.max(18, (label.length * 8 + (Number(isStart) + Number(isEnd)) * 18 + 14) / 2);
+
 /**
  * The name stands on the outer side of its pin, as the other pins are on the inner side. A long
  * one goes under it, or above it when it would hide another pin or leave the drawing.
  */
-export function placeName(name: string, { x, y }: SketchPoint, others: readonly SketchPoint[]): SketchName {
+export function placeName(name: string, { x, y }: SketchPoint, others: readonly SketchPoint[], half = 18): SketchName {
   const text = name.length > MAX_LETTERS ? `${name.slice(0, MAX_LETTERS - 1).trimEnd()}…` : name;
   const width = text.length * LETTER;
   const outer = x < WIDTH / 2 ? -1 : 1;
   const room = outer < 0 ? x : WIDTH - x;
-  if (room > BESIDE + width) return { text, x: x + outer * BESIDE, y, textAnchor: outer < 0 ? "end" : "start" };
+  const beside = Math.round(half * PHONE_SCALE) + BESIDE;
+  if (room > beside + width) return { text, x: x + outer * beside, y, textAnchor: outer < 0 ? "end" : "start" };
 
   // Against the edge when the name would cross it: it stays close to its pin, whatever the size of its letters.
   const middle = Math.min(Math.max(x, EDGE + width / 2), WIDTH - EDGE - width / 2);

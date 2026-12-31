@@ -1,28 +1,18 @@
 import type { MapFocus } from "@/components/map/map-canvas";
-import type { MapLeg, MapStop } from "@/modules/experiences/map.schema";
+import type { MapStop } from "@/modules/experiences/map.schema";
 import type { LngLat } from "@/utils/geo";
 import type { Spot } from "../map/stops";
-import type { MissingWay } from "../map/trip-file";
 
 /**
- * What is shown next to the map, one thing at a time. A place that is moved or put by hand, and a
- * path that is drawn, are here and not in the form as long as nobody said yes.
+ * What is shown next to the map, one thing at a time. A place that is moved or put by hand is here
+ * and not in the form as long as nobody said yes.
  */
 export type Shown =
   | { kind: "place"; id: string; /** Where its pin was brought. */ moved?: LngLat }
   /** The map moves under a fixed pin, for the place `id` or for a new one at `spot`. */
   | { kind: "aim"; name: string; id?: string; spot?: Spot }
-  /**
-   * Paths looked at together, by place of arrival. `missing`: what their file does not say.
-   * `proposed`: figures of a computed path, that nobody measured.
-   */
-  | { kind: "ways"; ids: readonly string[]; missing?: readonly MissingWay[]; proposed?: ProposedFigures }
-  /** `before`: the drawing without its last gesture. */
-  | Drawing;
-
-export type ProposedFigures = Pick<MapLeg, "distanceKm" | "ascentM">;
-
-export type Drawing = { kind: "draw"; id: string; route: LngLat[]; before?: Drawing };
+  /** Paths looked at together, by place of arrival. */
+  | { kind: "ways"; ids: readonly string[] };
 
 /** Null once its place or its paths have left the itinerary. */
 export function stillThere(shown: Shown | null, stops: readonly MapStop[]): Shown | null {
@@ -42,7 +32,6 @@ export const pointNear = (stops: readonly MapStop[], rank: number) =>
 
 /** What the map has to show for it; null: it stays where it is. */
 export function focusOf(shown: Shown, stops: readonly MapStop[]): MapFocus | null {
-  if (shown.kind === "draw") return { points: shown.route };
   if (shown.kind === "ways") return { points: stops.flatMap(({ id, leg }) => (shown.ids.includes(id) && leg?.route) || []) };
   const rank = shown.kind === "aim" && shown.spot ? rankOf(stops, shown.spot) : stops.findIndex(({ id }) => id === shown.id);
   const moved = shown.kind === "place" ? shown.moved : undefined;
@@ -50,9 +39,15 @@ export function focusOf(shown: Shown, stops: readonly MapStop[]): MapFocus | nul
   return position ? { position } : null;
 }
 
-/** What nobody confirmed yet: the places in their order, then every path at once. */
-export function toConfirm(stops: readonly MapStop[]): Shown[] {
-  const ways = stops.filter(({ leg }) => leg?.route && !leg.verified).map(({ id }) => id);
+/** The whole trip, once a place of it is known: its path is about to be drawn. */
+export function focusOnTrip(stops: readonly MapStop[]): MapFocus | null {
+  const points = stops.flatMap(({ position, leg }) => [...(position ? [position] : []), ...(leg?.route ?? [])]);
+  return points.length > 0 ? { points } : null;
+}
+
+/** What nobody confirmed yet: the places in their order, then every path at once, except those being looked for (`isTraced`). */
+export function toConfirm(stops: readonly MapStop[], isTraced: (stop: MapStop) => boolean = () => false): Shown[] {
+  const ways = stops.filter((stop) => stop.leg?.route && !stop.leg.verified && !isTraced(stop)).map(({ id }) => id);
   return [
     ...stops.filter(({ verified }) => !verified).map(({ id }): Shown => ({ kind: "place", id })),
     ...(ways.length > 0 ? [{ kind: "ways", ids: ways } as const] : []),

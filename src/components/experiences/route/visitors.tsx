@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, Route } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
@@ -33,7 +33,7 @@ export function Visitors({ api: { form, set }, itinerary, className }: VisitorsP
   const amount = useAmount();
   const { map, googleMap } = form;
   const seen = useSeen(map);
-  const { stops, pending } = itinerary;
+  const { stops, pending, tracing } = itinerary;
   if (stops.length === 0) return null;
 
   const isShown = isMapShown(map);
@@ -54,6 +54,21 @@ export function Visitors({ api: { form, set }, itinerary, className }: VisitorsP
         <Button type="button" variant="outline" size="sm" onClick={() => set("map", withVisibility(map, true))}>
           {t("visitors.show")}
         </Button>
+      )}
+      {tracing.left > 0 && (
+        <p className="flex gap-2">
+          <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-foreground-secondary motion-reduce:animate-none" aria-hidden="true" />
+          {t("visitors.tracing", { count: tracing.left })}
+        </p>
+      )}
+      {tracing.possible.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="text-foreground-secondary">{t("visitors.untraced", { count: tracing.possible.length })}</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => itinerary.trace(tracing.possible, "pane")}>
+            <Route aria-hidden="true" />
+            {t("visitors.trace", { count: tracing.possible.length })}
+          </Button>
+        </div>
       )}
       {left && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

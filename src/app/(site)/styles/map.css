@@ -21,29 +21,51 @@
 .map-step:hover{border-color:var(--green);color:var(--green)}
 .map-step[disabled]{border-color:var(--line);color:var(--field);cursor:default}
 .map-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px 16px;border-top:1px solid var(--line);font-size:14.5px}
-.map-legend{display:flex;flex:1 1 15rem;flex-wrap:wrap;gap:4px 18px;color:var(--grey);list-style:none}
+.map-legend{display:flex;flex:1 1 15rem;flex-wrap:wrap;gap:6px 18px;color:var(--grey);list-style:none}
 .map-legend li{display:flex;align-items:center;gap:8px}
-.map-legend svg{flex:none;width:34px;height:8px}
+.map-legend-line{flex:none;width:34px;height:8px}
+.map-flag{display:grid;flex:none;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff}
+.map-flag-end{background:var(--ink)}
+.map-flag svg{width:14px;height:14px}
 .map-foot .more{font-size:14.5px}
 .map-note{margin-top:12px}
 /* The same strokes in the sketch and the legend as on the map (src/components/map/base-map.ts). */
 .route{fill:none;stroke-width:4;stroke-linejoin:round}
 .route-car{stroke:#ff4d4d}
 .route-walk{stroke:#1fa34a;stroke-linecap:round}
-.route-horse{stroke:#f5a300;stroke-dasharray:3 5}
-.sketch-pin circle{fill:var(--green);stroke:#fff;stroke-width:2.5}
-.sketch-pin text{fill:#fff;font:600 15px var(--sans)}
+.route-horse{stroke:#f5a300;stroke-linecap:round}
+/* Only the order of two places: never drawn like a path. */
+.route-link{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:6 5}
+.map-flag path,.map-pin path,.sketch-flag{fill:currentColor;fill-rule:evenodd}
+.sketch-arrow{fill:var(--ink);stroke:var(--paper);stroke-width:3;stroke-linejoin:round;paint-order:stroke}
+/* A stop on the way is white, the start green, the end black. */
+.sketch-pin{color:var(--green)}
+.sketch-pin rect{fill:#fff;stroke:currentColor;stroke-width:2.5}
+.sketch-pin text{fill:currentColor;font:600 15px var(--sans)}
+.sketch-pin[data-start] rect{fill:var(--green);stroke:#fff}
+.sketch-pin[data-end]:not([data-start]) rect{fill:var(--ink);stroke:#fff}
+.sketch-pin:is([data-start],[data-end]){color:#fff}
 .sketch-name{fill:var(--ink);stroke:var(--paper);stroke-width:5;paint-order:stroke;font:600 15px var(--sans)}
 @media (max-width:620px){
   /* The sketch shrinks with the screen, its numbers must stay readable. */
-  .sketch-pin circle{r:25px}
-  .sketch-pin text{font-size:22px}
+  .sketch-pin{transform:scale(1.4)}
   .sketch-name{font-size:23px}
 }
 /* No transform here: MapLibre places the pins with it. */
-.map-pin{min-width:36px;height:36px;padding:0 9px;border:2px solid #fff;border-radius:999px;background:var(--green);font:600 14px/1 var(--sans);color:#fff;white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px rgba(14,28,8,.35)}
-.map-pin:hover{background:var(--deep)}
-.map-pin[data-current]{z-index:1;background:var(--clay);box-shadow:0 0 0 4px rgba(155,59,40,.28),0 3px 10px rgba(14,28,8,.35)}
+.map-pin{display:flex;align-items:center;justify-content:center;gap:5px;min-width:36px;height:36px;padding:0 9px;border:2px solid var(--green);border-radius:999px;background:#fff;font:600 14px/1 var(--sans);color:var(--green);white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px rgba(14,28,8,.35)}
+.map-pin:hover{background:var(--paper)}
+/* The two ends of the trip are larger, with their flags. */
+.map-pin:is([data-start],[data-end]){z-index:1;height:42px;padding:0 12px;border-color:#fff;color:#fff}
+.map-pin svg{flex:none;width:18px;height:18px}
+.map-pin[data-end]{background:var(--ink)}
+.map-pin[data-end]:hover{background:#33342f}
+.map-pin[data-start]{background:var(--green)}
+.map-pin[data-start]:hover{background:var(--deep)}
+.map-pin[data-current]{z-index:2;border-color:#fff;background:var(--clay);color:#fff;box-shadow:0 0 0 4px rgba(155,59,40,.28),0 3px 10px rgba(14,28,8,.35)}
+/* The two ends keep their colours: the ring says that it is the current stop. */
+.map-pin[data-current]:is([data-start],[data-end]){box-shadow:0 0 0 4px var(--clay),0 3px 10px rgba(14,28,8,.35)}
+.map-pin[data-current][data-end]{background:var(--ink)}
+.map-pin[data-current][data-start]{background:var(--green)}
 /* The keyboard, in two tones: the satellite view has every shade. Around the map itself, a ring would be cut. */
-.map-pin:focus-visible{z-index:2;outline-color:#fff;box-shadow:0 0 0 3px var(--ink)}
+.map-pin:focus-visible{z-index:3;outline-color:#fff;box-shadow:0 0 0 3px var(--ink)}
 .map-canvas:has(canvas:focus-visible)::after{content:"";position:absolute;z-index:3;inset:0;border:3px solid var(--green);box-shadow:inset 0 0 0 3px #fff;pointer-events:none}

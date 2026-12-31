@@ -2,7 +2,7 @@ import { MAX_ROUTE_GAP_KM, type MapStop } from "@/modules/experiences/map.schema
 import type { MapPlace } from "@/modules/places/place.schema";
 import type { ContentLocale } from "@/modules/shared/content.schema";
 import { distanceKm, roundPoint, type LngLat } from "@/utils/geo";
-import { CLOSE_KM, findWay, joins, waysOf, type KnownWays } from "./ways";
+import { CLOSE_KM, findWay, joins, modeTo, waysOf, type KnownWays } from "./ways";
 
 /**
  * The places of an itinerary, in order, day by day. The owner only gives them; the rest follows
@@ -23,8 +23,9 @@ function settle(before: readonly MapStop[], after: readonly MapStop[], known: Kn
    */
   const modeOf = (stop: MapStop, index: number, was: number) => {
     if (was > 0) return stop.leg?.mode;
-    const neighbours = [...settled.toReversed(), after[0], ...after.slice(index + 1)];
-    return neighbours.find(({ leg }) => leg)?.leg?.mode ?? "walk";
+    const before = settled.map((_, at) => modeTo(settled, at)).toReversed();
+    const later = after.map((_, at) => (at === 0 || at > index ? modeTo(after, at) : undefined));
+    return [...before, ...later].find(Boolean) ?? "walk";
   };
   const wayTo = (stop: MapStop, index: number) => {
     const was = before.findIndex(({ id }) => id === stop.id);
@@ -131,9 +132,6 @@ export const isLoop = (stops: readonly MapStop[]) => {
   const last = stops[stops.length - 1];
   return stops.length > 1 && (first.position && last.position ? first.position.join() === last.position.join() : first.name === last.name);
 };
-
-export const changeStop = (stops: readonly MapStop[], id: string, changes: Partial<MapStop>) =>
-  stops.map((stop) => (stop.id === id ? { ...stop, ...changes } : stop));
 
 /** Longest note that the API accepts. */
 const NOTE_MAX = 500;

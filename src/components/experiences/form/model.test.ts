@@ -219,7 +219,7 @@ const opened = toForm(storedTrip());
 const putBack = (typed: typeof opened, newer: ReturnType<typeof storedTrip>) => TYPING_RULES.withChanges(toForm(newer), TYPING_RULES.changesOf(opened, typed));
 
 test("what was typed is put back alone: the rest stays as another person saved it", () => {
-  const newer = storedTrip({ level: 4, guideTip: "Start early.", featured: true, destinations: [{ id: "imlil", name: "Imlil", slug: "imlil", published: true }] });
+  const newer = storedTrip({ level: 4, guideTip: "Start early.", destinations: [{ id: "imlil", name: "Imlil", slug: "imlil", published: true }] });
   const typed = edit(withText(opened, "fr", { title: "Toubkal" }), { distanceKm: "32", destinationIds: ["azzaden"] });
   const changes = toChanges(newer, putBack(typed, newer));
   assert.deepEqual(Object.keys(changes).sort(), ["destinationIds", "distanceKm", "translations"]);

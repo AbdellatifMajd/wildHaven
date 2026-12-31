@@ -157,9 +157,17 @@ Google, image de partage, ordre dans la liste.
 
 ### Champs peu utiles à l'écran
 
-Adresse de la page, image de partage, mise en avant sur l'accueil et prix internes sont repliés dans « Options
-avancées ». L'ordre des expériences se change dans leur liste. Rien n'a été retiré de la base, et un enregistrement
-n'envoie que ce qui a changé : une valeur que l'écran ne montre pas, ou que personne n'a touchée, reste telle quelle.
+Adresse de la page, image de partage et prix internes sont repliés dans « Options avancées », à la dernière étape.
+Rien n'a été retiré de la base, et un enregistrement n'envoie que ce qui a changé : une valeur que l'écran ne montre
+pas, ou que personne n'a touchée, reste telle quelle. C'est le cas de `featured`, de la distance et de la montée du
+voyage, et des altitudes, photos, notes et chiffres des étapes et des tronçons.
+
+### Ordre des expériences
+
+L'accueil montre les dernières publiées, de la plus récente à la plus ancienne, treks puis excursions
+(`newestFirst`, dans [trip.ts](src/components/site/trip.ts)). La date est celle de la première publication
+(`publishedAt`) : masquer une page puis la remontrer ne la change pas. À date égale, et dans les pages « Treks » et
+« Excursions », l'ordre est celui de la liste du dashboard.
 
 ### Aperçu
 
@@ -174,9 +182,18 @@ position. Un tronçon relie deux étapes.
 | Ce que la page montre | D'où cela vient |
 |---|---|
 | Un lieu sur la carte | Une personne a cliqué « C'est bien ici » (`verified`) |
-| La liste des étapes, sans tracé | Aucun tracé confirmé : la page parle d'un ordre des étapes, pas d'un chemin |
-| « Tracé GPS confirmé par notre équipe » | Un fichier GPX, confirmé (`recorded`) |
-| Un tracé « à titre indicatif » | Des points posés à la main (`drawn`) ou un service de calcul (`computed`), confirmé aussi |
+| Un trait plein, « à titre indicatif » | Le chemin qu'un service a calculé entre deux lieux confirmés (`computed`) |
+| Un trait fin en pointillés | Aucun chemin trouvé : une liaison qui donne l'ordre des lieux, et la légende le dit |
+| Un drapeau vert, un drapeau à damier | Le premier et le dernier lieu |
+| « Tracé GPS confirmé par notre équipe » | Un fichier GPX ajouté quand le dashboard les lisait (`recorded`). Un tracé fait à la main (`drawn`) reste « à titre indicatif » |
+
+Dans le dashboard, on ne donne que le départ, l'arrivée et les lieux entre les deux. Dès que deux lieux voisins sont
+confirmés, leur chemin est demandé au service, un à la fois
+([use-tracing.ts](src/components/experiences/route/use-tracing.ts), règles dans
+[tracing.ts](src/components/experiences/map/tracing.ts)). Un détour, une ligne droite ou une réponse qui n'arrive pas
+laissent la liaison. Un voyage déjà enregistré ne change jamais tout seul : le bouton « Tracer les chemins » demande
+ceux qui lui manquent. La ligne du site et celle du dashboard viennent de la même fonction, `trackOf`
+([track.ts](src/components/site/journey/track.ts)).
 
 Une ligne droite n'est jamais présentée comme un chemin. [map.schema.ts](src/modules/experiences/map.schema.ts)
 refuse un tracé confirmé qui a moins de trois points ou un segment droit de plus de 2 km, sur l'écran comme dans
@@ -306,7 +323,7 @@ Tous sont facultatifs, sauf le fond de carte. Une panne de l'un d'eux n'empêche
 | [Sentinel-2 cloudless 2016](https://s2maps.eu) (EOX) | Vue satellite | CC BY 4.0, garder la mention. Les éditions 2018 et suivantes interdisent l'usage commercial |
 | [Photon](https://photon.komoot.io) (Komoot) | Recherche de lieux pendant la frappe, dans le dashboard | Serveur public prévu pour un usage occasionnel. Autre serveur ou arrêt : `PHOTON_URL` |
 | [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) (OpenStreetMap) | Bouton « Chercher plus largement » | **Lire sa politique avant tout changement** : une requête par seconde pour toute l'application, jamais pendant la frappe. Autre serveur ou arrêt : `GEOCODER_URL` |
-| [openrouteservice](https://openrouteservice.org) ou [Valhalla](https://valhalla.github.io/valhalla/) | Tracés calculés | Éteint par défaut (`ROUTING_*`). Un tracé calculé est toujours à confirmer |
+| [openrouteservice](https://openrouteservice.org) ou [Valhalla](https://valhalla.github.io/valhalla/) | Chemins entre les lieux, dans le dashboard | Sans réglage : le serveur public Valhalla de [FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/), dix requêtes par minute pour toute l'application. Autre service ou arrêt (`off`) : `ROUTING_*` |
 | Anthropic, OpenAI, Gemini, Mistral ou un serveur compatible | Assistant de rédaction | Éteint par défaut (`ASSISTANT_*`), facturé par le fournisseur |
 | OpenStreetMap | Données des cartes et des lieux | Licence ODbL : garder « © OpenStreetMap » |
 

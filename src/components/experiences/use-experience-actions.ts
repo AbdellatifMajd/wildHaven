@@ -2,7 +2,7 @@
 
 import { useCallback, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, ExternalLink, Eye, EyeOff, Pencil, Star, StarOff, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { RowAction } from "@/components/shared/row-actions";
@@ -51,15 +51,6 @@ export function useExperienceActions(canManage: boolean) {
     close();
   };
 
-  const feature = async ({ experience: { id, featured } }: ExperienceRow) => {
-    try {
-      await update({ id, changes: { featured: !featured } }).unwrap();
-      toast.success(t(featured ? "toasts.unfeatured" : "toasts.featured"));
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
-
   /** The form of the copy opens: its name is the first thing to change. */
   const duplicate = async ({ experience }: ExperienceRow) => {
     const told = { id: "copy" };
@@ -74,7 +65,7 @@ export function useExperienceActions(canManage: boolean) {
   };
 
   const actionsOf = (row: ExperienceRow): RowAction[] => {
-    const { id, published, featured } = row.experience;
+    const { id, published } = row.experience;
     const page = () => window.open(siteHref(savedPath(row.experience, writing)), "_blank", "noopener");
     const view: RowAction[] = published ? [{ key: "view", label: t("form.viewPage"), icon: ExternalLink, onSelect: page }] : [];
     if (!canManage) return view;
@@ -84,17 +75,6 @@ export function useExperienceActions(canManage: boolean) {
       published
         ? { key: "unpublish", label: t("form.actions.unpublish"), icon: EyeOff, onSelect: () => ask("unpublish", row) }
         : { key: "publish", label: t("form.actions.publish"), icon: Eye, onSelect: () => ask("publish", row) },
-      // The home page only shows what is online.
-      ...(published || featured
-        ? [
-            {
-              key: "feature",
-              label: t(featured ? "list.actions.unfeature" : "list.actions.feature"),
-              icon: featured ? StarOff : Star,
-              onSelect: () => void feature(row),
-            },
-          ]
-        : []),
       { key: "copy", label: t("list.actions.copy"), icon: Copy, onSelect: () => void duplicate(row), disabled: copying.isLoading },
       { key: "delete", label: t("list.actions.delete"), icon: Trash2, onSelect: () => ask("delete", row), destructive: true, separated: true },
     ];

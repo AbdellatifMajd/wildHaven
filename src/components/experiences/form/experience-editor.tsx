@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, useLayoutEffect, useState, useTransition, type ReactNode } from "react";
+import { Activity, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -15,6 +15,7 @@ import { useFormLanguages } from "@/hooks/use-form-languages";
 import type { ContentLocale } from "@/modules/shared/content.schema";
 import type { ExperienceDTO } from "@/types/entities";
 import { RouteStep } from "../route/route-step";
+import { useTracing } from "../route/use-tracing";
 import { addressChange } from "./address";
 import { EXPERIENCE_STEPS, placeOf, type ExperienceStep } from "./checks";
 import { EditorTop } from "./editor-top";
@@ -46,8 +47,9 @@ export function ExperienceEditor({ experience }: { experience?: ExperienceDTO })
   };
   const editor = useExperienceForm(experience, locale, show);
   const { form, saved, errors, isDirty, fieldId, validate, save, restart } = editor;
-  const api = { ...editor, ...languages };
-  const isBusy = editor.isSaving || isOpening;
+  const tracing = useTracing(editor);
+  const api = { ...editor, ...languages, tracing };
+  const isBusy = editor.isSaving || isOpening || tracing.isFinishing;
   const isOnline = !!saved?.published;
   const address = addressChange(form, saved);
 
@@ -55,6 +57,17 @@ export function ExperienceEditor({ experience }: { experience?: ExperienceDTO })
 
   // Pages stay mounted: a question left open would still cover the screen when the page comes back.
   useLayoutEffect(() => () => setQuestion(null), []);
+
+  /** The form as it is once the last paths have arrived. */
+  const latestSave = useRef(save);
+  useEffect(() => {
+    latestSave.current = save;
+  });
+  const saveWithPaths = async (intent: SaveIntent = "keep", change?: Partial<ExperienceForm>) => {
+    if (!validate(intent, { ...form, ...change })) return null;
+    await tracing.finish();
+    return latestSave.current(intent, change);
+  };
 
   const focusStep = (id: ExperienceStep) => document.getElementById(fieldId(`step-${id}`))?.focus({ preventScroll: true });
 
@@ -69,7 +82,7 @@ export function ExperienceEditor({ experience }: { experience?: ExperienceDTO })
   /** Saves and stays here; an experience that has just been created opens on its own page, at the same step. */
   const saveHere = async (intent: SaveIntent, change?: Partial<ExperienceForm>) => {
     setQuestion(null);
-    const result = await save(intent, change);
+    const result = await saveWithPaths(intent, change);
     if (!result || saved) return;
     copy.drop();
     startOpening(() => {
@@ -89,7 +102,7 @@ export function ExperienceEditor({ experience }: { experience?: ExperienceDTO })
       askAddress();
       return false;
     }
-    const result = await save();
+    const result = await saveWithPaths();
     if (result && !saved) {
       copy.drop();
       restart();
@@ -125,7 +138,7 @@ export function ExperienceEditor({ experience }: { experience?: ExperienceDTO })
       />
       <Steps content={content} step={step} idOf={(id) => fieldId(`step-${id}`)} isBusy={isBusy || editor.newer.isReading} />
 
-      <FormBar status={isBusy ? t("form.state.saving") : isDirty ? t("form.state.unsaved") : saved && t("form.state.saved")}>
+      <FormBar status={tracing.isFinishing ? t("form.state.tracing") : isBusy ? t("form.state.saving") : isDirty ? t("form.state.unsaved") : saved && t("form.state.saved")}>
         {!isOnline && (
           <Button type="button" variant="outline" disabled={isBusy} onClick={() => void saveHere("keep")}>
             {t("form.actions.saveDraft")}

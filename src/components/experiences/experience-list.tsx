@@ -128,8 +128,7 @@ type ExperienceItemProps = {
 function ExperienceItem({ row: { experience, name }, href, notes, onPublish, menu }: ExperienceItemProps) {
   const { t } = useTranslation("experiences");
   const { t: tContent } = useTranslation("content");
-  const { published, days, featured } = experience;
-  const details = [days > 1 && t("list.days", { count: days }), featured && t("list.featured")].filter(Boolean).join(" · ");
+  const { published, days } = experience;
 
   return (
     <ContentRow
@@ -139,7 +138,7 @@ function ExperienceItem({ row: { experience, name }, href, notes, onPublish, men
       name={name}
       href={href}
       badge={<StatusBadge tone={publicationTone(published)}>{tContent(published ? "publishing.online" : "publishing.draft")}</StatusBadge>}
-      details={details || undefined}
+      details={days > 1 ? t("list.days", { count: days }) : undefined}
       notes={notes}
       shortcuts={
         onPublish && (

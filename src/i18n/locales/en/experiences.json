@@ -32,7 +32,6 @@
     },
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "featured": "Featured on the home page",
     "missing": "Missing before publishing: {{list}}.",
     "incomplete": "Texts incomplete {{list}}.",
     "needs": {
@@ -44,8 +43,6 @@
     "actions": {
       "label": "Actions for {{name}}",
       "edit": "Edit",
-      "feature": "Feature",
-      "unfeature": "Stop featuring",
       "copy": "Duplicate",
       "delete": "Delete"
     },
@@ -71,8 +68,6 @@
     "published": "Experience published",
     "unpublished": "Experience taken offline",
     "copied": "Copy saved as a draft",
-    "featured": "It now comes first on the home page",
-    "unfeatured": "It is no longer featured on the home page",
     "draftSaved": "Draft saved",
     "notReady": "Complete the highlighted fields before publishing."
   },
@@ -92,6 +87,7 @@
       "online": "Online",
       "unsaved": "Unsaved changes",
       "saving": "Saving…",
+      "tracing": "Drawing the paths, then saving…",
       "saved": "Everything is saved"
     },
     "actions": {
@@ -222,7 +218,7 @@
     },
     "advanced": {
       "title": "Advanced options",
-      "hint": "Address of the page, sharing photo, home page, internal prices."
+      "hint": "Address of the page, sharing photo, place in the lists, internal prices."
     },
     "address": {
       "label": "Address of the page",
@@ -235,18 +231,13 @@
       "label": "Sharing photo",
       "hint": "Shown when the page is shared, on WhatsApp for example. If you choose none, it is the first photo."
     },
-    "featured": {
-      "label": "Feature on the home page",
-      "hint": "Featured experiences come first on the home page.",
-      "others": "Already featured: {{names}}.",
-      "noOther": "No other one is featured for now."
-    },
     "place": {
       "label": "Place in the lists",
       "TOUR": "{{place}} of {{total}} among the treks.",
       "EXCURSION": "{{place}} of {{total}} among the excursions.",
       "new": "A new experience takes the last place.",
-      "change": "The order is changed in the list of experiences"
+      "change": "The order is changed in the list of experiences",
+      "home": "On the home page, the latest published always come first."
     },
     "prices": {
       "label": "Internal prices",

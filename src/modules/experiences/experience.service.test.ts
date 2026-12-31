@@ -31,6 +31,22 @@ test("a share image chosen on purpose stays, unless it is changed or removed", a
   assert.equal((await written({ ogImage: A }, { description: "Only a text" })).ogImage, undefined);
 });
 
+test("the date of a publication is that of the first one: it puts a new trip first on the home page", async () => {
+  const [createdAt, firstDay] = [new Date("2026-11-02T08:00:00Z"), new Date("2026-12-01T08:00:00Z")];
+  const ready = { title: "Imlil", description: "Four days in the massif.", createdAt };
+  const dateOf = async (stored: object, input: UpdateExperienceInput) => {
+    const { publishedAt } = (await written({ ...ready, ...stored }, input)) as { publishedAt?: Date };
+    return publishedAt && (publishedAt.getTime() > Date.now() - 60_000 ? "now" : publishedAt);
+  };
+  assert.equal(await dateOf({ publishedAt: null }, { published: true }), "now");
+  // A draft of the time when every row received the date of its creation.
+  assert.equal(await dateOf({ publishedAt: createdAt }, { published: true }), "now");
+  // Hidden for a while, then shown again; or only corrected.
+  assert.deepEqual(await dateOf({ publishedAt: firstDay }, { published: true }), firstDay);
+  assert.deepEqual(await dateOf({ published: true, publishedAt: createdAt }, { published: true, days: 2 }), createdAt);
+  assert.equal(await dateOf({ publishedAt: null }, { days: 2 }), undefined);
+});
+
 test("a map cannot have a stop after the last day", async () => {
   const stops = [{ id: "a", role: "start" as const, day: 2, name: "Imlil", verified: false }];
   await assert.rejects(written({}, { map: { status: "DRAFT", visible: false, stops } }));

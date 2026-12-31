@@ -3,15 +3,25 @@
 import { useEffect, useId, useRef } from "react";
 import { Marker } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
-import { MapPin as PinIcon, Plus } from "lucide-react";
+import { MapPin as PinIcon } from "lucide-react";
 import { getDictionary, isLocale } from "@/components/site/i18n";
+import { END_FLAG, START_FLAG } from "@/components/site/journey/markers";
 import { cn } from "@/utils/cn";
 import type { LngLat } from "@/utils/geo";
 import { createBaseMap, drawRoutes, fitPoints, watchPins, type MapRoute } from "./base-map";
-import { createRouteTool, ROUTE_POINTS } from "./route-tool";
+import { createFlag } from "./flag";
 
 /** `label`: the few characters drawn in the pin; `title`: what is read aloud, "2. Imlil". */
-export type MapPin = { id: string; label: string; title: string; position: LngLat; isVerified: boolean };
+export type MapPin = {
+  id: string;
+  label: string;
+  title: string;
+  position: LngLat;
+  isVerified: boolean;
+  /** The two ends of a trip have a flag, as on the site. */
+  isStart?: boolean;
+  isEnd?: boolean;
+};
 /** A place to look at closely, or everything between several points. */
 export type MapFocus = { position: LngLat } | { points: readonly LngLat[] };
 /** No background (the places are still drawn), or no map at all. */
@@ -21,8 +31,6 @@ export type MapCanvasProps = {
   pins: readonly MapPin[];
   routes?: readonly MapRoute[];
   selectedId?: string | null;
-  /** Route whose points can be moved. */
-  editedRoute?: readonly LngLat[] | null;
   /** The map moves under a fixed pin, to put a place by hand. */
   isPlacing?: boolean;
   /** What to show. A new object brings the map back to it. */
@@ -30,13 +38,10 @@ export type MapCanvasProps = {
   /** Changes to show every point again. */
   fitKey?: string;
   onSelect?: (id: string) => void;
-  /** Middle of the map, from the start: this is where the keyboard, which moves the map, puts a place or a point. */
+  /** Middle of the map, from the start: this is where the keyboard, which moves the map, puts a place. */
   onCentre?: (position: LngLat) => void;
   /** Absent: the pins do not move. Only the selected one does. */
   onMovePin?: (id: string, position: LngLat) => void;
-  onRouteChange?: (route: LngLat[]) => void;
-  /** A click beside the edited route. */
-  onRoutePoint?: (position: LngLat) => void;
   onProblem: (problem: MapProblem) => void;
 };
 
@@ -49,15 +54,15 @@ const pointsOf = ({ pins, routes = NONE }: Pick<MapCanvasProps, "pins" | "routes
   ...routes.flatMap((route) => route.points),
 ];
 
-function createPin({ label, title, isVerified }: MapPin, isSelected: boolean) {
+function createPin({ label, title, isVerified, isStart, isEnd }: MapPin, isSelected: boolean) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = label;
+  button.append(...(isStart ? [createFlag(START_FLAG)] : []), label, ...(isEnd ? [createFlag(END_FLAG)] : []));
   button.setAttribute("aria-label", title);
   button.setAttribute("aria-pressed", String(isSelected));
   button.className = cn(
-    "flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-full border-2 px-1.5 text-xs font-semibold shadow-popover outline-none focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-ring touch:h-9 touch:min-w-9",
-    isVerified ? "border-white bg-foreground text-white" : "border-dashed border-foreground bg-white text-foreground",
+    "flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-full border-2 px-1.5 text-xs font-semibold shadow-popover outline-none focus-visible:z-20 focus-visible:ring-[3px] focus-visible:ring-ring touch:h-9 touch:min-w-9 [&_path]:fill-current [&_path]:[fill-rule:evenodd] [&_svg]:size-3.5",
+    isVerified ? cn("border-white text-white", isStart ? "bg-success" : "bg-foreground") : "border-dashed border-foreground bg-white text-foreground",
     isSelected && "z-10 ring-[3px] ring-blue-600",
   );
   return button;
@@ -68,16 +73,13 @@ function createPin({ label, title, isVerified }: MapPin, isSelected: boolean) {
  * and reports what the user does.
  */
 export default function MapCanvas(props: MapCanvasProps) {
-  const { pins, routes = NONE, selectedId = null, editedRoute = null, isPlacing = false, focus = null, fitKey, onMovePin } = props;
+  const { pins, routes = NONE, selectedId = null, isPlacing = false, focus = null, fitKey, onMovePin } = props;
   const { t, i18n } = useTranslation("route");
   const language = isLocale(i18n.language) ? i18n.language : "fr";
   const canMove = !!onMovePin && !isPlacing;
-  /** Its middle is what is being chosen: the keyboard goes straight from the map to the answer. */
-  const isAiming = isPlacing || !!editedRoute;
   const keysId = useId();
   const container = useRef<HTMLDivElement>(null);
   const view = useRef<ReturnType<typeof createBaseMap>>(null);
-  const tool = useRef<ReturnType<typeof createRouteTool>>(null);
   // Latest values for the map's own event handlers.
   const latest = useRef(props);
   useEffect(() => {
@@ -107,21 +109,12 @@ export default function MapCanvas(props: MapCanvasProps) {
       map.on("click", ({ lngLat }) => {
         if (latest.current.isPlacing) map.easeTo({ center: lngLat });
       });
-      void created.ready.then(() => {
-        tool.current = createRouteTool(map, (route) => latest.current.onRouteChange?.(route));
-        tool.current.show(latest.current.editedRoute ?? NONE);
-        map.on("click", ({ point, lngLat }) => {
-          const isOnRoute = map.queryRenderedFeatures(point, { layers: [ROUTE_POINTS] }).length > 0;
-          if (latest.current.editedRoute && !isOnRoute) latest.current.onRoutePoint?.([lngLat.lng, lngLat.lat]);
-        });
-      });
     } catch {
       latest.current.onProblem("map");
     }
     return () => {
       view.current?.map.remove();
       view.current = null;
-      tool.current = null;
     };
   }, [language, keysId]);
 
@@ -143,19 +136,18 @@ export default function MapCanvas(props: MapCanvasProps) {
       });
       return marker;
     });
-    const stopWatching = isAiming ? undefined : watchPins(map, markers);
+    // Its middle is what is being chosen: the keyboard goes straight from the map to the answer.
+    const stopWatching = isPlacing ? undefined : watchPins(map, markers);
     return () => {
       stopWatching?.();
       markers.forEach((marker) => marker.remove());
     };
-  }, [pins, selectedId, canMove, isAiming, language]);
+  }, [pins, selectedId, canMove, isPlacing, language]);
 
   useEffect(() => {
     const current = view.current;
     void current?.ready.then(() => drawRoutes(current.map, routes));
   }, [routes, language]);
-
-  useEffect(() => tool.current?.show(editedRoute ?? NONE), [editedRoute]);
 
   // On a phone, the map was hidden a moment ago: it has to know its size before it moves.
   useEffect(() => {
@@ -193,12 +185,6 @@ export default function MapCanvas(props: MapCanvasProps) {
       {isPlacing && (
         <PinIcon
           className="pointer-events-none absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-[92%] fill-foreground stroke-white stroke-[1.5] drop-shadow-md"
-          aria-hidden="true"
-        />
-      )}
-      {editedRoute && (
-        <Plus
-          className="pointer-events-none absolute top-1/2 left-1/2 size-5 -translate-1/2 stroke-foreground stroke-[1.5]"
           aria-hidden="true"
         />
       )}

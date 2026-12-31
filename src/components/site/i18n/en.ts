@@ -245,11 +245,11 @@ export const en = typeset({
     previous: "Previous place",
     next: "Next place",
     startLink: "Starting point in Google Maps",
-    illustrative: "Only the confirmed places and routes are drawn.",
+    illustrative: "The dashed lines give the order of the stops, not the path between them.",
     orientation: "This map gives a general idea only: do not use it to navigate in the mountains.",
-    noBasemap: "The background map is not available right now. The places and routes are still shown.",
-    noMap: "The interactive map cannot be shown on this device. The sketch shows the places and routes.",
-    sketch: "Sketch of the places and routes",
+    noBasemap: "The background map is not available right now. The places and the route are still shown.",
+    noMap: "The interactive map cannot be shown on this device. The sketch shows the places and the route.",
+    sketch: "Sketch of the trip, from its start to its finish",
     unconfirmed: "Not on the map yet",
     modes: { car: "By car", walk: "On foot", horse: "On horseback" },
     /** Where the line drawn between two stops comes from. */
@@ -258,7 +258,9 @@ export const en = typeset({
       drawn: "Path drawn by hand, approximate",
       computed: "Calculated route, approximate",
     },
-    noPath: "Order of the stops, path not drawn",
+    link: "Link between two stops, not a path",
+    start: "Start",
+    end: "Finish",
     pin: "Stop {number}: {name}",
     /** Labels of the map's own controls. */
     controls: {

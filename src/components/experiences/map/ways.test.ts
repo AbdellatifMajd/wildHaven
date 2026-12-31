@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { routeKind, type MapLeg, type MapStop } from "@/modules/experiences/map.schema";
-import type { LngLat } from "@/utils/geo";
-import { changeWay, confirmWays, drawRoute, findWay, insertPoint, joins, removePointNear, removeRoute, setMode, setRoutes, waysOf } from "./ways";
+import { MAX_ROUTE_POINTS, type MapLeg, type MapStop } from "@/modules/experiences/map.schema";
+import { distanceKm, type LngLat } from "@/utils/geo";
+import { confirmWays, findWay, fitRoute, joins, pathProblem, removeRoute, setMode, waysOf } from "./ways";
 
 /** Two paths of about 5 km that follow each other, to the south. */
 const [a, b, c]: LngLat[] = [[-7.92, 31.2], [-7.92, 31.155], [-7.92, 31.11]];
@@ -61,9 +61,11 @@ test("a place far from the path does not cut it", () => {
   assert.deepEqual(findWay([stops[0], stop("m", [-7.8, 31.18]), stops[1]], 1, known, "walk"), { mode: "walk", verified: false });
 });
 
-test("nobody walks from the city to the mountain: the way of travelling is left to say", () => {
+test("nobody walks from the city to the mountain: the way is made by car", () => {
   const list = [stop("city", [-8, 31.63]), stop("village", a)];
-  assert.equal(findWay(list, 1, new Map(), "walk"), undefined);
+  assert.deepEqual(findWay(list, 1, new Map(), "walk"), { mode: "car", verified: false });
+  // Somebody left it unsaid.
+  assert.equal(findWay(list, 1, new Map()), undefined);
   assert.equal(findWay(list, 1, new Map(), "car")?.mode, "car");
   assert.equal(findWay([stop("city", undefined), stop("village", a)], 1, new Map(), "walk")?.mode, "walk");
 });
@@ -92,29 +94,19 @@ test("another way of travelling keeps a recorded path, and asks about a computed
   assert.deepEqual(setMode([stops[0], stop("b", b)], "b", "car")[1].leg, { mode: "car", verified: false });
 });
 
-test("the paths of a file wait for a yes, and keep the time already given", () => {
-  const timed = changeWay(stops, "b", { durationMin: 90 });
-  const found = setRoutes(timed, new Map([["b", { route: path(a, b), kind: "recorded", distanceKm: 4.8 }]]), "Fichier b.gpx");
-  assert.deepEqual(found[1].leg, {
-    mode: "walk", durationMin: 90, route: path(a, b), kind: "recorded", distanceKm: 4.8, verified: false, source: "Fichier b.gpx",
-  });
-  assert.equal(found[2], stops[2]);
-  assert.deepEqual(confirmWays(found, ["b"]).map(({ leg: way }) => way?.verified), [undefined, true, true]);
-});
-
 test("a way without a path cannot be confirmed", () => {
   const bare = [stops[0], stop("b", b, { mode: "walk", verified: false })];
   assert.equal(confirmWays(bare, ["b"])[1].leg?.verified, false);
+  const asked = stops.map((item) => (item.leg ? { ...item, leg: { ...item.leg, verified: false } } : item));
+  assert.deepEqual(confirmWays(asked, ["b"]).map(({ leg: way }) => way?.verified), [undefined, true, false]);
 });
 
-test("the figures measured on a path go away with it", () => {
-  assert.deepEqual(removeRoute(changeWay(stops, "b", { durationMin: 90 }), "b")[1].leg, { mode: "walk", durationMin: 90, verified: false });
-  const [, drawn] = drawRoute(stops, "b", path(a, b), "Dessiné à la main");
-  assert.ok(drawn.leg);
-  assert.deepEqual([routeKind(drawn.leg), drawn.leg.verified, drawn.leg.distanceKm], ["drawn", false, undefined]);
+test("the figures measured on a path go away with it, the time given stays", () => {
+  const timed = [stops[0], stop("b", b, leg(path(a, b), { durationMin: 90 }))];
+  assert.deepEqual(removeRoute(timed, "b")[1].leg, { mode: "walk", durationMin: 90, verified: false });
 });
 
-test("the credit of a service follows the path that it computed, until another path replaces it", () => {
+test("the credit of a service follows the path that it computed, until it is taken away", () => {
   const credit = "© service";
   const computed = [
     stops[0],
@@ -122,20 +114,33 @@ test("the credit of a service follows the path that it computed, until another p
     stop("c", c, leg(path(b, c), { kind: "computed", credit })),
   ];
   const ways = waysOf(computed);
-  assert.equal(findWay([computed[0], computed[2]], 1, ways)?.credit, credit);
+  // The path without the place between them may be another one: it is looked for again.
+  const joined = findWay([computed[0], computed[2]], 1, ways);
+  assert.deepEqual([joined?.credit, joined?.verified], [credit, false]);
   assert.equal(findWay([computed[0], stop("m", [-7.917, 31.182]), computed[1]], 1, ways)?.credit, credit);
-  assert.equal(drawRoute(computed, "b", path(a, b), "Corrigé à la main")[1].leg?.credit, credit);
   assert.equal(removeRoute(computed, "b")[1].leg?.credit, undefined);
-  assert.equal(setRoutes(computed, new Map([["b", { route: path(a, b), kind: "recorded" }]]), "Fichier trek.gpx")[1].leg?.credit, undefined);
 });
 
-test("the point nearest to the middle of the map goes away, a line keeps its two ends", () => {
-  const bent: LngLat[] = [[-7.9, 31.1], [-7.85, 31.12], [-7.8, 31.1]];
-  assert.deepEqual(removePointNear(bent, [-7.851, 31.119]), [bent[0], bent[2]]);
-  assert.deepEqual(removePointNear([bent[0], bent[2]], bent[0]), [bent[0], bent[2]]);
+test("a long path fits the limit and keeps its shape", () => {
+  const long = Array.from({ length: 28_800 }, (_, i): LngLat => [-7.92 + i * 1e-5, 31.13 + Math.sin(i / 20) / 5000]);
+  const route = fitRoute(long);
+  assert.ok(route.length > 100 && route.length <= MAX_ROUTE_POINTS);
+  assert.ok(distanceKm(route[0], long[0]) < 0.01 && distanceKm(route.at(-1) ?? a, long.at(-1) ?? a) < 0.01);
 });
 
-test("a point joins the segment that it is the closest to", () => {
-  const route: LngLat[] = [[-7.92, 31.13], [-7.915, 31.1], [-7.91, 31.06]];
-  assert.deepEqual(insertPoint(route, [-7.913123456, 31.08]), [route[0], route[1], [-7.91312, 31.08], route[2]]);
+test("a straight road stays a path: it keeps points from time to time", () => {
+  const road = Array.from({ length: 101 }, (_, i): LngLat => [-8 + i * 0.001, 31.5]);
+  const route = fitRoute(road);
+  assert.ok(route.length > 5 && route.slice(1).every((point, index) => distanceKm(route[index], point) <= 2));
+  assert.equal(fitRoute(road.slice(0, 4)).length, 3);
+});
+
+test("a path that stops far from its place names it; a straight line is not a path", () => {
+  const to = (id: string, position: LngLat, route?: LngLat[]) => stop(id, position, route ? leg(route) : { mode: "walk", verified: false });
+  assert.equal(pathProblem(stops[0], stops[1]), null);
+  const gap = pathProblem(stops[0], to("far", c, path(a, b)));
+  assert.ok(gap && gap !== "straight");
+  assert.deepEqual([gap.stop.id, Math.trunc(gap.km)], ["far", 5]);
+  assert.equal(pathProblem(stops[0], to("b", b, [a, b])), "straight");
+  assert.equal(pathProblem(stops[0], to("b", b)), null);
 });

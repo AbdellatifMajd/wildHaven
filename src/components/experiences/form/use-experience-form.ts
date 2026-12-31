@@ -19,6 +19,7 @@ import { closestId, focusField } from "@/utils/focus-field";
 import { revokePreview } from "@/utils/images";
 import { issueMessage, type FieldErrors } from "@/utils/validation";
 import { mapProblems } from "../map/map-model";
+import type { Tracing } from "../route/use-tracing";
 import { blockingChecks, stepOf } from "./checks";
 import {
   baseTitle,
@@ -210,4 +211,4 @@ export function useExperienceForm(
 }
 
 /** What every step of the form receives. */
-export type ExperienceFormApi = ReturnType<typeof useExperienceForm> & FormLanguages;
+export type ExperienceFormApi = ReturnType<typeof useExperienceForm> & FormLanguages & { tracing: Tracing };

@@ -1,11 +1,18 @@
-import { MAX_ROUTE_POINTS, routeKind, type MapLeg, type MapStop, type TravelMode } from "@/modules/experiences/map.schema";
-import { closestOnRoute, distanceKm, roundPoint, routeLengthKm, type LngLat } from "@/utils/geo";
-import { fitRoute, type FileRoute } from "./route-file";
+import {
+  isStraight,
+  MAX_ROUTE_GAP_KM,
+  MAX_ROUTE_POINTS,
+  routeKind,
+  type MapLeg,
+  type MapStop,
+  type TravelMode,
+} from "@/modules/experiences/map.schema";
+import { closestOnRoute, distanceKm, roundPoint, routeLengthKm, simplifyRoute, type LngLat } from "@/utils/geo";
 
 /**
  * The ways between the places of an itinerary. Each place but the first carries the one that leads
- * to it (`leg`); without it, the way is not described. A way has a path (`route`) only when a GPS
- * file, a hand or a routing service gave one: a straight line is never one.
+ * to it (`leg`); without it, the way is not described. A way has a path (`route`) only when a routing
+ * service gave one (./tracing.ts), or the recording of a guide before: a straight line is never one.
  */
 
 /** A path still leads to a place that is closer than this to its end. */
@@ -27,6 +34,40 @@ const lastPoint = (route: readonly LngLat[]) => route[route.length - 1];
 export const joins = (route: readonly LngLat[], from?: LngLat, to?: LngLat, limitKm = CLOSE_KM) =>
   (!from || distanceKm(route[0], from) <= limitKm) && (!to || distanceKm(lastPoint(route), to) <= limitKm);
 
+/* ---------- paths ---------- */
+
+/** First simplification: a few metres, less than the width of a path on the map. */
+const TOLERANCE_M = 4;
+/** A straight road keeps a point from time to time: a longer line would be taken for one drawn across the mountain. */
+const MAX_STEP_KM = MAX_ROUTE_GAP_KM / 2;
+
+/** A path of any length, simplified until it fits the API's limit. */
+export function fitRoute(points: readonly LngLat[], toleranceM = TOLERANCE_M): LngLat[] {
+  let tolerance = toleranceM;
+  let route = simplifyRoute(points, tolerance, MAX_STEP_KM);
+  while (route.length > MAX_ROUTE_POINTS) {
+    tolerance *= 2;
+    route = simplifyRoute(points, tolerance, MAX_STEP_KM);
+  }
+  // A straight lane is still a path: with its two ends only, it would look like a line drawn by hand.
+  if (route.length === 2 && points.length > 2) route = [route[0], points[Math.floor(points.length / 2)], route[1]];
+  return route.map(roundPoint);
+}
+
+/** Why the path that leads to a place cannot be confirmed as it is: it stops far from `stop`, or it is a straight line. */
+export function pathProblem(from: MapStop, to: MapStop): { stop: MapStop; km: number } | "straight" | null {
+  const route = to.leg?.route;
+  if (!route) return null;
+  if (isStraight(route)) return "straight";
+  const ends = [
+    { stop: from, end: route[0] },
+    { stop: to, end: lastPoint(route) },
+  ];
+  const gaps = ends.map(({ stop, end }) => ({ stop, km: stop.position ? distanceKm(stop.position, end) : 0 }));
+  const gap = gaps.find(({ km }) => km > MAX_ROUTE_GAP_KM);
+  return gap ? { stop: gap.stop, km: Math.round(gap.km * 10) / 10 } : null;
+}
+
 /** Two ways put end to end. Null when they do not make one path. */
 function joinWays(first?: MapLeg, second?: MapLeg): MapLeg | null {
   if (!first?.route || !second?.route || first.mode !== second.mode || routeKind(first) !== routeKind(second)) return null;
@@ -42,7 +83,8 @@ function joinWays(first?: MapLeg, second?: MapLeg): MapLeg | null {
     mode: first.mode,
     route: route.length > MAX_ROUTE_POINTS ? fitRoute(route) : route,
     kind: routeKind(first),
-    verified: first.verified && second.verified,
+    // A computed path went through the place that has left: another one may be shorter.
+    verified: first.verified && second.verified && routeKind(first) !== "computed",
     source: both("source", 500),
     credit: both("credit", 120),
     distanceKm: total("distanceKm"),
@@ -81,11 +123,16 @@ function cutWay(leg: MapLeg | undefined, at: LngLat | undefined): (MapLeg | null
 export const isNight = (from: MapStop, to: MapStop) =>
   from.day !== to.day && !!from.position && from.position.join() === to.position?.join();
 
-/** Nobody walks or rides further than this, as the crow flies, between two places: it is another way of travelling. */
+/** Nobody walks or rides further than this, as the crow flies, between two places: it is by car. */
 const MAX_WALK_KM = 25;
 
-const isPossible = (mode: TravelMode, from?: LngLat, to?: LngLat) =>
-  mode === "car" || !from || !to || distanceKm(from, to) <= MAX_WALK_KM;
+const isFar = (from: MapStop, to: MapStop) => !!from.position && !!to.position && distanceKm(from.position, to.position) > MAX_WALK_KM;
+
+/** How one travels to a place, when somebody could have said it: the road from the city says nothing of the trek. */
+export function modeTo(stops: readonly MapStop[], index: number): TravelMode | undefined {
+  const [from, { leg }] = [stops[index - 1], stops[index]];
+  return leg?.mode === "car" && from && isFar(from, stops[index]) ? undefined : leg?.mode;
+}
 
 /**
  * The way to `stops[index]` from the place before it, when they were not neighbours before.
@@ -111,7 +158,7 @@ export function findWay(stops: readonly MapStop[], index: number, known: KnownWa
   const [, rest] = before ? cutWay(known.get(pair(before, to)), from.position) : [];
   if (part ?? rest) return part ?? rest ?? undefined;
 
-  return mode && isPossible(mode, from.position, to.position) ? { mode, verified: false } : undefined;
+  return mode && { mode: isFar(from, to) ? "car" : mode, verified: false };
 }
 
 /* ---------- changes ---------- */
@@ -129,18 +176,6 @@ export const setMode = (stops: readonly MapStop[], id: string, mode: TravelMode 
     return { ...leg, mode, verified: leg.verified && isStillGood };
   });
 
-export const changeWay = (stops: readonly MapStop[], id: string, changes: Partial<MapLeg>) =>
-  withLeg(stops, id, (leg) => leg && { ...leg, ...changes });
-
-/** The paths that were found, by place of arrival. They have to be confirmed. */
-export const setRoutes = (stops: readonly MapStop[], routes: ReadonlyMap<string, FileRoute & Pick<MapLeg, "credit">>, source: string) =>
-  stops.map((stop, index) => {
-    const found = routes.get(stop.id);
-    if (!found || index === 0) return stop;
-    const { mode = "walk", durationMin } = stop.leg ?? {};
-    return { ...stop, leg: { mode, durationMin, ...found, verified: false, source } };
-  });
-
 /** "Oui, c'est notre chemin", for the ways to these places. */
 export const confirmWays = (stops: readonly MapStop[], ids: readonly string[]) =>
   stops.map((stop) => (stop.leg?.route && ids.includes(stop.id) ? { ...stop, leg: { ...stop.leg, verified: true } } : stop));
@@ -148,29 +183,3 @@ export const confirmWays = (stops: readonly MapStop[], ids: readonly string[]) =
 /** The figures measured on a path go away with it. */
 export const removeRoute = (stops: readonly MapStop[], id: string) =>
   withLeg(stops, id, (leg) => leg && { mode: leg.mode, durationMin: leg.durationMin, verified: false });
-
-/**
- * A path drawn by hand. Nothing is measured on it: a hand cuts the bends. It begins with the path
- * that was there: one that comes from a service keeps the credit of it.
- */
-export const drawRoute = (stops: readonly MapStop[], id: string, route: LngLat[], source: string) =>
-  withLeg(stops, id, (leg) => ({
-    mode: leg?.mode ?? "walk",
-    durationMin: leg?.durationMin,
-    route,
-    kind: "drawn",
-    source,
-    credit: leg?.credit,
-    verified: false,
-  }));
-
-/** Adds a point to a path, on the segment it is the closest to. */
-export const insertPoint = (route: readonly LngLat[], point: LngLat): LngLat[] =>
-  route.toSpliced(closestOnRoute(route, point).index + 1, 0, roundPoint(point));
-
-/** The path without its point that is the nearest to `point`. A line keeps two of them. */
-export function removePointNear(route: readonly LngLat[], point: LngLat): LngLat[] {
-  if (route.length < 3) return [...route];
-  const distances = route.map((other) => distanceKm(other, point));
-  return route.toSpliced(distances.indexOf(Math.min(...distances)), 1);
-}

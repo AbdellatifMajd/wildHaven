@@ -15,7 +15,7 @@ export type ExperienceStep = (typeof EXPERIENCE_STEPS)[number];
 /** Fields of the second step; the first one has everything else that is not in the review. */
 const ROUTE_FIELDS = ["map", "googleMap", "distanceKm", "ascentM"];
 const ROUTE_TEXTS: readonly string[] = ["itinerary", "startPoint", "endPoint"];
-const REVIEW_FIELDS = ["slug", "sortOrder", "featured", "pricing", "priceFrom", "childrenDiscount", "ogImage"];
+const REVIEW_FIELDS = ["slug", "sortOrder", "pricing", "priceFrom", "childrenDiscount", "ogImage"];
 const REVIEW_TEXTS: readonly string[] = ["metaTitle", "metaDescription"];
 
 /** Step that shows the field at `path` ("texts.fr.title", "ascentM"…), for the errors and the checks. */

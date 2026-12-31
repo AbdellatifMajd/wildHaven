@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { MapStop } from "@/modules/experiences/map.schema";
 import type { LngLat } from "@/utils/geo";
-import { focusOf, pointNear, rankOf, stillThere, toConfirm } from "./shown";
+import { focusOf, focusOnTrip, pointNear, rankOf, stillThere, toConfirm } from "./shown";
 
 const [a, c]: LngLat[] = [[-7.92, 31.13], [-7.9, 31.1]];
 const route: LngLat[] = [a, [-7.91, 31.12], c];
@@ -32,6 +32,11 @@ test("the map goes to the place, or near it when it has no position yet", () => 
   assert.equal(focusOf({ kind: "aim", name: "new", spot: { day: 1, index: 0 } }, []), null);
 });
 
+test("the map shows the whole trip once a place is known", () => {
+  assert.deepEqual(focusOnTrip(stops), { points: [a, c, ...route] });
+  assert.equal(focusOnTrip([stop("b", 1)]), null);
+});
+
 test("the neighbours before come first", () => {
   assert.equal(rankOf(stops, { day: 2, index: 1 }), 3);
   assert.equal(pointNear(stops, 2), a);
@@ -41,4 +46,6 @@ test("the neighbours before come first", () => {
 test("the places to confirm come one by one, then the paths together", () => {
   assert.deepEqual(toConfirm(stops), [{ kind: "place", id: "b" }, { kind: "place", id: "c" }, { kind: "ways", ids: ["c"] }]);
   assert.deepEqual(toConfirm(stops.slice(0, 1)), []);
+  // Another path is being looked for: there is nothing to say of this one.
+  assert.deepEqual(toConfirm(stops, ({ id }) => id === "c").map(({ kind }) => kind), ["place", "place"]);
 });

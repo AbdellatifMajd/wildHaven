@@ -140,6 +140,24 @@ describe("an experience, from the dashboard to the traveller", () => {
     assert.ok((await visit("/treks")).text.includes(NAME), "it is not in the list of the treks");
   });
 
+  it("the last published is the first trek of the home page, in every language", async () => {
+    for (const language of ["", "/fr", "/es"]) {
+      const { text } = await visit(language || "/");
+      const [, first] = new RegExp(`href="${language}/treks/([^"/]+)"`).exec(text) ?? [];
+      assert.equal(first, SLUG, `${language || "/"} begins with another trek`);
+    }
+  });
+
+  it("the map goes from the start to the finish, and says that a link is not a path", async () => {
+    const { text } = await visit(`/treks/${SLUG}`);
+    const [sketch = ""] = /<svg class="map-sketch"[\s\S]*?<\/svg>/.exec(text) ?? [];
+    const count = (part: string) => sketch.split(part).length - 1;
+    // Three places, so two links, each with its direction.
+    assert.deepEqual([count('data-start="true"'), count('data-end="true"'), count("route-link")], [1, 1, 2]);
+    assert.ok(count("sketch-arrow") >= 2, "the direction is missing");
+    for (const label of ["Start", "Finish", "Link between two stops, not a path"]) assert.ok(text.includes(label), `"${label}" is not in the legend`);
+  });
+
   it("its photos are served in a light format", async () => {
     const { text } = await visit(`/treks/${SLUG}`);
     const [, address = ""] = /imageSrcSet="(\S+)/i.exec(text) ?? [];
